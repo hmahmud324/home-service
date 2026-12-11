@@ -33,28 +33,52 @@ function clear(): void {
     <MarketplaceLayout title="Services">
         <h1 class="hs-h1">Services</h1>
 
-        <form class="hs-card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end" role="search" @submit.prevent="apply">
+        <form
+            class="hs-card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end"
+            role="search"
+            @submit.prevent="apply"
+        >
             <div class="flex-1">
                 <label class="hs-label" for="q">Search</label>
-                <input id="q" v-model="form.q" class="hs-input" type="search" placeholder="e.g. AC, leak, cleaning" />
+                <input
+                    id="q"
+                    v-model="form.q"
+                    class="hs-input"
+                    type="search"
+                    placeholder="e.g. AC, leak, cleaning"
+                />
             </div>
             <div class="sm:w-56">
                 <label class="hs-label" for="category">Category</label>
                 <select id="category" v-model="form.category" class="hs-input">
                     <option value="">All categories</option>
-                    <option v-for="c in categories" :key="c.id" :value="c.slug">{{ c.name }}</option>
+                    <option v-for="c in categories" :key="c.id" :value="c.slug">
+                        {{ c.name }}
+                    </option>
                 </select>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="hs-btn hs-btn-primary">Search</button>
-                <button type="button" class="hs-btn" @click="clear">Clear</button>
+                <button type="submit" class="hs-btn hs-btn-primary">
+                    Search
+                </button>
+                <button type="button" class="hs-btn" @click="clear">
+                    Clear
+                </button>
             </div>
         </form>
 
-        <div v-if="services.data.length" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+            v-if="services.data.length"
+            class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
             <ServiceTile v-for="s in services.data" :key="s.id" :service="s" />
         </div>
-        <EmptyState v-else class="mt-4" title="No services match your search" hint="Try a different word or clear the filters." />
+        <EmptyState
+            v-else
+            class="mt-4"
+            title="No services match your search"
+            hint="Try a different word or clear the filters."
+        />
 
         <Pagination :links="services.links" />
     </MarketplaceLayout>

@@ -89,7 +89,13 @@ export interface OrderDetail {
         contact_name: string | null;
         contact_phone: string | null;
     };
-    items: { service_name: string; quantity: number; unit_price: string; visiting_fee: string; line_subtotal: string }[];
+    items: {
+        service_name: string;
+        quantity: number;
+        unit_price: string;
+        visiting_fee: string;
+        line_subtotal: string;
+    }[];
     subtotal: string;
     discount_amount: string;
     total_amount: string;
@@ -131,7 +137,14 @@ export interface AddressRow {
 
 export interface QuoteResult {
     currency: string;
-    lines: { service_id: number; name: string; quantity: number; unit_price: string; visiting_fee: string; line_subtotal: string }[];
+    lines: {
+        service_id: number;
+        name: string;
+        quantity: number;
+        unit_price: string;
+        visiting_fee: string;
+        line_subtotal: string;
+    }[];
     subtotal: string;
     discount: string;
     total: string;

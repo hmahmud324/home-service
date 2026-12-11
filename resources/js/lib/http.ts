@@ -1,7 +1,9 @@
 /** Tiny JSON POST helper for the live price quote. Sends Laravel's CSRF cookie token. */
 
 function xsrfToken(): string {
-    const part = document.cookie.split('; ').find((row) => row.startsWith('XSRF-TOKEN='));
+    const part = document.cookie
+        .split('; ')
+        .find((row) => row.startsWith('XSRF-TOKEN='));
 
     return part ? decodeURIComponent(part.substring('XSRF-TOKEN='.length)) : '';
 }
@@ -12,7 +14,11 @@ export interface JsonResult<T> {
     data: T;
 }
 
-export async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<JsonResult<T>> {
+export async function postJson<T>(
+    url: string,
+    body: unknown,
+    signal?: AbortSignal,
+): Promise<JsonResult<T>> {
     const response = await fetch(url, {
         method: 'POST',
         credentials: 'same-origin',

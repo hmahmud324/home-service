@@ -28,16 +28,32 @@ function apply(): void {
     <MarketplaceLayout title="Orders">
         <h1 class="hs-h1">Orders</h1>
 
-        <form class="hs-card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end" role="search" @submit.prevent="apply">
+        <form
+            class="hs-card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end"
+            role="search"
+            @submit.prevent="apply"
+        >
             <div class="flex-1">
                 <label class="hs-label" for="q">Order number</label>
-                <input id="q" v-model="form.q" class="hs-input" type="search" placeholder="HS-261130-…" />
+                <input
+                    id="q"
+                    v-model="form.q"
+                    class="hs-input"
+                    type="search"
+                    placeholder="HS-261130-…"
+                />
             </div>
             <div class="sm:w-60">
                 <label class="hs-label" for="status">Status</label>
                 <select id="status" v-model="form.status" class="hs-input">
                     <option value="">All statuses</option>
-                    <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
+                    <option
+                        v-for="s in statuses"
+                        :key="s.value"
+                        :value="s.value"
+                    >
+                        {{ s.label }}
+                    </option>
                 </select>
             </div>
             <button type="submit" class="hs-btn hs-btn-primary">Filter</button>
@@ -46,15 +62,42 @@ function apply(): void {
         <div v-if="orders.data.length" class="hs-card mt-4">
             <div class="hs-table-wrap">
                 <table class="hs-table">
-                    <thead><tr><th>Order</th><th>When</th><th>Customer</th><th>Provider</th><th>Status</th><th class="text-right">Total</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>When</th>
+                            <th>Customer</th>
+                            <th>Provider</th>
+                            <th>Status</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         <tr v-for="o in orders.data" :key="o.order_number">
-                            <td><Link :href="`/admin/orders/${o.order_number}`" class="hs-link">{{ o.order_number }}</Link></td>
-                            <td>{{ formatDate(o.scheduled_date) }}<span class="hs-muted block text-xs">{{ o.time_slot }} · {{ o.area }}</span></td>
+                            <td>
+                                <Link
+                                    :href="`/admin/orders/${o.order_number}`"
+                                    class="hs-link"
+                                    >{{ o.order_number }}</Link
+                                >
+                            </td>
+                            <td>
+                                {{ formatDate(o.scheduled_date)
+                                }}<span class="hs-muted block text-xs"
+                                    >{{ o.time_slot }} · {{ o.area }}</span
+                                >
+                            </td>
                             <td>{{ o.customer_name }}</td>
                             <td>{{ o.provider_name ?? '—' }}</td>
-                            <td><StatusBadge :status="o.status.value" :label="o.status.label" /></td>
-                            <td class="text-right">{{ formatMoney(o.total_amount, o.currency) }}</td>
+                            <td>
+                                <StatusBadge
+                                    :status="o.status.value"
+                                    :label="o.status.label"
+                                />
+                            </td>
+                            <td class="text-right">
+                                {{ formatMoney(o.total_amount, o.currency) }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>

@@ -17,15 +17,30 @@ function search(): void {
 <template>
     <MarketplaceLayout title="Trusted home services in Dhaka">
         <section class="hs-card p-6 sm:p-10">
-            <h1 class="hs-h1 max-w-xl text-3xl sm:text-4xl">A verified pro at your door, at a price you see first.</h1>
+            <h1 class="hs-h1 max-w-xl text-3xl sm:text-4xl">
+                A verified pro at your door, at a price you see first.
+            </h1>
             <p class="hs-muted mt-3 max-w-lg">
-                AC repair, cleaning, plumbing and electrical work. Pick a time that suits you and book in a few taps.
+                AC repair, cleaning, plumbing and electrical work. Pick a time
+                that suits you and book in a few taps.
             </p>
 
-            <form class="mt-6 flex max-w-lg flex-col gap-2 sm:flex-row" role="search" @submit.prevent="search">
+            <form
+                class="mt-6 flex max-w-lg flex-col gap-2 sm:flex-row"
+                role="search"
+                @submit.prevent="search"
+            >
                 <label for="home-search" class="sr-only">Search services</label>
-                <input id="home-search" v-model="q" class="hs-input" type="search" placeholder="What needs fixing?" />
-                <button type="submit" class="hs-btn hs-btn-accent">Find a service</button>
+                <input
+                    id="home-search"
+                    v-model="q"
+                    class="hs-input"
+                    type="search"
+                    placeholder="What needs fixing?"
+                />
+                <button type="submit" class="hs-btn hs-btn-accent">
+                    Find a service
+                </button>
             </form>
         </section>
 
@@ -40,7 +55,9 @@ function search(): void {
                 >
                     <p class="font-semibold">{{ c.name }}</p>
                     <p class="hs-muted mt-1 text-sm">{{ c.description }}</p>
-                    <p class="hs-muted mt-2 text-xs">{{ c.services_count }} services</p>
+                    <p class="hs-muted mt-2 text-xs">
+                        {{ c.services_count }} services
+                    </p>
                 </Link>
             </div>
         </section>
@@ -52,12 +69,21 @@ function search(): void {
             </div>
         </section>
 
-        <section class="hs-card mt-8 flex flex-wrap items-center justify-between gap-3 p-5">
+        <section
+            class="hs-card mt-8 flex flex-wrap items-center justify-between gap-3 p-5"
+        >
             <div>
-                <p class="font-semibold">Are you a plumber, electrician, cleaner or AC technician?</p>
-                <p class="hs-muted text-sm">Apply to join. An admin verifies every provider before they receive jobs.</p>
+                <p class="font-semibold">
+                    Are you a plumber, electrician, cleaner or AC technician?
+                </p>
+                <p class="hs-muted text-sm">
+                    Apply to join. An admin verifies every provider before they
+                    receive jobs.
+                </p>
             </div>
-            <Link href="/become-a-provider" class="hs-btn hs-btn-primary">Apply as a provider</Link>
+            <Link href="/become-a-provider" class="hs-btn hs-btn-primary"
+                >Apply as a provider</Link
+            >
         </section>
     </MarketplaceLayout>
 </template>

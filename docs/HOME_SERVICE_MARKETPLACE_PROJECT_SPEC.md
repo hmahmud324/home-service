@@ -68,11 +68,11 @@ The product must support a complete booking lifecycle, not merely a catalogue pa
 
 There are exactly three core roles in the initial system:
 
-| Role | Description |
-|---|---|
-| `customer` | Books services, manages addresses, uses coupons, pays, reviews, and raises support requests if that feature is enabled. |
+| Role       | Description                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `customer` | Books services, manages addresses, uses coupons, pays, reviews, and raises support requests if that feature is enabled.                                 |
 | `provider` | Maintains a provider profile, submits verification details, lists services and service areas, receives and completes assigned work, and views earnings. |
-| `admin` | Manages the platform, verifies providers, manages catalogue and coupons, monitors orders/payments, and opens or resolves disputes. |
+| `admin`    | Manages the platform, verifies providers, manages catalogue and coupons, monitors orders/payments, and opens or resolves disputes.                      |
 
 All three roles are records in **one `users` table**. A `role` column distinguishes them. Do not create separate customer, provider-user, and admin login tables.
 
@@ -96,26 +96,26 @@ Store currency explicitly on financial transactions/orders. Store timestamps as 
 
 ## 2.1 Required stack
 
-| Layer | Required technology | Notes |
-|---|---|---|
-| Operating system | Windows 10/11, 64-bit | Development machine |
-| PHP runtime | XAMPP-bundled PHP | Use the same PHP executable for Composer and Artisan |
-| PHP version | PHP 8.3 or newer for Laravel 13 | PHP 8.5 is acceptable only if the chosen XAMPP build and all needed extensions are compatible |
-| Backend framework | Laravel 13.x recommended | If an existing project is another supported version, inspect it before upgrading |
-| Dependency manager | Composer | PHP packages |
-| Frontend runtime | Node.js LTS + npm | Vue/Vite toolchain |
-| Frontend | Vue 3 Composition API | Prefer `<script setup>` |
-| Frontend language | TypeScript | Avoid `any` unless justified |
-| Bridge | Inertia.js 3 | Laravel routes/controllers render Vue pages |
-| CSS | Tailwind CSS 4 through the official starter kit | Preserve the starter's configured version |
-| UI components | shadcn-vue where already included | Reuse existing components rather than creating duplicates |
-| Build tool | Vite | Development server and production build |
-| Database | PostgreSQL | No MySQL/MariaDB SQL |
-| Database GUI | pgAdmin 4 | Optional but recommended on Windows |
-| Web development helper | XAMPP | Provides PHP/Apache; PostgreSQL is installed separately |
-| Code editor | VS Code | Recommended |
-| Version control | Git | Required before AI-assisted code changes |
-| AI coding agent | OpenCode CLI | Must use this document and `AGENTS.md` |
+| Layer                  | Required technology                             | Notes                                                                                         |
+| ---------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Operating system       | Windows 10/11, 64-bit                           | Development machine                                                                           |
+| PHP runtime            | XAMPP-bundled PHP                               | Use the same PHP executable for Composer and Artisan                                          |
+| PHP version            | PHP 8.3 or newer for Laravel 13                 | PHP 8.5 is acceptable only if the chosen XAMPP build and all needed extensions are compatible |
+| Backend framework      | Laravel 13.x recommended                        | If an existing project is another supported version, inspect it before upgrading              |
+| Dependency manager     | Composer                                        | PHP packages                                                                                  |
+| Frontend runtime       | Node.js LTS + npm                               | Vue/Vite toolchain                                                                            |
+| Frontend               | Vue 3 Composition API                           | Prefer `<script setup>`                                                                       |
+| Frontend language      | TypeScript                                      | Avoid `any` unless justified                                                                  |
+| Bridge                 | Inertia.js 3                                    | Laravel routes/controllers render Vue pages                                                   |
+| CSS                    | Tailwind CSS 4 through the official starter kit | Preserve the starter's configured version                                                     |
+| UI components          | shadcn-vue where already included               | Reuse existing components rather than creating duplicates                                     |
+| Build tool             | Vite                                            | Development server and production build                                                       |
+| Database               | PostgreSQL                                      | No MySQL/MariaDB SQL                                                                          |
+| Database GUI           | pgAdmin 4                                       | Optional but recommended on Windows                                                           |
+| Web development helper | XAMPP                                           | Provides PHP/Apache; PostgreSQL is installed separately                                       |
+| Code editor            | VS Code                                         | Recommended                                                                                   |
+| Version control        | Git                                             | Required before AI-assisted code changes                                                      |
+| AI coding agent        | OpenCode CLI                                    | Must use this document and `AGENTS.md`                                                        |
 
 ### Version policy
 
@@ -962,13 +962,13 @@ This distinction is mandatory to prevent transaction-control errors and partial 
 
 The five requested trigger-maintained fields are:
 
-| Field | Table | Suggested source of truth |
-|---|---|---|
-| `avg_rating` | `service_providers` | Eligible rows in `reviews` |
-| `wallet_balance` | `service_providers` | Sum of provider wallet ledger entries |
-| `subtotal` | `orders` | Snapshotted `order_items` |
-| `total_amount` | `orders` | Subtotal, discount, and approved extra charges |
-| `platform_commission` | `orders` | Commission rate snapshot and agreed commission basis |
+| Field                 | Table               | Suggested source of truth                            |
+| --------------------- | ------------------- | ---------------------------------------------------- |
+| `avg_rating`          | `service_providers` | Eligible rows in `reviews`                           |
+| `wallet_balance`      | `service_providers` | Sum of provider wallet ledger entries                |
+| `subtotal`            | `orders`            | Snapshotted `order_items`                            |
+| `total_amount`        | `orders`            | Subtotal, discount, and approved extra charges       |
+| `platform_commission` | `orders`            | Commission rate snapshot and agreed commission basis |
 
 ## 7.1 Required trigger behaviors
 
@@ -1030,29 +1030,29 @@ The five requested trigger-maintained fields are:
 
 The following is the minimum logical schema. Exact columns can evolve, but the relationships and integrity rules must be retained.
 
-| Table | Purpose | Key constraints |
-|---|---|---|
-| `users` | All roles | unique email; allowed role values |
-| `service_areas` | Service zones | unique code/slug if used; active flag |
-| `customer_addresses` | Customer saved addresses | FK customer + service area; owner authorization; one default per customer |
-| `service_providers` | One provider profile per provider user | unique user_id; valid verification status |
-| `categories` | Service grouping | unique slug; active flag |
-| `services` | Bookable catalogue | category FK; non-negative price/fee; positive duration |
-| `provider_services` | Provider-to-service pivot | composite unique/PK |
-| `provider_areas` | Provider-to-area pivot | composite unique/PK |
-| `time_slots` | Time-slot definitions | valid start/end; active flag |
-| `provider_availabilities` (recommended) | Date-aware provider availability/capacity | provider/date/slot uniqueness or capacity rule |
-| `orders` | Booking aggregate | order number unique; FKs; status check; non-negative totals |
-| `order_items` | Service lines and price snapshots | order/service FKs; positive quantity; non-negative snapshots |
-| `order_status_logs` | Audit history | append-oriented; order FK |
-| `coupons` | Coupon definitions | unique normalized code; validity and value checks |
-| `coupon_usage` | Redemption history | order unique; coupon/customer FKs; snapshots |
-| `payments` | Payment record per order | unique order_id for 1:1; amount/currency/status checks |
-| `payment_attempts` (recommended) | Gateway attempts/retries | idempotency key unique; gateway reference unique when present |
-| `reviews` | One review per order | unique order_id; rating CHECK 1–5 |
-| `disputes` | Admin escalation | order/admin FKs; valid status |
-| `provider_wallet_transactions` (strongly recommended) | Wallet ledger | unique idempotency reference; numeric amount |
-| `notifications` | Laravel database notifications if enabled | Laravel-compatible schema |
+| Table                                                 | Purpose                                   | Key constraints                                                           |
+| ----------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
+| `users`                                               | All roles                                 | unique email; allowed role values                                         |
+| `service_areas`                                       | Service zones                             | unique code/slug if used; active flag                                     |
+| `customer_addresses`                                  | Customer saved addresses                  | FK customer + service area; owner authorization; one default per customer |
+| `service_providers`                                   | One provider profile per provider user    | unique user_id; valid verification status                                 |
+| `categories`                                          | Service grouping                          | unique slug; active flag                                                  |
+| `services`                                            | Bookable catalogue                        | category FK; non-negative price/fee; positive duration                    |
+| `provider_services`                                   | Provider-to-service pivot                 | composite unique/PK                                                       |
+| `provider_areas`                                      | Provider-to-area pivot                    | composite unique/PK                                                       |
+| `time_slots`                                          | Time-slot definitions                     | valid start/end; active flag                                              |
+| `provider_availabilities` (recommended)               | Date-aware provider availability/capacity | provider/date/slot uniqueness or capacity rule                            |
+| `orders`                                              | Booking aggregate                         | order number unique; FKs; status check; non-negative totals               |
+| `order_items`                                         | Service lines and price snapshots         | order/service FKs; positive quantity; non-negative snapshots              |
+| `order_status_logs`                                   | Audit history                             | append-oriented; order FK                                                 |
+| `coupons`                                             | Coupon definitions                        | unique normalized code; validity and value checks                         |
+| `coupon_usage`                                        | Redemption history                        | order unique; coupon/customer FKs; snapshots                              |
+| `payments`                                            | Payment record per order                  | unique order_id for 1:1; amount/currency/status checks                    |
+| `payment_attempts` (recommended)                      | Gateway attempts/retries                  | idempotency key unique; gateway reference unique when present             |
+| `reviews`                                             | One review per order                      | unique order_id; rating CHECK 1–5                                         |
+| `disputes`                                            | Admin escalation                          | order/admin FKs; valid status                                             |
+| `provider_wallet_transactions` (strongly recommended) | Wallet ledger                             | unique idempotency reference; numeric amount                              |
+| `notifications`                                       | Laravel database notifications if enabled | Laravel-compatible schema                                                 |
 
 ## 8.1 Foreign key and deletion rules
 
@@ -1509,26 +1509,26 @@ Build incrementally. Do not generate the entire system in one giant change.
 
 These are not implementation details to guess. They affect pricing, data model, payments, or customer/provider expectations.
 
-| Decision | Proposed starting point | Why it matters |
-|---|---|---|
-| Country/currency | Bangladesh / BDT (assumption) | Formatting, payment, tax, legal and rounding rules |
-| Language | English MVP; Bengali later | UI, emails, validation and content |
-| Visiting fee | Snapshot per service line; charged once per line | Changes subtotal and discount base |
-| Coupon eligibility | Apply to service subtotal; decide visiting fee inclusion | Affects checkout and accounting |
-| Commission basis | Configurable rate snapshot on eligible post-discount service revenue; decide visiting fee exclusion | Determines provider earnings and platform revenue |
-| Payment timing | Decide before service vs after completion vs method-dependent | Order/payment state transitions |
-| Provider assignment | Admin-driven MVP or automatic matching | Admin pages, availability algorithm, response timeout |
-| Provider acceptance | Required or not | Additional statuses and provider UX |
-| Multi-service booking | One provider must provide all services (current model) | If not, order must support multiple providers/sub-orders |
-| Provider capacity | One job per provider per slot initially (proposal) | Scheduling constraints |
-| Cancellation policy | Define allowed time window, fee, refund and provider compensation | Financial correctness |
-| Coupon use after cancellation | Restore only under explicit qualifying policy | Abuse prevention and customer fairness |
-| Taxes/extra charges | Excluded from MVP until defined | Total calculation and receipts |
-| NID verification | Define required fields/documents, authorized viewers, retention | Privacy and local compliance |
-| Review eligibility | Completed order only; one review/order | Trust and rating integrity |
-| Admin dispute scope | Admin opens and manages disputes initially | Whether customers/providers can initiate cases |
-| Notifications | Email + in-app recommended MVP | Requires mail provider/queue configuration |
-| Payments | Sandbox first; production merchant accounts later | Gateway credentials, webhooks, settlement/refunds |
+| Decision                      | Proposed starting point                                                                             | Why it matters                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Country/currency              | Bangladesh / BDT (assumption)                                                                       | Formatting, payment, tax, legal and rounding rules       |
+| Language                      | English MVP; Bengali later                                                                          | UI, emails, validation and content                       |
+| Visiting fee                  | Snapshot per service line; charged once per line                                                    | Changes subtotal and discount base                       |
+| Coupon eligibility            | Apply to service subtotal; decide visiting fee inclusion                                            | Affects checkout and accounting                          |
+| Commission basis              | Configurable rate snapshot on eligible post-discount service revenue; decide visiting fee exclusion | Determines provider earnings and platform revenue        |
+| Payment timing                | Decide before service vs after completion vs method-dependent                                       | Order/payment state transitions                          |
+| Provider assignment           | Admin-driven MVP or automatic matching                                                              | Admin pages, availability algorithm, response timeout    |
+| Provider acceptance           | Required or not                                                                                     | Additional statuses and provider UX                      |
+| Multi-service booking         | One provider must provide all services (current model)                                              | If not, order must support multiple providers/sub-orders |
+| Provider capacity             | One job per provider per slot initially (proposal)                                                  | Scheduling constraints                                   |
+| Cancellation policy           | Define allowed time window, fee, refund and provider compensation                                   | Financial correctness                                    |
+| Coupon use after cancellation | Restore only under explicit qualifying policy                                                       | Abuse prevention and customer fairness                   |
+| Taxes/extra charges           | Excluded from MVP until defined                                                                     | Total calculation and receipts                           |
+| NID verification              | Define required fields/documents, authorized viewers, retention                                     | Privacy and local compliance                             |
+| Review eligibility            | Completed order only; one review/order                                                              | Trust and rating integrity                               |
+| Admin dispute scope           | Admin opens and manages disputes initially                                                          | Whether customers/providers can initiate cases           |
+| Notifications                 | Email + in-app recommended MVP                                                                      | Requires mail provider/queue configuration               |
+| Payments                      | Sandbox first; production merchant accounts later                                                   | Gateway credentials, webhooks, settlement/refunds        |
 
 Record approved decisions in a `DECISIONS.md` file with date, owner, and reasoning. Update this specification when a decision changes.
 

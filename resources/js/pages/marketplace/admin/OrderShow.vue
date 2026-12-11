@@ -18,14 +18,22 @@ interface Candidate {
 const props = defineProps<{ order: OrderDetail; candidates: Candidate[] }>();
 
 const page = usePage();
-const timezone = computed(() => (page.props as unknown as SharedProps).marketplace?.timezone ?? 'Asia/Dhaka');
+const timezone = computed(
+    () =>
+        (page.props as unknown as SharedProps).marketplace?.timezone ??
+        'Asia/Dhaka',
+);
 
 const providerId = ref<number | null>(null);
 const reassignReason = ref('');
 const cancelReason = ref('');
 const busy = ref(false);
 
-function post(action: 'assign' | 'reassign' | 'cancel', data: Record<string, string | number | null>, confirmText?: string): void {
+function post(
+    action: 'assign' | 'reassign' | 'cancel',
+    data: Record<string, string | number | null>,
+    confirmText?: string,
+): void {
     if (confirmText && !window.confirm(confirmText)) return;
 
     router.post(`/admin/orders/${props.order.order_number}/${action}`, data, {
@@ -47,9 +55,14 @@ function post(action: 'assign' | 'reassign' | 'cancel', data: Record<string, str
 
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <h1 class="hs-h1">{{ order.order_number }}</h1>
-            <StatusBadge :status="order.status.value" :label="order.status.label" />
+            <StatusBadge
+                :status="order.status.value"
+                :label="order.status.label"
+            />
         </div>
-        <p class="hs-muted mt-1 text-sm">{{ order.customer?.name }} · {{ order.customer?.email }}</p>
+        <p class="hs-muted mt-1 text-sm">
+            {{ order.customer?.name }} · {{ order.customer?.email }}
+        </p>
 
         <ErrorSummary class="mt-4" />
 
@@ -59,47 +72,157 @@ function post(action: 'assign' | 'reassign' | 'cancel', data: Record<string, str
 
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Service address</h2>
-                    <p class="mt-2">{{ order.address.address_line }}<span v-if="order.address.unit">, {{ order.address.unit }}</span></p>
-                    <p class="hs-muted text-sm">{{ order.address.area }}<span v-if="order.address.landmark"> · near {{ order.address.landmark }}</span></p>
-                    <p v-if="order.address.contact_phone" class="mt-1 text-sm">{{ order.address.contact_name }} · {{ order.address.contact_phone }}</p>
-                    <p v-if="order.customer_notes" class="mt-2 text-sm">Customer notes: {{ order.customer_notes }}</p>
+                    <p class="mt-2">
+                        {{ order.address.address_line
+                        }}<span v-if="order.address.unit"
+                            >, {{ order.address.unit }}</span
+                        >
+                    </p>
+                    <p class="hs-muted text-sm">
+                        {{ order.address.area
+                        }}<span v-if="order.address.landmark">
+                            · near {{ order.address.landmark }}</span
+                        >
+                    </p>
+                    <p v-if="order.address.contact_phone" class="mt-1 text-sm">
+                        {{ order.address.contact_name }} ·
+                        {{ order.address.contact_phone }}
+                    </p>
+                    <p v-if="order.customer_notes" class="mt-2 text-sm">
+                        Customer notes: {{ order.customer_notes }}
+                    </p>
                 </section>
             </div>
 
             <div class="grid h-fit gap-6">
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Provider</h2>
-                    <p v-if="order.provider" class="mt-2">{{ order.provider.name }} <span class="hs-muted text-sm">· rating {{ order.provider.avg_rating }}</span></p>
-                    <p v-else class="hs-muted mt-2 text-sm">No provider assigned.</p>
+                    <p v-if="order.provider" class="mt-2">
+                        {{ order.provider.name }}
+                        <span class="hs-muted text-sm"
+                            >· rating {{ order.provider.avg_rating }}</span
+                        >
+                    </p>
+                    <p v-else class="hs-muted mt-2 text-sm">
+                        No provider assigned.
+                    </p>
 
-                    <div v-if="order.abilities.assign || order.abilities.reassign" class="mt-4 grid gap-2">
-                        <label class="hs-label" for="provider">{{ order.abilities.reassign ? 'Reassign to' : 'Assign to' }}</label>
-                        <select id="provider" v-model="providerId" class="hs-input">
-                            <option :value="null" disabled>{{ candidates.length ? 'Choose a provider' : 'No eligible provider' }}</option>
-                            <option v-for="c in candidates" :key="c.id" :value="c.id">{{ c.name }} · rating {{ c.avg_rating }}</option>
+                    <div
+                        v-if="
+                            order.abilities.assign || order.abilities.reassign
+                        "
+                        class="mt-4 grid gap-2"
+                    >
+                        <label class="hs-label" for="provider">{{
+                            order.abilities.reassign
+                                ? 'Reassign to'
+                                : 'Assign to'
+                        }}</label>
+                        <select
+                            id="provider"
+                            v-model="providerId"
+                            class="hs-input"
+                        >
+                            <option :value="null" disabled>
+                                {{
+                                    candidates.length
+                                        ? 'Choose a provider'
+                                        : 'No eligible provider'
+                                }}
+                            </option>
+                            <option
+                                v-for="c in candidates"
+                                :key="c.id"
+                                :value="c.id"
+                            >
+                                {{ c.name }} · rating {{ c.avg_rating }}
+                            </option>
                         </select>
-                        <p class="hs-hint">Only approved providers who offer every service, cover this area and are free in this slot are listed.</p>
+                        <p class="hs-hint">
+                            Only approved providers who offer every service,
+                            cover this area and are free in this slot are
+                            listed.
+                        </p>
 
                         <template v-if="order.abilities.reassign">
-                            <label class="hs-label" for="reassign-reason">Reason for reassigning</label>
-                            <input id="reassign-reason" v-model="reassignReason" class="hs-input" maxlength="300" />
-                            <button type="button" class="hs-btn hs-btn-primary" :disabled="busy || !providerId || !reassignReason" @click="post('reassign', { provider_id: providerId, reason: reassignReason }, 'Reassign this order? The current provider is released.')">Reassign provider</button>
+                            <label class="hs-label" for="reassign-reason"
+                                >Reason for reassigning</label
+                            >
+                            <input
+                                id="reassign-reason"
+                                v-model="reassignReason"
+                                class="hs-input"
+                                maxlength="300"
+                            />
+                            <button
+                                type="button"
+                                class="hs-btn hs-btn-primary"
+                                :disabled="
+                                    busy || !providerId || !reassignReason
+                                "
+                                @click="
+                                    post(
+                                        'reassign',
+                                        {
+                                            provider_id: providerId,
+                                            reason: reassignReason,
+                                        },
+                                        'Reassign this order? The current provider is released.',
+                                    )
+                                "
+                            >
+                                Reassign provider
+                            </button>
                         </template>
-                        <button v-else type="button" class="hs-btn hs-btn-primary" :disabled="busy || !providerId" @click="post('assign', { provider_id: providerId })">Assign provider</button>
+                        <button
+                            v-else
+                            type="button"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="busy || !providerId"
+                            @click="post('assign', { provider_id: providerId })"
+                        >
+                            Assign provider
+                        </button>
                     </div>
                 </section>
 
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Status history</h2>
-                    <OrderTimeline class="mt-3" :entries="order.timeline" :timezone="timezone" />
-                    <p v-if="order.cancellation_reason" class="mt-2 text-sm">Cancellation reason: {{ order.cancellation_reason }}</p>
+                    <OrderTimeline
+                        class="mt-3"
+                        :entries="order.timeline"
+                        :timezone="timezone"
+                    />
+                    <p v-if="order.cancellation_reason" class="mt-2 text-sm">
+                        Cancellation reason: {{ order.cancellation_reason }}
+                    </p>
                 </section>
 
                 <section v-if="order.abilities.cancel" class="hs-card p-5">
                     <h2 class="hs-h2">Cancel order</h2>
-                    <label class="hs-label mt-3" for="cancel-reason">Reason (required)</label>
-                    <input id="cancel-reason" v-model="cancelReason" class="hs-input" maxlength="300" />
-                    <button type="button" class="hs-btn hs-btn-danger mt-3" :disabled="busy || !cancelReason" @click="post('cancel', { reason: cancelReason }, 'Cancel this order? This cannot be undone.')">Cancel order</button>
+                    <label class="hs-label mt-3" for="cancel-reason"
+                        >Reason (required)</label
+                    >
+                    <input
+                        id="cancel-reason"
+                        v-model="cancelReason"
+                        class="hs-input"
+                        maxlength="300"
+                    />
+                    <button
+                        type="button"
+                        class="hs-btn hs-btn-danger mt-3"
+                        :disabled="busy || !cancelReason"
+                        @click="
+                            post(
+                                'cancel',
+                                { reason: cancelReason },
+                                'Cancel this order? This cannot be undone.',
+                            )
+                        "
+                    >
+                        Cancel order
+                    </button>
                 </section>
             </div>
         </div>

@@ -17,10 +17,15 @@ use Illuminate\Support\Str;
 class BookingTest extends MarketplaceTestCase
 {
     private User $customer;
+
     private ServiceArea $area;
+
     private TimeSlot $slot;
+
     private Service $service;
+
     private Provider $provider;
+
     private CustomerAddress $address;
 
     protected function setUp(): void

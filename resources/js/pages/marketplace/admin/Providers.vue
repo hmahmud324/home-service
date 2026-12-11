@@ -18,7 +18,11 @@ interface ProviderRow {
     areas_count: number;
 }
 
-defineProps<{ providers: Paginated<ProviderRow>; status: string; statuses: { value: string; label: string }[] }>();
+defineProps<{
+    providers: Paginated<ProviderRow>;
+    status: string;
+    statuses: { value: string; label: string }[];
+}>();
 </script>
 
 <template>
@@ -26,25 +30,56 @@ defineProps<{ providers: Paginated<ProviderRow>; status: string; statuses: { val
         <h1 class="hs-h1">Providers</h1>
 
         <nav class="hs-nav mt-4" aria-label="Provider filters">
-            <Link v-for="s in statuses" :key="s.value" :href="`/admin/providers?status=${s.value}`" :aria-current="status === s.value ? 'page' : undefined">{{ s.label }}</Link>
-            <Link href="/admin/providers?status=all" :aria-current="status === 'all' ? 'page' : undefined">All</Link>
+            <Link
+                v-for="s in statuses"
+                :key="s.value"
+                :href="`/admin/providers?status=${s.value}`"
+                :aria-current="status === s.value ? 'page' : undefined"
+                >{{ s.label }}</Link
+            >
+            <Link
+                href="/admin/providers?status=all"
+                :aria-current="status === 'all' ? 'page' : undefined"
+                >All</Link
+            >
         </nav>
 
         <div v-if="providers.data.length" class="hs-card mt-4">
             <div class="hs-table-wrap">
                 <table class="hs-table">
-                    <thead><tr><th>Provider</th><th>Status</th><th>NID</th><th>Services</th><th>Areas</th><th>Submitted</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>Provider</th>
+                            <th>Status</th>
+                            <th>NID</th>
+                            <th>Services</th>
+                            <th>Areas</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         <tr v-for="p in providers.data" :key="p.id">
                             <td>
-                                <Link :href="`/admin/providers/${p.id}`" class="hs-link">{{ p.name }}</Link>
-                                <span class="hs-muted block text-xs">{{ p.email }}</span>
+                                <Link
+                                    :href="`/admin/providers/${p.id}`"
+                                    class="hs-link"
+                                    >{{ p.name }}</Link
+                                >
+                                <span class="hs-muted block text-xs">{{
+                                    p.email
+                                }}</span>
                             </td>
                             <td><StatusBadge :status="p.status" /></td>
                             <td>{{ p.has_nid ? 'Submitted' : 'Missing' }}</td>
                             <td>{{ p.services_count }}</td>
                             <td>{{ p.areas_count }}</td>
-                            <td>{{ p.submitted_at ? formatDateTime(p.submitted_at) : '—' }}</td>
+                            <td>
+                                {{
+                                    p.submitted_at
+                                        ? formatDateTime(p.submitted_at)
+                                        : '—'
+                                }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>

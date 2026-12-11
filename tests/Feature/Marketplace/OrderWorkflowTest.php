@@ -25,12 +25,19 @@ use Illuminate\Support\Str;
 class OrderWorkflowTest extends MarketplaceTestCase
 {
     private User $customer;
+
     private User $admin;
+
     private ServiceArea $area;
+
     private TimeSlot $slot;
+
     private Service $service;
+
     private Provider $provider;
+
     private CustomerAddress $address;
+
     private OrderWorkflow $workflow;
 
     protected function setUp(): void

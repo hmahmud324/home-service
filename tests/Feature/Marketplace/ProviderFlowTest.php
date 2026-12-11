@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\VerificationStatus;
 use App\Models\Provider;
 use App\Models\User;
+use App\Services\ProviderEligibility;
 use Illuminate\Support\Facades\DB;
 
 class ProviderFlowTest extends MarketplaceTestCase
@@ -98,7 +99,7 @@ class ProviderFlowTest extends MarketplaceTestCase
         $area = $this->makeArea();
         $provider = $this->makeProvider([$service->id], [$area->id]);
         $slot = $this->makeSlot();
-        $eligibility = app(\App\Services\ProviderEligibility::class);
+        $eligibility = app(ProviderEligibility::class);
         $date = $this->dateFromToday(1);
 
         $this->assertTrue($eligibility->isEligible($provider, [$service->id], $area->id, $date, $slot->id));

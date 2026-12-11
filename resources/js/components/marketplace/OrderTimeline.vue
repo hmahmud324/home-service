@@ -10,7 +10,8 @@ defineProps<{ entries: TimelineEntry[]; timezone: string }>();
         <li v-for="(e, i) in entries" :key="i">
             <p class="font-semibold">{{ e.to }}</p>
             <p class="hs-muted text-sm">
-                {{ formatDateTime(e.at, timezone) }}<template v-if="e.by"> by {{ e.by }}</template>
+                {{ formatDateTime(e.at, timezone)
+                }}<template v-if="e.by"> by {{ e.by }}</template>
             </p>
             <p v-if="e.reason" class="text-sm">{{ e.reason }}</p>
         </li>

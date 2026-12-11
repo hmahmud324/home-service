@@ -51,7 +51,9 @@ const nav = computed<NavItem[]>(() => {
 });
 
 function isActive(item: NavItem): boolean {
-    return item.exact ? path.value === item.href : path.value === item.href || path.value.startsWith(item.href + '/');
+    return item.exact
+        ? path.value === item.href
+        : path.value === item.href || path.value.startsWith(item.href + '/');
 }
 
 function logout(): void {
@@ -66,10 +68,15 @@ function logout(): void {
         <div class="hs-stripe" aria-hidden="true" />
 
         <header class="hs-header">
-            <div class="hs-container flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+            <div
+                class="hs-container flex flex-wrap items-center gap-x-6 gap-y-2 py-3"
+            >
                 <Link href="/" class="hs-brand text-lg">Home Service</Link>
 
-                <nav class="hs-nav order-last w-full sm:order-none sm:w-auto sm:flex-1" aria-label="Main">
+                <nav
+                    class="hs-nav order-last w-full sm:order-none sm:w-auto sm:flex-1"
+                    aria-label="Main"
+                >
                     <Link
                         v-for="item in nav"
                         :key="item.href"
@@ -82,28 +89,59 @@ function logout(): void {
 
                 <div class="ml-auto flex items-center gap-2 text-sm">
                     <template v-if="user">
-                        <span class="hs-muted hidden sm:inline">{{ user.name }}</span>
-                        <Link href="/settings/profile" class="hs-btn">Settings</Link>
-                        <button type="button" class="hs-btn" @click="logout">Log out</button>
+                        <span class="hs-muted hidden sm:inline">{{
+                            user.name
+                        }}</span>
+                        <Link href="/settings/profile" class="hs-btn"
+                            >Settings</Link
+                        >
+                        <button type="button" class="hs-btn" @click="logout">
+                            Log out
+                        </button>
                     </template>
                     <template v-else>
                         <Link href="/login" class="hs-btn">Log in</Link>
-                        <Link href="/register" class="hs-btn hs-btn-primary">Register</Link>
+                        <Link href="/register" class="hs-btn hs-btn-primary"
+                            >Register</Link
+                        >
                     </template>
                 </div>
             </div>
         </header>
 
         <main class="hs-container w-full flex-1 py-6">
-            <div v-if="shared.flash?.success" class="hs-alert mb-4" data-tone="success" role="status">{{ shared.flash.success }}</div>
-            <div v-if="shared.flash?.error" class="hs-alert mb-4" data-tone="danger" role="alert">{{ shared.flash.error }}</div>
-            <div v-if="user && !user.role" class="hs-alert mb-4" data-tone="warn" role="alert">
-                This account has no role yet. Run <code>php artisan migrate</code> and make sure the User model uses the HasMarketplaceRole trait.
+            <div
+                v-if="shared.flash?.success"
+                class="hs-alert mb-4"
+                data-tone="success"
+                role="status"
+            >
+                {{ shared.flash.success }}
+            </div>
+            <div
+                v-if="shared.flash?.error"
+                class="hs-alert mb-4"
+                data-tone="danger"
+                role="alert"
+            >
+                {{ shared.flash.error }}
+            </div>
+            <div
+                v-if="user && !user.role"
+                class="hs-alert mb-4"
+                data-tone="warn"
+                role="alert"
+            >
+                This account has no role yet. Run
+                <code>php artisan migrate</code> and make sure the User model
+                uses the HasMarketplaceRole trait.
             </div>
 
             <slot />
         </main>
 
-        <footer class="hs-container hs-muted py-6 text-sm">Home Service Marketplace · starter build</footer>
+        <footer class="hs-container hs-muted py-6 text-sm">
+            Home Service Marketplace · starter build
+        </footer>
     </div>
 </template>

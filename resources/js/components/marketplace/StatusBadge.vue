@@ -27,5 +27,8 @@ const meta = computed(() => {
 </script>
 
 <template>
-    <span class="hs-badge" :data-tone="meta.tone"><span aria-hidden="true">{{ meta.glyph }}</span>{{ label ?? humanize(status) }}</span>
+    <span class="hs-badge" :data-tone="meta.tone"
+        ><span aria-hidden="true">{{ meta.glyph }}</span
+        >{{ label ?? humanize(status) }}</span
+    >
 </template>

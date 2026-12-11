@@ -9,13 +9,13 @@ starter kit's login, registration, settings pages, Vite, Inertia, Vue, TypeScrip
 
 ## 1. Requirements
 
-| Tool | Notes |
-|---|---|
-| PHP 8.3 or newer | XAMPP's PHP is fine. Enable `extension=pdo_pgsql` and `extension=pgsql` in `php.ini`, then restart Apache. Check with `php -m` (look for `pdo_pgsql`). |
-| Composer 2 | |
-| Node.js (LTS) + npm | |
-| PostgreSQL 15 or newer | Required. The project uses triggers, partial indexes and jsonb. MySQL/MariaDB/SQLite will not work. |
-| Git | |
+| Tool                   | Notes                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PHP 8.3 or newer       | XAMPP's PHP is fine. Enable `extension=pdo_pgsql` and `extension=pgsql` in `php.ini`, then restart Apache. Check with `php -m` (look for `pdo_pgsql`). |
+| Composer 2             |                                                                                                                                                        |
+| Node.js (LTS) + npm    |                                                                                                                                                        |
+| PostgreSQL 15 or newer | Required. The project uses triggers, partial indexes and jsonb. MySQL/MariaDB/SQLite will not work.                                                    |
+| Git                    |                                                                                                                                                        |
 
 ## 2. Create two PostgreSQL databases
 
@@ -122,14 +122,14 @@ Open the URL shown (usually <http://localhost:8000>).
 
 Demo logins (local only, password `password`):
 
-| Email | Role |
-|---|---|
-| `admin@example.test` | admin |
-| `customer@example.test` | customer |
-| `provider1@example.test` | approved provider: AC services, Gulshan + Banani |
+| Email                    | Role                                                          |
+| ------------------------ | ------------------------------------------------------------- |
+| `admin@example.test`     | admin                                                         |
+| `customer@example.test`  | customer                                                      |
+| `provider1@example.test` | approved provider: AC services, Gulshan + Banani              |
 | `provider2@example.test` | approved provider: plumbing + electrical, Gulshan + Dhanmondi |
-| `provider3@example.test` | approved provider: cleaning, all areas |
-| `newpro@example.test` | pending provider waiting in the admin verification queue |
+| `provider3@example.test` | approved provider: cleaning, all areas                        |
+| `newpro@example.test`    | pending provider waiting in the admin verification queue      |
 
 Coupons: `WELCOME10` (10%, min 1000, once per customer) and `FLAT200` (200 off orders of 2000+).
 
@@ -156,15 +156,15 @@ Also run the type-check/lint scripts in `package.json` (names vary by starter ve
 
 Copy the **first** error (file, line, message) and fix it in the smallest possible change. Common first-run causes:
 
-| Symptom | Cause / fix |
-|---|---|
-| `could not find driver` | `pdo_pgsql` not enabled in `php.ini`. |
-| Yellow banner "This account has no role yet" | Migrations not run, or `HasMarketplaceRole` missing on `User`. |
-| `Call to undefined method ... isAdmin()` | Step 6a not done. |
-| `Vite manifest not found` in a browser | Run `npm run dev` or `npm run build`. (Tests don't need it.) |
-| Route `dashboard`/`home` defined twice, or `/` shows the starter Welcome page | Step 6b: remove the starter's two routes. |
-| `Refusing to refresh database ...` | Step 6c: phpunit.xml must point at `home_service_test` on pgsql. |
-| Test fails on `/register` | The starter's registration fields differ; adjust `RoleAccessTest::test_public_registration_...`. |
+| Symptom                                                                       | Cause / fix                                                                                      |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `could not find driver`                                                       | `pdo_pgsql` not enabled in `php.ini`.                                                            |
+| Yellow banner "This account has no role yet"                                  | Migrations not run, or `HasMarketplaceRole` missing on `User`.                                   |
+| `Call to undefined method ... isAdmin()`                                      | Step 6a not done.                                                                                |
+| `Vite manifest not found` in a browser                                        | Run `npm run dev` or `npm run build`. (Tests don't need it.)                                     |
+| Route `dashboard`/`home` defined twice, or `/` shows the starter Welcome page | Step 6b: remove the starter's two routes.                                                        |
+| `Refusing to refresh database ...`                                            | Step 6c: phpunit.xml must point at `home_service_test` on pgsql.                                 |
+| Test fails on `/register`                                                     | The starter's registration fields differ; adjust `RoleAccessTest::test_public_registration_...`. |
 
 ## 10. Layout conventions
 

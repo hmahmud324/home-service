@@ -21,30 +21,69 @@ const tabs = [
     <MarketplaceLayout title="My orders">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="hs-h1">My orders</h1>
-            <Link href="/book" class="hs-btn hs-btn-accent">Book a service</Link>
+            <Link href="/book" class="hs-btn hs-btn-accent"
+                >Book a service</Link
+            >
         </div>
 
         <nav class="hs-nav mt-4" aria-label="Order filters">
-            <Link v-for="t in tabs" :key="t.key" :href="`/customer/orders?tab=${t.key}`" :aria-current="tab === t.key ? 'page' : undefined">{{ t.label }}</Link>
+            <Link
+                v-for="t in tabs"
+                :key="t.key"
+                :href="`/customer/orders?tab=${t.key}`"
+                :aria-current="tab === t.key ? 'page' : undefined"
+                >{{ t.label }}</Link
+            >
         </nav>
 
         <div v-if="orders.data.length" class="hs-card mt-4">
             <div class="hs-table-wrap">
                 <table class="hs-table">
-                    <thead><tr><th>Order</th><th>When</th><th>Provider</th><th>Status</th><th class="text-right">Total</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>When</th>
+                            <th>Provider</th>
+                            <th>Status</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         <tr v-for="o in orders.data" :key="o.order_number">
-                            <td><Link :href="`/customer/orders/${o.order_number}`" class="hs-link">{{ o.order_number }}</Link></td>
-                            <td>{{ formatDate(o.scheduled_date) }}<span class="hs-muted block text-xs">{{ o.time_slot }}</span></td>
+                            <td>
+                                <Link
+                                    :href="`/customer/orders/${o.order_number}`"
+                                    class="hs-link"
+                                    >{{ o.order_number }}</Link
+                                >
+                            </td>
+                            <td>
+                                {{ formatDate(o.scheduled_date)
+                                }}<span class="hs-muted block text-xs">{{
+                                    o.time_slot
+                                }}</span>
+                            </td>
                             <td>{{ o.provider_name ?? 'Not assigned yet' }}</td>
-                            <td><StatusBadge :status="o.status.value" :label="o.status.label" /></td>
-                            <td class="text-right">{{ formatMoney(o.total_amount, o.currency) }}</td>
+                            <td>
+                                <StatusBadge
+                                    :status="o.status.value"
+                                    :label="o.status.label"
+                                />
+                            </td>
+                            <td class="text-right">
+                                {{ formatMoney(o.total_amount, o.currency) }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-        <EmptyState v-else class="mt-4" title="No orders here" hint="Bookings you make will appear in this list." />
+        <EmptyState
+            v-else
+            class="mt-4"
+            title="No orders here"
+            hint="Bookings you make will appear in this list."
+        />
 
         <Pagination :links="orders.links" />
     </MarketplaceLayout>

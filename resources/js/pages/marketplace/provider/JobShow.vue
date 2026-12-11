@@ -11,18 +11,29 @@ import type { OrderDetail, SharedProps } from '@/types/marketplace';
 const props = defineProps<{ order: OrderDetail }>();
 
 const page = usePage();
-const timezone = computed(() => (page.props as unknown as SharedProps).marketplace?.timezone ?? 'Asia/Dhaka');
+const timezone = computed(
+    () =>
+        (page.props as unknown as SharedProps).marketplace?.timezone ??
+        'Asia/Dhaka',
+);
 const busy = ref(false);
 const reason = ref('');
 
-function act(action: 'accept' | 'reject' | 'start' | 'complete', confirmText?: string): void {
+function act(
+    action: 'accept' | 'reject' | 'start' | 'complete',
+    confirmText?: string,
+): void {
     if (confirmText && !window.confirm(confirmText)) return;
 
-    router.post(`/provider/jobs/${props.order.order_number}/${action}`, action === 'reject' ? { reason: reason.value || null } : {}, {
-        preserveScroll: true,
-        onStart: () => (busy.value = true),
-        onFinish: () => (busy.value = false),
-    });
+    router.post(
+        `/provider/jobs/${props.order.order_number}/${action}`,
+        action === 'reject' ? { reason: reason.value || null } : {},
+        {
+            preserveScroll: true,
+            onStart: () => (busy.value = true),
+            onFinish: () => (busy.value = false),
+        },
+    );
 }
 </script>
 
@@ -32,7 +43,10 @@ function act(action: 'accept' | 'reject' | 'start' | 'complete', confirmText?: s
 
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <h1 class="hs-h1">{{ order.order_number }}</h1>
-            <StatusBadge :status="order.status.value" :label="order.status.label" />
+            <StatusBadge
+                :status="order.status.value"
+                :label="order.status.label"
+            />
         </div>
 
         <ErrorSummary class="mt-4" />
@@ -41,14 +55,34 @@ function act(action: 'accept' | 'reject' | 'start' | 'complete', confirmText?: s
             <div class="grid gap-6">
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Customer and location</h2>
-                    <p class="mt-2 font-semibold">{{ order.address.contact_name ?? order.customer?.name }}</p>
-                    <p v-if="order.address.contact_phone">
-                        <a :href="`tel:${order.address.contact_phone}`" class="hs-link">{{ order.address.contact_phone }}</a>
+                    <p class="mt-2 font-semibold">
+                        {{ order.address.contact_name ?? order.customer?.name }}
                     </p>
-                    <p class="mt-2">{{ order.address.address_line }}<span v-if="order.address.unit">, {{ order.address.unit }}</span></p>
-                    <p class="hs-muted text-sm">{{ order.address.area }}<span v-if="order.address.landmark"> · near {{ order.address.landmark }}</span></p>
-                    <p v-if="order.address.instructions" class="mt-2 text-sm">Instructions: {{ order.address.instructions }}</p>
-                    <p v-if="order.customer_notes" class="mt-2 text-sm">Customer notes: {{ order.customer_notes }}</p>
+                    <p v-if="order.address.contact_phone">
+                        <a
+                            :href="`tel:${order.address.contact_phone}`"
+                            class="hs-link"
+                            >{{ order.address.contact_phone }}</a
+                        >
+                    </p>
+                    <p class="mt-2">
+                        {{ order.address.address_line
+                        }}<span v-if="order.address.unit"
+                            >, {{ order.address.unit }}</span
+                        >
+                    </p>
+                    <p class="hs-muted text-sm">
+                        {{ order.address.area
+                        }}<span v-if="order.address.landmark">
+                            · near {{ order.address.landmark }}</span
+                        >
+                    </p>
+                    <p v-if="order.address.instructions" class="mt-2 text-sm">
+                        Instructions: {{ order.address.instructions }}
+                    </p>
+                    <p v-if="order.customer_notes" class="mt-2 text-sm">
+                        Customer notes: {{ order.customer_notes }}
+                    </p>
                 </section>
 
                 <OrderSummary :order="order" />
@@ -58,21 +92,75 @@ function act(action: 'accept' | 'reject' | 'start' | 'complete', confirmText?: s
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Actions</h2>
                     <div class="mt-3 grid gap-2">
-                        <button v-if="order.abilities.accept" type="button" class="hs-btn hs-btn-primary" :disabled="busy" @click="act('accept')">Accept job</button>
-                        <button v-if="order.abilities.start" type="button" class="hs-btn hs-btn-primary" :disabled="busy" @click="act('start')">Start work</button>
-                        <button v-if="order.abilities.complete" type="button" class="hs-btn hs-btn-accent" :disabled="busy" @click="act('complete', 'Mark this job as completed?')">Mark completed</button>
+                        <button
+                            v-if="order.abilities.accept"
+                            type="button"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="busy"
+                            @click="act('accept')"
+                        >
+                            Accept job
+                        </button>
+                        <button
+                            v-if="order.abilities.start"
+                            type="button"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="busy"
+                            @click="act('start')"
+                        >
+                            Start work
+                        </button>
+                        <button
+                            v-if="order.abilities.complete"
+                            type="button"
+                            class="hs-btn hs-btn-accent"
+                            :disabled="busy"
+                            @click="
+                                act('complete', 'Mark this job as completed?')
+                            "
+                        >
+                            Mark completed
+                        </button>
                         <template v-if="order.abilities.reject">
-                            <label class="hs-label mt-2" for="reason">Reason for declining (optional)</label>
-                            <input id="reason" v-model="reason" class="hs-input" maxlength="300" />
-                            <button type="button" class="hs-btn hs-btn-danger" :disabled="busy" @click="act('reject', 'Decline this job? It returns to the admin for reassignment.')">Decline job</button>
+                            <label class="hs-label mt-2" for="reason"
+                                >Reason for declining (optional)</label
+                            >
+                            <input
+                                id="reason"
+                                v-model="reason"
+                                class="hs-input"
+                                maxlength="300"
+                            />
+                            <button
+                                type="button"
+                                class="hs-btn hs-btn-danger"
+                                :disabled="busy"
+                                @click="
+                                    act(
+                                        'reject',
+                                        'Decline this job? It returns to the admin for reassignment.',
+                                    )
+                                "
+                            >
+                                Decline job
+                            </button>
                         </template>
-                        <p v-if="!Object.values(order.abilities).some(Boolean)" class="hs-muted text-sm">No actions available for this job.</p>
+                        <p
+                            v-if="!Object.values(order.abilities).some(Boolean)"
+                            class="hs-muted text-sm"
+                        >
+                            No actions available for this job.
+                        </p>
                     </div>
                 </section>
 
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Progress</h2>
-                    <OrderTimeline class="mt-3" :entries="order.timeline" :timezone="timezone" />
+                    <OrderTimeline
+                        class="mt-3"
+                        :entries="order.timeline"
+                        :timezone="timezone"
+                    />
                 </section>
             </div>
         </div>
