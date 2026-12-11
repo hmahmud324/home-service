@@ -90,6 +90,14 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::put('/services/{service}', [Admin\CatalogueController::class, 'updateService'])->name('services.update');
             Route::post('/areas', [Admin\CatalogueController::class, 'storeArea'])->name('areas.store');
             Route::put('/areas/{area}', [Admin\CatalogueController::class, 'updateArea'])->name('areas.update');
+
+            Route::get('/time-slots', [Admin\TimeSlotController::class, 'index'])->name('time-slots.index');
+            Route::post('/time-slots', [Admin\TimeSlotController::class, 'store'])->name('time-slots.store');
+            Route::put('/time-slots/{timeSlot}', [Admin\TimeSlotController::class, 'update'])->name('time-slots.update');
+
+            Route::get('/coupons', [Admin\CouponController::class, 'index'])->name('coupons.index');
+            Route::post('/coupons', [Admin\CouponController::class, 'store'])->name('coupons.store');
+            Route::put('/coupons/{coupon}', [Admin\CouponController::class, 'update'])->name('coupons.update');
         });
     });
 });

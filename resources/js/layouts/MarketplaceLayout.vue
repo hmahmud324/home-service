@@ -26,6 +26,8 @@ const nav = computed<NavItem[]>(() => {
                 { label: 'Orders', href: '/admin/orders' },
                 { label: 'Providers', href: '/admin/providers' },
                 { label: 'Catalogue', href: '/admin/catalogue' },
+                { label: 'Time slots', href: '/admin/time-slots' },
+                { label: 'Coupons', href: '/admin/coupons' },
             ];
         case 'provider':
             return [

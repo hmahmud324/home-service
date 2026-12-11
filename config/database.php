@@ -93,6 +93,9 @@ return [
             'username' => env('DB_USERNAME', 'root'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
+            // Laravel's app timezone is UTC, so bind timestamps as UTC instead of the server default.
+            // Without this, a PostgreSQL server whose session timezone is Asia/Dhaka shifts every naive timestamp by 6 hours.
+            'timezone' => 'UTC',
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
