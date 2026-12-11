@@ -1,0 +1,82 @@
+<script setup lang="ts">
+import { Link, useForm } from '@inertiajs/vue3';
+import Field from '@/components/marketplace/Field.vue';
+import StatusBadge from '@/components/marketplace/StatusBadge.vue';
+import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
+import { formatDateTime } from '@/lib/format';
+
+const props = defineProps<{
+    provider: {
+        id: number;
+        name: string | null;
+        email: string | null;
+        phone: string | null;
+        status: string;
+        bio: string | null;
+        experience_years: number | null;
+        nid_last4: string | null;
+        submitted_at: string | null;
+        reviewed_at: string | null;
+        reviewed_by: string | null;
+        notes: string | null;
+        services: string[];
+        areas: string[];
+        avg_rating: string;
+        next_statuses: { value: string; label: string }[];
+    };
+}>();
+
+const form = useForm({ status: props.provider.next_statuses[0]?.value ?? '', notes: '' });
+
+function submit(): void {
+    if (!window.confirm(`Change this provider to "${form.status}"?`)) return;
+    form.post(`/admin/providers/${props.provider.id}/status`, { preserveScroll: true, onSuccess: () => form.reset('notes') });
+}
+</script>
+
+<template>
+    <MarketplaceLayout :title="provider.name ?? 'Provider'">
+        <Link href="/admin/providers" class="hs-link text-sm">All providers</Link>
+
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+            <h1 class="hs-h1">{{ provider.name }}</h1>
+            <StatusBadge :status="provider.status" />
+        </div>
+
+        <div class="mt-4 grid gap-6 lg:grid-cols-2">
+            <section class="hs-card p-5">
+                <h2 class="hs-h2">Details</h2>
+                <dl class="mt-3 grid grid-cols-[9rem_1fr] gap-y-2 text-sm">
+                    <dt class="hs-muted">Email</dt><dd>{{ provider.email }}</dd>
+                    <dt class="hs-muted">Phone</dt><dd>{{ provider.phone ?? '—' }}</dd>
+                    <dt class="hs-muted">Experience</dt><dd>{{ provider.experience_years ?? '—' }} years</dd>
+                    <dt class="hs-muted">NID</dt><dd>{{ provider.nid_last4 ? `On file, ending ${provider.nid_last4}` : 'Not submitted' }}</dd>
+                    <dt class="hs-muted">Submitted</dt><dd>{{ provider.submitted_at ? formatDateTime(provider.submitted_at) : '—' }}</dd>
+                    <dt class="hs-muted">Last review</dt><dd>{{ provider.reviewed_at ? `${formatDateTime(provider.reviewed_at)} by ${provider.reviewed_by ?? 'unknown'}` : '—' }}</dd>
+                    <dt class="hs-muted">Rating</dt><dd>{{ provider.avg_rating }}</dd>
+                    <dt class="hs-muted">Services</dt><dd>{{ provider.services.join(', ') || '—' }}</dd>
+                    <dt class="hs-muted">Areas</dt><dd>{{ provider.areas.join(', ') || '—' }}</dd>
+                </dl>
+                <p v-if="provider.bio" class="mt-3 text-sm">{{ provider.bio }}</p>
+                <p v-if="provider.notes" class="hs-alert mt-3" data-tone="warn">Previous note: {{ provider.notes }}</p>
+            </section>
+
+            <section class="hs-card h-fit p-5">
+                <h2 class="hs-h2">Verification decision</h2>
+                <form v-if="provider.next_statuses.length" class="mt-3 grid gap-3" @submit.prevent="submit">
+                    <Field label="Change status to" for-id="status" :error="form.errors.status">
+                        <select id="status" v-model="form.status" class="hs-input">
+                            <option v-for="s in provider.next_statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
+                        </select>
+                    </Field>
+                    <Field label="Note (required to reject or suspend)" for-id="notes" :error="form.errors.notes">
+                        <textarea id="notes" v-model="form.notes" class="hs-input" rows="3" maxlength="1000" />
+                    </Field>
+                    <button type="submit" class="hs-btn hs-btn-primary" :disabled="form.processing">Save decision</button>
+                </form>
+                <p v-else class="hs-muted mt-3 text-sm">No changes are available from this status.</p>
+                <p class="hs-muted mt-3 text-xs">Approved providers can be assigned jobs. Suspended providers keep existing jobs but receive no new ones.</p>
+            </section>
+        </div>
+    </MarketplaceLayout>
+</template>

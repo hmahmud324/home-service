@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OrderStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+/**
+ * Orders are never mass assigned from requests. PlaceBooking uses forceCreate();
+ * OrderWorkflow changes status with forceFill(). Totals are maintained by DB triggers.
+ */
+class Order extends Model
+{
+    protected $fillable = [];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'address_snapshot' => 'array',
+            'scheduled_date' => 'date:Y-m-d',
+            'subtotal' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
+            'total_amount' => 'decimal:2',
+            'platform_commission' => 'decimal:2',
+            'commission_rate_snapshot' => 'decimal:2',
+            'cancelled_at' => 'datetime',
+            'assigned_at' => 'datetime',
+            'accepted_at' => 'datetime',
+            'started_at' => 'datetime',
+            'completed_at' => 'datetime',
+        ];
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'customer_id');
+    }
+
+    public function address(): BelongsTo
+    {
+        return $this->belongsTo(CustomerAddress::class, 'customer_address_id')->withTrashed();
+    }
+
+    public function serviceArea(): BelongsTo
+    {
+        return $this->belongsTo(ServiceArea::class);
+    }
+
+    public function provider(): BelongsTo
+    {
+        return $this->belongsTo(Provider::class, 'provider_id');
+    }
+
+    public function timeSlot(): BelongsTo
+    {
+        return $this->belongsTo(TimeSlot::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function statusLogs(): HasMany
+    {
+        return $this->hasMany(OrderStatusLog::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(OrderAssignment::class)->orderBy('assigned_at')->orderBy('id');
+    }
+
+    public function couponUsage(): HasOne
+    {
+        return $this->hasOne(CouponUsage::class);
+    }
+}

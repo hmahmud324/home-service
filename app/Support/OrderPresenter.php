@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\TimeSlot;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+
+/** Turns an Order into the exact (and only the allowed) data a given viewer may see. */
+class OrderPresenter
+{
+    public static function status(OrderStatus $status): array
+    {
+        return ['value' => $status->value, 'label' => $status->label()];
+    }
+
+    public static function slotLabel(?TimeSlot $slot): string
+    {
+        return $slot ? $slot->displayLabel() : '';
+    }
+
+    /** Compact row for lists. */
+    public static function summary(Order $order): array
+    {
+        return [
+            'order_number' => $order->order_number,
+            'status' => self::status($order->status),
+            'scheduled_date' => $order->scheduled_date->toDateString(),
+            'time_slot' => self::slotLabel($order->timeSlot),
+            'area' => $order->address_snapshot['area'] ?? null,
+            'customer_name' => $order->relationLoaded('customer') ? $order->customer?->name : null,
+            'provider_name' => $order->relationLoaded('provider') ? $order->provider?->user?->name : null,
+            'total_amount' => $order->total_amount,
+            'currency' => $order->currency,
+            'created_at' => $order->created_at->toIso8601String(),
+        ];
+    }
+
+    public static function detail(Order $order, User $viewer): array
+    {
+        $order->loadMissing(['items', 'timeSlot', 'customer:id,name,email', 'provider.user:id,name', 'statusLogs.changedBy:id,name', 'coupon:id,code']);
+
+        $isAdmin = $viewer->isAdmin();
+        $snapshot = $order->address_snapshot ?? [];
+
+        return [
+            'order_number' => $order->order_number,
+            'status' => self::status($order->status),
+            'scheduled_date' => $order->scheduled_date->toDateString(),
+            'time_slot' => self::slotLabel($order->timeSlot),
+            'address' => [
+                'label' => $snapshot['label'] ?? null,
+                'address_line' => $snapshot['address_line'] ?? null,
+                'landmark' => $snapshot['landmark'] ?? null,
+                'unit' => $snapshot['unit'] ?? null,
+                'instructions' => $snapshot['instructions'] ?? null,
+                'area' => $snapshot['area'] ?? null,
+                'contact_name' => $snapshot['contact_name'] ?? null,
+                'contact_phone' => $snapshot['contact_phone'] ?? null,
+            ],
+            'items' => $order->items->map(fn ($i) => [
+                'service_name' => $i->service_name,
+                'quantity' => $i->quantity,
+                'unit_price' => $i->unit_price_snapshot,
+                'visiting_fee' => $i->visiting_fee_snapshot,
+                'line_subtotal' => $i->line_subtotal,
+            ])->values(),
+            'subtotal' => $order->subtotal,
+            'discount_amount' => $order->discount_amount,
+            'total_amount' => $order->total_amount,
+            'currency' => $order->currency,
+            'coupon_code' => $order->coupon?->code,
+            'customer_notes' => $order->customer_notes,
+            'cancellation_reason' => $order->cancellation_reason,
+            'provider' => $order->provider ? [
+                'id' => $order->provider->id,
+                'name' => $order->provider->user?->name,
+                'avg_rating' => $order->provider->avg_rating,
+            ] : null,
+            // Customer identity is only for staff and the assigned provider; email is admin-only.
+            'customer' => ! $viewer->isCustomer() ? [
+                'name' => $order->customer?->name,
+                'email' => $isAdmin ? $order->customer?->email : null,
+            ] : null,
+            'platform_commission' => $isAdmin ? $order->platform_commission : null,
+            'commission_rate' => $isAdmin ? $order->commission_rate_snapshot : null,
+            'placed_at' => $order->created_at->toIso8601String(),
+            'timeline' => $order->statusLogs->map(fn ($log) => [
+                'from' => $log->old_status ? OrderStatus::from($log->old_status)->label() : null,
+                'to' => OrderStatus::from($log->new_status)->label(),
+                'at' => $log->created_at->toIso8601String(),
+                'by' => $isAdmin ? $log->changedBy?->name : null,
+                'reason' => $isAdmin ? $log->reason : null,
+            ])->values(),
+            'abilities' => self::abilities($order, $viewer),
+        ];
+    }
+
+    /** Hints for the UI. The server still re-checks every action. */
+    public static function abilities(Order $order, User $viewer): array
+    {
+        $gate = Gate::forUser($viewer);
+        $status = $order->status;
+
+        return [
+            'cancel' => ! $status->isFinal() && $gate->allows('cancel', $order),
+            'accept' => $status === OrderStatus::Assigned && $gate->allows('respond', $order),
+            'reject' => $status === OrderStatus::Assigned && $gate->allows('respond', $order),
+            'start' => $status === OrderStatus::Accepted && $gate->allows('start', $order),
+            'complete' => $status === OrderStatus::InProgress && $gate->allows('complete', $order),
+            'assign' => in_array($status, [OrderStatus::Pending, OrderStatus::ReassignmentRequired], true) && $gate->allows('assign', $order),
+            'reassign' => in_array($status, [OrderStatus::Assigned, OrderStatus::Accepted], true) && $gate->allows('assign', $order),
+        ];
+    }
+}
