@@ -15,11 +15,13 @@ class TimeSlot extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** @param Builder<TimeSlot> $query @return Builder<TimeSlot> */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

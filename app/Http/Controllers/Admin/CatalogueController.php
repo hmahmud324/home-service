@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\ServiceArea;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -22,8 +23,30 @@ class CatalogueController
     public function index(): Response
     {
         return Inertia::render('marketplace/admin/Catalogue', [
-            'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get(),
-            'services' => Service::query()->with('category:id,name')->orderBy('name')->get(),
+            'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get()
+                ->map(fn (Category $c) => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'slug' => $c->slug,
+                    'description' => $c->description,
+                    'image_url' => $c->imageUrl(),
+                    'sort_order' => $c->sort_order,
+                    'is_active' => $c->is_active,
+                ]),
+            'services' => Service::query()->with('category:id,name')->orderBy('name')->get()
+                ->map(fn (Service $s) => [
+                    'id' => $s->id,
+                    'category_id' => $s->category_id,
+                    'name' => $s->name,
+                    'slug' => $s->slug,
+                    'description' => $s->description,
+                    'image_url' => $s->imageUrl(),
+                    'base_price' => $s->base_price,
+                    'visiting_fee' => $s->visiting_fee,
+                    'estimated_duration_minutes' => $s->estimated_duration_minutes,
+                    'is_active' => $s->is_active,
+                    'category' => $s->category ? ['id' => $s->category->id, 'name' => $s->category->name] : null,
+                ]),
             'areas' => ServiceArea::query()->orderBy('name')->get(),
         ]);
     }
@@ -78,10 +101,14 @@ class CatalogueController
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'between:-1000,1000'],
             'is_active' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_image' => ['sometimes', 'boolean'],
         ]);
 
+        unset($data['image'], $data['remove_image']);
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['sort_order'] = $data['sort_order'] ?? 0;
+        $data['image_path'] = $this->resolveImagePath($request, 'categories', $category?->image_path);
 
         return $data;
     }
@@ -99,11 +126,40 @@ class CatalogueController
             'visiting_fee' => $money,
             'estimated_duration_minutes' => ['required', 'integer', 'between:1,1440'],
             'is_active' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_image' => ['sometimes', 'boolean'],
         ]);
 
+        unset($data['image'], $data['remove_image']);
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
+        $data['image_path'] = $this->resolveImagePath($request, 'services', $service?->image_path);
 
         return $data;
+    }
+
+    private function resolveImagePath(Request $request, string $folder, ?string $currentPath): ?string
+    {
+        if ($request->hasFile('image')) {
+            $this->deleteStoredUpload($currentPath);
+
+            return $request->file('image')->store("marketplace/{$folder}", 'public');
+        }
+
+        if ($request->boolean('remove_image')) {
+            $this->deleteStoredUpload($currentPath);
+
+            return null;
+        }
+
+        return $currentPath;
+    }
+
+    private function deleteStoredUpload(?string $path): void
+    {
+        // Keep seeded assets under public/images/ intact; only remove user uploads on the public disk.
+        if ($path && ! Str::startsWith($path, ['http://', 'https://', '/', 'images/'])) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     private function areaData(Request $request, ?ServiceArea $area = null): array

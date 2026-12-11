@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { LockKeyhole } from '@lucide/vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
@@ -16,15 +17,27 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
+        title: 'Confirm your password',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'This is a protected security setting. Confirm your password to continue.',
     },
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head title="Confirm password — KariGori" />
+
+    <div
+        class="mb-5 flex items-center gap-3 rounded-lg border border-[var(--hs-line)] bg-[var(--hs-green-soft)]/50 p-3.5 text-sm"
+    >
+        <span class="hs-icon-badge">
+            <LockKeyhole class="h-4 w-4" aria-hidden="true" />
+        </span>
+        <p class="hs-muted leading-snug">
+            We ask for confirmation before changing passkeys, two-factor
+            authentication, or account security.
+        </p>
+    </div>
 
     <!-- @chisel-passkeys -->
     <PasskeyVerify
@@ -43,31 +56,30 @@ defineOptions({
         reset-on-success
         v-slot="{ errors, processing }"
     >
-        <div class="space-y-6">
-            <div class="grid gap-2">
+        <div class="grid gap-4">
+            <div class="grid gap-1.5">
                 <Label htmlFor="password">Password</Label>
                 <PasswordInput
                     id="password"
                     name="password"
-                    class="mt-1 block w-full"
+                    class="h-10"
                     required
                     autocomplete="current-password"
+                    placeholder="Enter your current password"
                     autofocus
                 />
 
                 <InputError :message="errors.password" />
             </div>
 
-            <div class="flex items-center">
-                <Button
-                    class="w-full"
-                    :disabled="processing"
-                    data-test="confirm-password-button"
-                >
-                    <Spinner v-if="processing" />
-                    Confirm password
-                </Button>
-            </div>
+            <Button
+                class="h-10 w-full bg-[var(--hs-green)] font-semibold text-[var(--hs-green-ink)] hover:bg-[var(--hs-green)]/90"
+                :disabled="processing"
+                data-test="confirm-password-button"
+            >
+                <Spinner v-if="processing" />
+                Confirm password
+            </Button>
         </div>
     </Form>
 </template>

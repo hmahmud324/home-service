@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import EmptyState from '@/components/marketplace/EmptyState.vue';
+import MotionReveal from '@/components/marketplace/MotionReveal.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -94,29 +95,34 @@ defineProps<{
         <section class="mt-6" aria-labelledby="active">
             <h2 id="active" class="hs-h2">Active jobs</h2>
             <div v-if="activeJobs.length" class="mt-3 grid gap-3">
-                <Link
-                    v-for="o in activeJobs"
+                <MotionReveal
+                    v-for="(o, i) in activeJobs"
                     :key="o.order_number"
-                    :href="`/provider/jobs/${o.order_number}`"
-                    class="hs-card block p-4 no-underline"
+                    :index="i"
                 >
-                    <div
-                        class="flex flex-wrap items-center justify-between gap-2"
+                    <Link
+                        :href="`/provider/jobs/${o.order_number}`"
+                        class="hs-card hs-card-interactive block p-4 no-underline"
                     >
-                        <p class="font-semibold">{{ o.order_number }}</p>
-                        <StatusBadge
-                            :status="o.status.value"
-                            :label="o.status.label"
-                        />
-                    </div>
-                    <p class="mt-1 text-sm">
-                        {{ formatDate(o.scheduled_date) }}, {{ o.time_slot }}
-                    </p>
-                    <p class="hs-muted text-sm">
-                        {{ o.area }} ·
-                        {{ formatMoney(o.total_amount, o.currency) }}
-                    </p>
-                </Link>
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                        >
+                            <p class="font-semibold">{{ o.order_number }}</p>
+                            <StatusBadge
+                                :status="o.status.value"
+                                :label="o.status.label"
+                            />
+                        </div>
+                        <p class="mt-1 text-sm">
+                            {{ formatDate(o.scheduled_date) }},
+                            {{ o.time_slot }}
+                        </p>
+                        <p class="hs-muted text-sm">
+                            {{ o.area }} ·
+                            {{ formatMoney(o.total_amount, o.currency) }}
+                        </p>
+                    </Link>
+                </MotionReveal>
             </div>
             <EmptyState
                 v-else

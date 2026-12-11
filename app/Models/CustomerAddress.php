@@ -21,17 +21,23 @@ class CustomerAddress extends Model
         return ['is_default' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
 
+    /** @return BelongsTo<ServiceArea, $this> */
     public function serviceArea(): BelongsTo
     {
         return $this->belongsTo(ServiceArea::class);
     }
 
-    /** Immutable copy stored on the order so later edits never rewrite an old booking. */
+    /**
+     * Immutable copy stored on the order so later edits never rewrite an old booking.
+     *
+     * @return array<string, mixed>
+     */
     public function snapshot(): array
     {
         return [

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f5f1"/>
+      <stop offset="100%" stop-color="#dcebe3"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#cbd5d1"/>
+      <stop offset="100%" stop-color="#8b9c94"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <!-- Tile wall grid -->
+  <g stroke="#d3e0d8" stroke-width="2">
+    <line x1="0" y1="120" x2="800" y2="120"/>
+    <line x1="0" y1="240" x2="800" y2="240"/>
+    <line x1="0" y1="360" x2="800" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="410"/>
+    <line x1="320" y1="0" x2="320" y2="410"/>
+    <line x1="480" y1="0" x2="480" y2="410"/>
+    <line x1="640" y1="0" x2="640" y2="410"/>
+  </g>
+  <!-- Countertop -->
+  <rect x="0" y="405" width="800" height="195" fill="#ffffff"/>
+  <rect x="0" y="405" width="800" height="12" fill="#e2eae5"/>
+  <!-- Ceramic basin -->
+  <path d="M210 385 h380 a20 20 0 0 1 20 20 v10 H190 v-10 a20 20 0 0 1 20 -20 Z" fill="#ffffff" stroke="#b9cbc1" stroke-width="3"/>
+  <!-- Faucet -->
+  <rect x="372" y="340" width="56" height="50" rx="10" fill="url(#chrome)" stroke="#687a72" stroke-width="2"/>
+  <path d="M400 345 V225 c0-42 32-72 74-72 c36 0 64 25 64 62 v26" stroke="url(#chrome)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M400 345 V225 c0-42 32-72 74-72 c36 0 64 25 64 62 v26" stroke="#687a72" stroke-width="2" stroke-linecap="round"/>
+  <rect x="520" y="236" width="36" height="14" rx="5" fill="#0e5a43"/>
+  <!-- Water droplets -->
+  <path d="M538 272 c0 0 14 20 14 31 a14 14 0 0 1 -28 0 c0-11 14-31 14-31 Z" fill="#2c8c72" opacity="0.85"/>
+  <path d="M538 334 c0 0 10 14 10 22 a10 10 0 0 1 -20 0 c0-8 10-22 10-22 Z" fill="#2c8c72" opacity="0.65"/>
+  <!-- Wrench & brass collar accent -->
+  <rect x="135" y="455" width="140" height="24" rx="12" fill="#f2a900" transform="rotate(-12 205 467)"/>
+  <path d="M248 424 a32 32 0 1 1 -16 42 l-68 15 l-6 -24 l68 -15 a32 32 0 0 1 22 -18 Z" fill="#0e5a43"/>
+  <circle cx="255" cy="452" r="10" fill="#ffffff"/>
+  <!-- Plant leaf accent -->
+  <ellipse cx="675" cy="365" rx="46" ry="26" fill="#0e5a43" opacity="0.16"/>
+  <path d="M675 405 V315" stroke="#0e5a43" stroke-width="4" stroke-linecap="round"/>
+  <path d="M675 350 c-28-4-44-24-40-44 c24 2 40 20 40 44 Z" fill="#0e5a43"/>
+  <path d="M675 330 c28-6 46-24 42-46 c-24 2-42 22-42 46 Z" fill="#17785b"/>
+</svg>

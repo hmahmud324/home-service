@@ -7,11 +7,21 @@ export interface AuthUser {
     role?: Role;
 }
 
+export interface AreaOption {
+    id: number;
+    name: string;
+    code: string;
+}
+
 /** Props shared with every marketplace page (cast from usePage().props). */
 export interface SharedProps {
     auth: { user: AuthUser | null };
     flash: { success?: string | null; error?: string | null };
-    marketplace: { currency: string; timezone: string };
+    marketplace: {
+        currency: string;
+        timezone: string;
+        areas?: AreaOption[];
+    };
     errors: Record<string, string>;
 }
 
@@ -34,6 +44,7 @@ export interface ServiceCard {
     name: string;
     slug: string;
     description: string | null;
+    image_url: string | null;
     base_price: string;
     visiting_fee: string;
     estimated_duration_minutes: number;
@@ -45,7 +56,22 @@ export interface CategoryCard {
     name: string;
     slug: string;
     description: string | null;
+    image_url: string | null;
     services_count: number;
+}
+
+export interface CategoryShelf {
+    id: number;
+    name: string;
+    slug: string;
+    services: ServiceCard[];
+}
+
+export interface MarketplaceStats {
+    services: number;
+    providers: number;
+    areas: number;
+    completed_orders: number;
 }
 
 export interface StatusValue {

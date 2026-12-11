@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { motion } from 'motion-v';
 import EmptyState from '@/components/marketplace/EmptyState.vue';
 import Pagination from '@/components/marketplace/Pagination.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatDate, formatMoney } from '@/lib/format';
+import { navPillTransition } from '@/lib/motion';
 import type { OrderSummary, Paginated } from '@/types/marketplace';
 
 defineProps<{ orders: Paginated<OrderSummary>; tab: string }>();
@@ -32,8 +34,17 @@ const tabs = [
                 :key="t.key"
                 :href="`/customer/orders?tab=${t.key}`"
                 :aria-current="tab === t.key ? 'page' : undefined"
-                >{{ t.label }}</Link
+                class="relative !bg-transparent"
             >
+                <motion.span
+                    v-if="tab === t.key"
+                    layout-id="orders-tab-pill"
+                    class="absolute inset-0 rounded-lg bg-[var(--hs-green-soft)]"
+                    :transition="navPillTransition"
+                    aria-hidden="true"
+                />
+                <span class="relative z-10">{{ t.label }}</span>
+            </Link>
         </nav>
 
         <div v-if="orders.data.length" class="hs-card mt-4">

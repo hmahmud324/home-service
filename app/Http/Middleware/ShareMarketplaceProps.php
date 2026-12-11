@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ServiceArea;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,6 +21,17 @@ class ShareMarketplaceProps
             'marketplace' => [
                 'currency' => config('marketplace.currency'),
                 'timezone' => config('marketplace.timezone'),
+                'areas' => fn () => ServiceArea::query()
+                    ->active()
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'code'])
+                    ->map(fn (ServiceArea $area) => [
+                        'id' => $area->id,
+                        'name' => $area->name,
+                        'code' => $area->code,
+                    ])
+                    ->values()
+                    ->all(),
             ],
         ]);
 

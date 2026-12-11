@@ -35,51 +35,61 @@ class Order extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
 
+    /** @return BelongsTo<CustomerAddress, $this> */
     public function address(): BelongsTo
     {
         return $this->belongsTo(CustomerAddress::class, 'customer_address_id')->withTrashed();
     }
 
+    /** @return BelongsTo<ServiceArea, $this> */
     public function serviceArea(): BelongsTo
     {
         return $this->belongsTo(ServiceArea::class);
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class, 'provider_id');
     }
 
+    /** @return BelongsTo<TimeSlot, $this> */
     public function timeSlot(): BelongsTo
     {
         return $this->belongsTo(TimeSlot::class);
     }
 
+    /** @return BelongsTo<Coupon, $this> */
     public function coupon(): BelongsTo
     {
         return $this->belongsTo(Coupon::class);
     }
 
+    /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /** @return HasMany<OrderStatusLog, $this> */
     public function statusLogs(): HasMany
     {
         return $this->hasMany(OrderStatusLog::class)->orderBy('created_at')->orderBy('id');
     }
 
+    /** @return HasMany<OrderAssignment, $this> */
     public function assignments(): HasMany
     {
         return $this->hasMany(OrderAssignment::class)->orderBy('assigned_at')->orderBy('id');
     }
 
+    /** @return HasOne<CouponUsage, $this> */
     public function couponUsage(): HasOne
     {
         return $this->hasOne(CouponUsage::class);

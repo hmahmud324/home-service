@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#f1f5f2"/>
+  <!-- Switchboard plate -->
+  <rect x="170" y="110" width="460" height="380" rx="28" fill="#ffffff" stroke="#b9cbc1" stroke-width="4"/>
+  <rect x="215" y="155" width="370" height="290" rx="16" fill="#f8faf8" stroke="#d3e0d8" stroke-width="2"/>
+  <!-- 4 modular switches + socket -->
+  <rect x="245" y="190" width="68" height="110" rx="10" fill="#ffffff" stroke="#9bb1a5" stroke-width="2"/>
+  <rect x="262" y="218" width="34" height="54" rx="5" fill="#0e5a43"/>
+  <rect x="330" y="190" width="68" height="110" rx="10" fill="#ffffff" stroke="#9bb1a5" stroke-width="2"/>
+  <rect x="347" y="218" width="34" height="54" rx="5" fill="#0e5a43"/>
+  <rect x="415" y="190" width="68" height="110" rx="10" fill="#ffffff" stroke="#9bb1a5" stroke-width="2"/>
+  <rect x="432" y="218" width="34" height="54" rx="5" fill="#f2a900"/>
+  <!-- Socket -->
+  <circle cx="530" cy="245" r="38" fill="#ffffff" stroke="#9bb1a5" stroke-width="2"/>
+  <circle cx="530" cy="227" r="6" fill="#10261d"/>
+  <circle cx="515" cy="256" r="6" fill="#10261d"/>
+  <circle cx="545" cy="256" r="6" fill="#10261d"/>
+  <!-- Tester badge -->
+  <rect x="245" y="340" width="310" height="68" rx="12" fill="#10261d"/>
+  <circle cx="285" cy="374" r="14" fill="#46c496"/>
+  <rect x="318" y="362" width="120" height="24" rx="6" fill="#0e5a43"/>
+  <path d="M510 354 l-18 22 h14 l-6 18 l20-24 h-14 l4-16 Z" fill="#f2a900"/>
+</svg>

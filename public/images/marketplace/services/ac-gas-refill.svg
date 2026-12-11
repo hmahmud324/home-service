@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#eef4f0"/>
+  <rect x="0" y="450" width="800" height="150" fill="#dfe9e3"/>
+  <!-- Outdoor condenser unit -->
+  <rect x="120" y="150" width="330" height="300" rx="18" fill="#ffffff" stroke="#b9cbc1" stroke-width="4"/>
+  <circle cx="265" cy="300" r="96" fill="#f2f5f1" stroke="#cbd8d1" stroke-width="4"/>
+  <circle cx="265" cy="300" r="24" fill="#0e5a43"/>
+  <path d="M265 276 c26-44 68-30 64 12 c-20 8-44 4-64-12 Z" fill="#17785b" opacity="0.8"/>
+  <path d="M288 308 c44 26 30 68-12 64 c-8-20-4-44 12-64 Z" fill="#17785b" opacity="0.8"/>
+  <path d="M242 308 c-44 26-30 68 12 64 c8-20 4-44-12-64 Z" fill="#17785b" opacity="0.8"/>
+  <!-- Manifold hoses -->
+  <path d="M450 370 h85 c30 0 48-20 48-48 v-65" stroke="#0e5a43" stroke-width="10" stroke-linecap="round"/>
+  <path d="M450 405 h115 c34 0 58-24 58-58 v-90" stroke="#f2a900" stroke-width="10" stroke-linecap="round"/>
+  <!-- Pressure gauges -->
+  <circle cx="565" cy="195" r="56" fill="#ffffff" stroke="#10261d" stroke-width="4"/>
+  <circle cx="565" cy="195" r="42" fill="#e1efe8"/>
+  <path d="M565 195 l24-18" stroke="#0e5a43" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="565" cy="195" r="7" fill="#10261d"/>
+  <circle cx="655" cy="215" r="48" fill="#ffffff" stroke="#10261d" stroke-width="4"/>
+  <circle cx="655" cy="215" r="35" fill="#fff4d6"/>
+  <path d="M655 215 l-18-20" stroke="#b42318" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="655" cy="215" r="6" fill="#10261d"/>
+  <!-- Frost / cool air sparkles -->
+  <g stroke="#0e5a43" stroke-width="4" stroke-linecap="round" opacity="0.75">
+    <line x1="655" y1="360" x2="655" y2="410"/><line x1="630" y1="385" x2="680" y2="385"/>
+    <line x1="638" y1="368" x2="672" y2="402"/><line x1="672" y1="368" x2="638" y2="402"/>
+  </g>
+</svg>

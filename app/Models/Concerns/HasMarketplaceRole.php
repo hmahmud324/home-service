@@ -37,11 +37,13 @@ trait HasMarketplaceRole
         return $this->role === UserRole::Customer;
     }
 
+    /** @return HasOne<Provider, $this> */
     public function serviceProvider(): HasOne
     {
         return $this->hasOne(Provider::class, 'user_id');
     }
 
+    /** @return HasMany<CustomerAddress, $this> */
     public function customerAddresses(): HasMany
     {
         return $this->hasMany(CustomerAddress::class, 'customer_id');

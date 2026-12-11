@@ -31,28 +31,33 @@ class Provider extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    /** @return BelongsToMany<Service, $this> */
     public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class, 'provider_services', 'provider_id', 'service_id')
             ->withPivot('is_active')->withTimestamps();
     }
 
+    /** @return BelongsToMany<ServiceArea, $this> */
     public function areas(): BelongsToMany
     {
         return $this->belongsToMany(ServiceArea::class, 'provider_areas', 'provider_id', 'service_area_id')
             ->withPivot('is_active')->withTimestamps();
     }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'provider_id');

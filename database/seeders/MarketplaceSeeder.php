@@ -85,22 +85,50 @@ class MarketplaceSeeder extends Seeder
             ]],
         ];
 
+        $categoryImages = [
+            'ac-repair' => 'images/marketplace/categories/ac-repair.jpg',
+            'home-cleaning' => 'images/marketplace/categories/home-cleaning.jpg',
+            'plumbing' => 'images/marketplace/categories/plumbing.svg',
+            'electrical' => 'images/marketplace/categories/electrical.svg',
+        ];
+
+        $serviceImages = [
+            'ac-servicing-split' => 'images/marketplace/services/ac-servicing-split.jpg',
+            'ac-gas-refill' => 'images/marketplace/services/ac-gas-refill.svg',
+            'ac-installation' => 'images/marketplace/services/ac-installation.svg',
+            'full-home-deep-clean' => 'images/marketplace/services/full-home-deep-clean.jpg',
+            'kitchen-deep-clean' => 'images/marketplace/services/kitchen-deep-clean.svg',
+            'leak-repair' => 'images/marketplace/services/leak-repair.svg',
+            'water-tank-cleaning' => 'images/marketplace/services/water-tank-cleaning.jpg',
+            'fan-or-light-installation' => 'images/marketplace/services/fan-or-light-installation.svg',
+            'switchboard-repair' => 'images/marketplace/services/switchboard-repair.svg',
+        ];
+
         $services = [];
         $order = 0;
 
         foreach ($data as $name => [$description, $items]) {
+            $categorySlug = Str::slug($name);
             $category = Category::updateOrCreate(
-                ['slug' => Str::slug($name)],
-                ['name' => $name, 'description' => $description, 'is_active' => true, 'sort_order' => $order++]
+                ['slug' => $categorySlug],
+                [
+                    'name' => $name,
+                    'description' => $description,
+                    'image_path' => $categoryImages[$categorySlug] ?? null,
+                    'is_active' => true,
+                    'sort_order' => $order++,
+                ]
             );
 
             foreach ($items as [$serviceName, $price, $fee, $minutes]) {
+                $serviceSlug = Str::slug($serviceName);
                 $service = Service::updateOrCreate(
-                    ['slug' => Str::slug($serviceName)],
+                    ['slug' => $serviceSlug],
                     [
                         'category_id' => $category->id,
                         'name' => $serviceName,
                         'description' => "{$serviceName} by a verified professional.",
+                        'image_path' => $serviceImages[$serviceSlug] ?? null,
                         'base_price' => $price,
                         'visiting_fee' => $fee,
                         'estimated_duration_minutes' => $minutes,

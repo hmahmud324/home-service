@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { MotionConfig, motion } from 'motion-v';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import {
+    subtleLiftAnimate,
+    subtleLiftInitial,
+    subtleTransition,
+} from '@/lib/motion';
 import {
     Card,
     CardContent,
@@ -17,34 +23,38 @@ defineProps<{
 </script>
 
 <template>
-    <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10"
-    >
-        <div class="flex w-full max-w-md flex-col gap-6">
-            <Link
-                :href="home()"
-                class="flex items-center gap-2 self-center font-medium"
+    <MotionConfig reduced-motion="user">
+        <div
+            class="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10"
+        >
+            <motion.div
+                class="flex w-full max-w-md flex-col gap-6"
+                :initial="subtleLiftInitial"
+                :animate="subtleLiftAnimate"
+                :transition="subtleTransition(0, 0.22)"
             >
-                <div class="flex h-9 w-9 items-center justify-center">
-                    <AppLogoIcon
-                        class="size-9 fill-current text-black dark:text-white"
-                    />
-                </div>
-            </Link>
+                <Link
+                    :href="home()"
+                    class="flex items-center gap-2 self-center font-semibold"
+                >
+                    <AppLogoIcon class="size-9" />
+                    <span>KariGori</span>
+                </Link>
 
-            <div class="flex flex-col gap-6">
-                <Card class="rounded-xl">
-                    <CardHeader class="px-10 pt-8 pb-0 text-center">
-                        <CardTitle class="text-xl">{{ title }}</CardTitle>
-                        <CardDescription>
-                            {{ description }}
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent class="px-10 py-8">
-                        <slot />
-                    </CardContent>
-                </Card>
-            </div>
+                <div class="flex flex-col gap-6">
+                    <Card class="rounded-xl">
+                        <CardHeader class="px-10 pt-8 pb-0 text-center">
+                            <CardTitle class="text-xl">{{ title }}</CardTitle>
+                            <CardDescription>
+                                {{ description }}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent class="px-10 py-8">
+                            <slot />
+                        </CardContent>
+                    </Card>
+                </div>
+            </motion.div>
         </div>
-    </div>
+    </MotionConfig>
 </template>

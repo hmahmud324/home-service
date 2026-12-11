@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import MotionReveal from '@/components/marketplace/MotionReveal.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatMoney } from '@/lib/format';
@@ -23,34 +24,38 @@ defineProps<{
         <h1 class="hs-h1">Overview</h1>
 
         <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-                href="/admin/orders?status=pending"
-                class="hs-card block p-4 no-underline"
-            >
-                <p class="hs-muted text-sm">Waiting for a provider</p>
-                <p class="text-3xl font-bold">
-                    {{ metrics.awaiting_provider }}
-                </p>
-            </Link>
-            <Link
-                href="/admin/providers?status=pending"
-                class="hs-card block p-4 no-underline"
-            >
-                <p class="hs-muted text-sm">Providers to verify</p>
-                <p class="text-3xl font-bold">
-                    {{ metrics.pending_providers }}
-                </p>
-            </Link>
-            <div class="hs-card p-4">
+            <MotionReveal :index="0">
+                <Link
+                    href="/admin/orders?status=pending"
+                    class="hs-card hs-card-interactive block h-full p-4 no-underline"
+                >
+                    <p class="hs-muted text-sm">Waiting for a provider</p>
+                    <p class="text-3xl font-bold">
+                        {{ metrics.awaiting_provider }}
+                    </p>
+                </Link>
+            </MotionReveal>
+            <MotionReveal :index="1">
+                <Link
+                    href="/admin/providers?status=pending"
+                    class="hs-card hs-card-interactive block h-full p-4 no-underline"
+                >
+                    <p class="hs-muted text-sm">Providers to verify</p>
+                    <p class="text-3xl font-bold">
+                        {{ metrics.pending_providers }}
+                    </p>
+                </Link>
+            </MotionReveal>
+            <MotionReveal :index="2" class="hs-card p-4">
                 <p class="hs-muted text-sm">Jobs scheduled today</p>
                 <p class="text-3xl font-bold">{{ metrics.orders_today }}</p>
-            </div>
-            <div class="hs-card p-4">
+            </MotionReveal>
+            <MotionReveal :index="3" class="hs-card p-4">
                 <p class="hs-muted text-sm">Customers · active providers</p>
                 <p class="text-3xl font-bold">
                     {{ metrics.customers }} · {{ metrics.providers }}
                 </p>
-            </div>
+            </MotionReveal>
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-2">

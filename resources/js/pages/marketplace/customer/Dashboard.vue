@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import EmptyState from '@/components/marketplace/EmptyState.vue';
+import MotionReveal from '@/components/marketplace/MotionReveal.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -32,31 +33,36 @@ defineProps<{
             <h2 id="upcoming" class="hs-h2">In progress and upcoming</h2>
 
             <div v-if="upcoming.length" class="mt-3 grid gap-3">
-                <Link
-                    v-for="o in upcoming"
+                <MotionReveal
+                    v-for="(o, i) in upcoming"
                     :key="o.order_number"
-                    :href="`/customer/orders/${o.order_number}`"
-                    class="hs-card block p-4 no-underline"
+                    :index="i"
                 >
-                    <div
-                        class="flex flex-wrap items-center justify-between gap-2"
+                    <Link
+                        :href="`/customer/orders/${o.order_number}`"
+                        class="hs-card hs-card-interactive block p-4 no-underline"
                     >
-                        <p class="font-semibold">{{ o.order_number }}</p>
-                        <StatusBadge
-                            :status="o.status.value"
-                            :label="o.status.label"
-                        />
-                    </div>
-                    <p class="hs-muted mt-1 text-sm">
-                        {{ formatDate(o.scheduled_date) }}, {{ o.time_slot }}
-                    </p>
-                    <p class="mt-1 text-sm">
-                        {{ formatMoney(o.total_amount, o.currency)
-                        }}<span v-if="o.provider_name">
-                            · {{ o.provider_name }}</span
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
                         >
-                    </p>
-                </Link>
+                            <p class="font-semibold">{{ o.order_number }}</p>
+                            <StatusBadge
+                                :status="o.status.value"
+                                :label="o.status.label"
+                            />
+                        </div>
+                        <p class="hs-muted mt-1 text-sm">
+                            {{ formatDate(o.scheduled_date) }},
+                            {{ o.time_slot }}
+                        </p>
+                        <p class="mt-1 text-sm">
+                            {{ formatMoney(o.total_amount, o.currency)
+                            }}<span v-if="o.provider_name">
+                                · {{ o.provider_name }}</span
+                            >
+                        </p>
+                    </Link>
+                </MotionReveal>
             </div>
             <EmptyState
                 v-else

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { ArrowLeft, CheckCircle2 } from '@lucide/vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -11,8 +12,9 @@ import { email } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'Forgot your password?',
+        description:
+            'Enter the email linked to your KariGori account and we will email a reset link',
     },
 });
 
@@ -22,45 +24,61 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head title="Forgot password — KariGori" />
 
     <div
         v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        class="hs-alert mb-5 flex items-start gap-2 text-sm"
+        data-tone="success"
+        role="status"
     >
-        {{ status }}
+        <CheckCircle2
+            class="mt-0.5 h-4 w-4 shrink-0 text-[var(--hs-green)]"
+            aria-hidden="true"
+        />
+        <span>{{ status }}</span>
     </div>
 
-    <div class="space-y-6">
-        <Form v-bind="email.form()" v-slot="{ errors, processing }">
-            <div class="grid gap-2">
+    <div class="space-y-5">
+        <Form
+            v-bind="email.form()"
+            v-slot="{ errors, processing }"
+            class="grid gap-4"
+        >
+            <div class="grid gap-1.5">
                 <Label for="email">Email address</Label>
                 <Input
                     id="email"
                     type="email"
                     name="email"
-                    autocomplete="off"
+                    autocomplete="email"
                     v-focus
-                    placeholder="email@example.com"
+                    placeholder="you@example.com"
+                    class="h-10"
                 />
                 <InputError :message="errors.email" />
             </div>
 
-            <div class="my-6 flex items-center justify-start">
-                <Button
-                    class="w-full"
-                    :disabled="processing"
-                    data-test="email-password-reset-link-button"
-                >
-                    <Spinner v-if="processing" />
-                    Email password reset link
-                </Button>
-            </div>
+            <Button
+                class="h-10 w-full bg-[var(--hs-green)] font-semibold text-[var(--hs-green-ink)] hover:bg-[var(--hs-green)]/90"
+                :disabled="processing"
+                data-test="email-password-reset-link-button"
+            >
+                <Spinner v-if="processing" />
+                Email password reset link
+            </Button>
         </Form>
 
-        <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+        <div
+            class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
+        >
+            <TextLink
+                :href="login()"
+                class="inline-flex items-center gap-1.5 font-semibold text-[var(--hs-green)]"
+            >
+                <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Return to log in</span>
+            </TextLink>
         </div>
     </div>
 </template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import Field from '@/components/marketplace/Field.vue';
+import MediaThumb from '@/components/marketplace/MediaThumb.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatMoney } from '@/lib/format';
@@ -11,6 +12,7 @@ interface CategoryRow {
     name: string;
     slug: string;
     description: string | null;
+    image_url: string | null;
     sort_order: number;
     is_active: boolean;
 }
@@ -20,11 +22,12 @@ interface ServiceRow {
     name: string;
     slug: string;
     description: string | null;
+    image_url: string | null;
     base_price: string;
     visiting_fee: string;
     estimated_duration_minutes: number;
     is_active: boolean;
-    category?: { id: number; name: string };
+    category?: { id: number; name: string } | null;
 }
 interface AreaRow {
     id: number;
@@ -58,12 +61,16 @@ const serviceForm = useForm({
     visiting_fee: '0.00',
     estimated_duration_minutes: 60,
     is_active: true,
+    image: null as File | null,
+    remove_image: false,
 });
 const categoryForm = useForm({
     name: '',
     description: '',
     sort_order: 0,
     is_active: true,
+    image: null as File | null,
+    remove_image: false,
 });
 const areaForm = useForm({
     name: '',
@@ -72,8 +79,31 @@ const areaForm = useForm({
     is_active: true,
 });
 
+const servicePreview = ref<string | null>(null);
+const categoryPreview = ref<string | null>(null);
+const serviceFileInput = ref<HTMLInputElement | null>(null);
+const categoryFileInput = ref<HTMLInputElement | null>(null);
+
+function revokeObjectUrl(url: string | null): void {
+    if (url && url.startsWith('blob:')) {
+        URL.revokeObjectURL(url);
+    }
+}
+
+onBeforeUnmount(() => {
+    revokeObjectUrl(servicePreview.value);
+    revokeObjectUrl(categoryPreview.value);
+});
+
 function reset(): void {
     editing.value = null;
+    revokeObjectUrl(servicePreview.value);
+    revokeObjectUrl(categoryPreview.value);
+    servicePreview.value = null;
+    categoryPreview.value = null;
+    if (serviceFileInput.value) serviceFileInput.value.value = '';
+    if (categoryFileInput.value) categoryFileInput.value.value = '';
+
     serviceForm
         .defaults({
             category_id: null,
@@ -83,11 +113,20 @@ function reset(): void {
             visiting_fee: '0.00',
             estimated_duration_minutes: 60,
             is_active: true,
+            image: null,
+            remove_image: false,
         })
         .reset()
         .clearErrors();
     categoryForm
-        .defaults({ name: '', description: '', sort_order: 0, is_active: true })
+        .defaults({
+            name: '',
+            description: '',
+            sort_order: 0,
+            is_active: true,
+            image: null,
+            remove_image: false,
+        })
         .reset()
         .clearErrors();
     areaForm
@@ -98,6 +137,10 @@ function reset(): void {
 
 function editService(s: ServiceRow): void {
     editing.value = { kind: 'services', id: s.id };
+    revokeObjectUrl(servicePreview.value);
+    servicePreview.value = s.image_url;
+    if (serviceFileInput.value) serviceFileInput.value.value = '';
+
     serviceForm
         .defaults({
             category_id: s.category_id,
@@ -107,6 +150,8 @@ function editService(s: ServiceRow): void {
             visiting_fee: s.visiting_fee,
             estimated_duration_minutes: s.estimated_duration_minutes,
             is_active: s.is_active,
+            image: null,
+            remove_image: false,
         })
         .reset()
         .clearErrors();
@@ -114,15 +159,53 @@ function editService(s: ServiceRow): void {
 
 function editCategory(c: CategoryRow): void {
     editing.value = { kind: 'categories', id: c.id };
+    revokeObjectUrl(categoryPreview.value);
+    categoryPreview.value = c.image_url;
+    if (categoryFileInput.value) categoryFileInput.value.value = '';
+
     categoryForm
         .defaults({
             name: c.name,
             description: c.description ?? '',
             sort_order: c.sort_order,
             is_active: c.is_active,
+            image: null,
+            remove_image: false,
         })
         .reset()
         .clearErrors();
+}
+
+function onServiceFile(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    revokeObjectUrl(servicePreview.value);
+    serviceForm.image = file;
+    serviceForm.remove_image = false;
+    servicePreview.value = file ? URL.createObjectURL(file) : null;
+}
+
+function onCategoryFile(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    revokeObjectUrl(categoryPreview.value);
+    categoryForm.image = file;
+    categoryForm.remove_image = false;
+    categoryPreview.value = file ? URL.createObjectURL(file) : null;
+}
+
+function clearServiceImage(): void {
+    revokeObjectUrl(servicePreview.value);
+    servicePreview.value = null;
+    serviceForm.image = null;
+    serviceForm.remove_image = true;
+    if (serviceFileInput.value) serviceFileInput.value.value = '';
+}
+
+function clearCategoryImage(): void {
+    revokeObjectUrl(categoryPreview.value);
+    categoryPreview.value = null;
+    categoryForm.image = null;
+    categoryForm.remove_image = true;
+    if (categoryFileInput.value) categoryFileInput.value.value = '';
 }
 
 function editArea(a: AreaRow): void {
@@ -142,17 +225,30 @@ const done = { preserveScroll: true, onSuccess: () => reset() };
 
 function saveService(): void {
     if (editing.value) {
-        serviceForm.put(`/admin/services/${editing.value.id}`, done);
+        serviceForm
+            .transform((data) => ({ ...data, _method: 'put' }))
+            .post(`/admin/services/${editing.value.id}`, {
+                ...done,
+                forceFormData: true,
+            });
     } else {
-        serviceForm.post('/admin/services', done);
+        serviceForm.post('/admin/services', { ...done, forceFormData: true });
     }
 }
 
 function saveCategory(): void {
     if (editing.value) {
-        categoryForm.put(`/admin/categories/${editing.value.id}`, done);
+        categoryForm
+            .transform((data) => ({ ...data, _method: 'put' }))
+            .post(`/admin/categories/${editing.value.id}`, {
+                ...done,
+                forceFormData: true,
+            });
     } else {
-        categoryForm.post('/admin/categories', done);
+        categoryForm.post('/admin/categories', {
+            ...done,
+            forceFormData: true,
+        });
     }
 }
 
@@ -209,12 +305,27 @@ function switchTab(next: Tab): void {
                         <tbody>
                             <tr v-for="s in services" :key="s.id">
                                 <td>
-                                    {{ s.name
-                                    }}<span class="hs-muted block text-xs"
-                                        >{{ s.category?.name }} ·
-                                        {{ s.estimated_duration_minutes }}
-                                        min</span
-                                    >
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[var(--hs-line)]"
+                                        >
+                                            <MediaThumb
+                                                :src="s.image_url"
+                                                :alt="s.name"
+                                                aspect="square"
+                                            />
+                                        </div>
+                                        <div>
+                                            {{ s.name }}
+                                            <span class="hs-muted block text-xs"
+                                                >{{ s.category?.name }} ·
+                                                {{
+                                                    s.estimated_duration_minutes
+                                                }}
+                                                min</span
+                                            >
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>{{ formatMoney(s.base_price) }}</td>
                                 <td>{{ formatMoney(s.visiting_fee) }}</td>
@@ -329,6 +440,39 @@ function switchTab(next: Tab): void {
                         min="1"
                         class="hs-input"
                 /></Field>
+                <Field
+                    label="Service photo (optional)"
+                    for-id="s-img"
+                    :error="serviceForm.errors.image"
+                    hint="JPG, PNG, or WebP up to 2 MB."
+                >
+                    <div
+                        v-if="servicePreview"
+                        class="mb-2 overflow-hidden rounded-lg border border-[var(--hs-line)]"
+                    >
+                        <img
+                            :src="servicePreview"
+                            alt="Service preview"
+                            class="aspect-[4/3] w-full object-cover"
+                        />
+                    </div>
+                    <input
+                        id="s-img"
+                        ref="serviceFileInput"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="hs-input"
+                        @change="onServiceFile"
+                    />
+                    <button
+                        v-if="servicePreview"
+                        type="button"
+                        class="hs-link mt-1 text-xs"
+                        @click="clearServiceImage"
+                    >
+                        Remove photo
+                    </button>
+                </Field>
                 <label class="flex items-center gap-2 text-sm"
                     ><input v-model="serviceForm.is_active" type="checkbox" />
                     Active (customers can book it)</label
@@ -372,10 +516,25 @@ function switchTab(next: Tab): void {
                         <tbody>
                             <tr v-for="c in categories" :key="c.id">
                                 <td>
-                                    {{ c.name
-                                    }}<span class="hs-muted block text-xs">{{
-                                        c.slug
-                                    }}</span>
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[var(--hs-line)]"
+                                        >
+                                            <MediaThumb
+                                                :src="c.image_url"
+                                                :alt="c.name"
+                                                :category-slug="c.slug"
+                                                aspect="square"
+                                            />
+                                        </div>
+                                        <div>
+                                            {{ c.name }}
+                                            <span
+                                                class="hs-muted block text-xs"
+                                                >{{ c.slug }}</span
+                                            >
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>{{ c.sort_order }}</td>
                                 <td>
@@ -444,6 +603,39 @@ function switchTab(next: Tab): void {
                         type="number"
                         class="hs-input"
                 /></Field>
+                <Field
+                    label="Category photo (optional)"
+                    for-id="c-img"
+                    :error="categoryForm.errors.image"
+                    hint="JPG, PNG, or WebP up to 2 MB."
+                >
+                    <div
+                        v-if="categoryPreview"
+                        class="mb-2 overflow-hidden rounded-lg border border-[var(--hs-line)]"
+                    >
+                        <img
+                            :src="categoryPreview"
+                            alt="Category preview"
+                            class="aspect-[4/3] w-full object-cover"
+                        />
+                    </div>
+                    <input
+                        id="c-img"
+                        ref="categoryFileInput"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="hs-input"
+                        @change="onCategoryFile"
+                    />
+                    <button
+                        v-if="categoryPreview"
+                        type="button"
+                        class="hs-link mt-1 text-xs"
+                        @click="clearCategoryImage"
+                    >
+                        Remove photo
+                    </button>
+                </Field>
                 <label class="flex items-center gap-2 text-sm"
                     ><input v-model="categoryForm.is_active" type="checkbox" />
                     Active (shown to customers)</label

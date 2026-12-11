@@ -11,3 +11,7 @@ parameters:
         - routes/
 
     level: 7
+
+    # Laravel 11+ models declare casts in a casts() method. Larastan needs this switch
+    # to read them (otherwise enum casts look like plain strings).
+    parseModelCastsMethod: true

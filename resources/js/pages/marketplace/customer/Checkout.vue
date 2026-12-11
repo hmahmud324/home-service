@@ -1,11 +1,31 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
+import {
+    Calendar,
+    CheckCircle2,
+    Clock,
+    MapPin,
+    Minus,
+    Plus,
+    Tag,
+} from '@lucide/vue';
+import { AnimatePresence, motion } from 'motion-v';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import ErrorSummary from '@/components/marketplace/ErrorSummary.vue';
 import Field from '@/components/marketplace/Field.vue';
+import MediaThumb from '@/components/marketplace/MediaThumb.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatDuration, formatMoney } from '@/lib/format';
 import { postJson } from '@/lib/http';
+import {
+    alertAnimate,
+    alertExit,
+    alertInitial,
+    subtleFadeAnimate,
+    subtleFadeExit,
+    subtleFadeInitial,
+    subtleTransition,
+} from '@/lib/motion';
 import type { QuoteResult, ServiceCard } from '@/types/marketplace';
 
 interface AddressOption {
@@ -22,6 +42,14 @@ interface QuoteResponse {
     coupon_error?: string | null;
     availability?: { ok: boolean; message: string } | null;
     message?: string;
+}
+
+interface DateChip {
+    iso: string;
+    dayNum: string;
+    weekday: string;
+    month: string;
+    tag: string | null;
 }
 
 const props = defineProps<{
@@ -64,6 +92,55 @@ const itemsError = computed(
 function toggle(service: ServiceCard, on: boolean): void {
     quantities[service.id] = on ? 1 : 0;
 }
+
+function stepQuantity(serviceId: number, delta: number): void {
+    const next = (quantities[serviceId] ?? 0) + delta;
+    quantities[serviceId] = Math.min(10, Math.max(0, next));
+}
+
+// Pure calendar-date chip generator (avoids local timezone off-by-one shifts).
+const dateChips = computed<DateChip[]>(() => {
+    const [sy, sm, sd] = props.minDate.split('-').map(Number);
+    const [ey, em, ed] = props.maxDate.split('-').map(Number);
+    if (!sy || !sm || !sd || !ey || !em || !ed) return [];
+
+    const startMs = Date.UTC(sy, sm - 1, sd);
+    const endMs = Date.UTC(ey, em - 1, ed);
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+    ];
+
+    const chips: DateChip[] = [];
+    for (let i = 0; i < 14; i++) {
+        const ms = startMs + i * 86_400_000;
+        if (ms > endMs) break;
+        const d = new Date(ms);
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        chips.push({
+            iso: `${y}-${m}-${day}`,
+            dayNum: String(d.getUTCDate()),
+            weekday: weekdays[d.getUTCDay()],
+            month: months[d.getUTCMonth()],
+            tag: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : null,
+        });
+    }
+
+    return chips;
+});
 
 // ---- live server quote (debounced) ----
 const quote = ref<QuoteResult | null>(null);
@@ -166,7 +243,13 @@ function submit(): void {
 
 <template>
     <MarketplaceLayout title="Book a service">
-        <h1 class="hs-h1">Book a service</h1>
+        <div class="border-b border-[var(--hs-line)] pb-4">
+            <span class="hs-eyebrow">Booking Checkout</span>
+            <h1 class="hs-h1 mt-1">Book a service</h1>
+            <p class="hs-muted mt-1 text-sm">
+                Pick your services, Dhaka address, and 2-hour arrival window.
+            </p>
+        </div>
 
         <div
             v-if="addresses.length === 0"
@@ -180,28 +263,31 @@ function submit(): void {
         </div>
 
         <form
-            class="mt-4 grid gap-6 lg:grid-cols-[1fr_22rem]"
+            class="mt-6 grid gap-6 lg:grid-cols-[1fr_22.5rem]"
             @submit.prevent="submit"
         >
             <div class="grid gap-6">
                 <ErrorSummary />
 
-                <!-- 1 -->
+                <!-- 1. Choose services -->
                 <fieldset class="hs-card p-5">
                     <legend class="hs-h2 px-1">1. Choose services</legend>
                     <p v-if="itemsError" class="hs-error" role="alert">
                         {{ itemsError }}
                     </p>
-                    <ul class="mt-3 grid gap-2">
+                    <ul class="mt-3 grid gap-2.5">
                         <li
                             v-for="s in services"
                             :key="s.id"
-                            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--hs-line)] p-3"
+                            class="hs-choice-card flex flex-wrap items-center justify-between gap-3 p-3"
+                            :data-selected="(quantities[s.id] ?? 0) > 0"
                         >
-                            <label class="flex flex-1 items-start gap-3">
+                            <label
+                                class="flex flex-1 cursor-pointer items-center gap-3"
+                            >
                                 <input
                                     type="checkbox"
-                                    class="mt-1"
+                                    class="h-4 w-4 accent-[var(--hs-green)]"
                                     :checked="(quantities[s.id] ?? 0) > 0"
                                     @change="
                                         toggle(
@@ -211,11 +297,23 @@ function submit(): void {
                                         )
                                     "
                                 />
+                                <div
+                                    class="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[var(--hs-line)]"
+                                >
+                                    <MediaThumb
+                                        :src="s.image_url"
+                                        :alt="s.name"
+                                        :category-slug="s.category?.slug"
+                                        aspect="square"
+                                    />
+                                </div>
                                 <span>
                                     <span class="block font-semibold">{{
                                         s.name
                                     }}</span>
-                                    <span class="hs-muted block text-sm">
+                                    <span
+                                        class="hs-muted block text-sm tabular-nums"
+                                    >
                                         {{ formatMoney(s.base_price) }} +
                                         {{ formatMoney(s.visiting_fee) }}
                                         visiting fee ·
@@ -227,116 +325,261 @@ function submit(): void {
                                     </span>
                                 </span>
                             </label>
-                            <div
-                                v-if="(quantities[s.id] ?? 0) > 0"
-                                class="flex items-center gap-2"
-                            >
-                                <label :for="`qty-${s.id}`" class="text-sm"
-                                    >Quantity</label
+
+                            <AnimatePresence>
+                                <motion.div
+                                    v-if="(quantities[s.id] ?? 0) > 0"
+                                    :key="`qty-${s.id}`"
+                                    class="flex items-center gap-1.5 rounded-lg border border-[var(--hs-line)] bg-[var(--hs-surface)] p-1"
+                                    :initial="subtleFadeInitial"
+                                    :animate="subtleFadeAnimate"
+                                    :exit="subtleFadeExit"
+                                    :transition="subtleTransition(0, 0.16)"
                                 >
-                                <input
-                                    :id="`qty-${s.id}`"
-                                    v-model.number="quantities[s.id]"
-                                    type="number"
-                                    min="1"
-                                    max="10"
-                                    class="hs-input"
-                                    style="width: 5rem"
-                                />
-                            </div>
+                                    <button
+                                        type="button"
+                                        class="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--hs-green-soft)]"
+                                        :aria-label="`Decrease quantity for ${s.name}`"
+                                        @click="stepQuantity(s.id, -1)"
+                                    >
+                                        <Minus
+                                            class="h-3.5 w-3.5"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                    <label :for="`qty-${s.id}`" class="sr-only"
+                                        >Quantity for {{ s.name }}</label
+                                    >
+                                    <input
+                                        :id="`qty-${s.id}`"
+                                        v-model.number="quantities[s.id]"
+                                        type="number"
+                                        min="1"
+                                        max="10"
+                                        class="w-9 bg-transparent text-center text-sm font-bold tabular-nums focus:outline-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--hs-green-soft)] disabled:opacity-40"
+                                        :disabled="
+                                            (quantities[s.id] ?? 0) >= 10
+                                        "
+                                        :aria-label="`Increase quantity for ${s.name}`"
+                                        @click="stepQuantity(s.id, 1)"
+                                    >
+                                        <Plus
+                                            class="h-3.5 w-3.5"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                </motion.div>
+                            </AnimatePresence>
                         </li>
                     </ul>
                 </fieldset>
 
-                <!-- 2 -->
+                <!-- 2. Where -->
                 <fieldset class="hs-card p-5">
                     <legend class="hs-h2 px-1">2. Where</legend>
-                    <div class="mt-3">
-                        <Field
-                            label="Address"
-                            for-id="address"
-                            :error="form.errors.customer_address_id"
-                        >
-                            <select
-                                id="address"
-                                v-model="form.customer_address_id"
-                                class="hs-input"
-                            >
-                                <option :value="null" disabled>
-                                    Choose an address
-                                </option>
-                                <option
-                                    v-for="a in addresses"
-                                    :key="a.id"
-                                    :value="a.id"
-                                    :disabled="!a.serviceable"
-                                >
-                                    {{ a.label }} · {{ a.address_line }} ({{
-                                        a.area
-                                    }}){{
-                                        a.serviceable ? '' : ' – not served'
-                                    }}
-                                </option>
-                            </select>
-                        </Field>
-                    </div>
-                </fieldset>
-
-                <!-- 3 -->
-                <fieldset class="hs-card p-5">
-                    <legend class="hs-h2 px-1">3. When</legend>
-                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                        <Field
-                            label="Date"
-                            for-id="date"
-                            :error="form.errors.scheduled_date"
-                        >
-                            <input
-                                id="date"
-                                v-model="form.scheduled_date"
-                                type="date"
-                                class="hs-input"
-                                :min="minDate"
-                                :max="maxDate"
-                            />
-                        </Field>
-                        <Field
-                            label="Time slot"
-                            for-id="slot"
-                            :error="form.errors.time_slot_id"
-                        >
-                            <select
-                                id="slot"
-                                v-model="form.time_slot_id"
-                                class="hs-input"
-                            >
-                                <option :value="null" disabled>
-                                    Choose a slot
-                                </option>
-                                <option
-                                    v-for="t in timeSlots"
-                                    :key="t.id"
-                                    :value="t.id"
-                                >
-                                    {{ t.label }}
-                                </option>
-                            </select>
-                        </Field>
-                    </div>
                     <p
-                        v-if="availability"
-                        class="mt-3 text-sm"
-                        :class="availability.ok ? '' : 'hs-error'"
-                        role="status"
+                        v-if="form.errors.customer_address_id"
+                        class="hs-error"
+                        role="alert"
                     >
-                        <span aria-hidden="true">{{
-                            availability.ok ? '✓' : '✕'
-                        }}</span>
-                        {{ availability.message }}
+                        {{ form.errors.customer_address_id }}
+                    </p>
+
+                    <div
+                        v-if="addresses.length"
+                        class="mt-3 grid gap-2.5 sm:grid-cols-2"
+                    >
+                        <button
+                            v-for="a in addresses"
+                            :key="a.id"
+                            type="button"
+                            class="hs-choice-card flex flex-col items-start gap-1 p-3.5 text-left disabled:cursor-not-allowed disabled:opacity-55"
+                            :disabled="!a.serviceable"
+                            :data-selected="form.customer_address_id === a.id"
+                            :aria-pressed="form.customer_address_id === a.id"
+                            @click="form.customer_address_id = a.id"
+                        >
+                            <div
+                                class="flex w-full items-center justify-between gap-2"
+                            >
+                                <span
+                                    class="inline-flex items-center gap-1.5 font-semibold"
+                                >
+                                    <MapPin
+                                        class="h-4 w-4 text-[var(--hs-green)]"
+                                        aria-hidden="true"
+                                    />
+                                    {{ a.label }}
+                                </span>
+                                <span
+                                    v-if="a.area"
+                                    class="hs-badge text-[11px]"
+                                    >{{ a.area }}</span
+                                >
+                            </div>
+                            <span class="hs-muted text-xs">{{
+                                a.address_line
+                            }}</span>
+                            <span
+                                v-if="!a.serviceable"
+                                class="text-xs font-semibold text-[var(--hs-danger)]"
+                            >
+                                Area not currently served
+                            </span>
+                            <span
+                                v-else-if="a.is_default"
+                                class="text-[11px] font-semibold text-[var(--hs-green)]"
+                            >
+                                Default address
+                            </span>
+                        </button>
+                    </div>
+                    <p v-else class="hs-muted mt-3 text-sm">
+                        No saved addresses yet.
+                        <Link href="/customer/addresses" class="hs-link"
+                            >Add an address</Link
+                        >
+                        to continue.
                     </p>
                 </fieldset>
 
-                <!-- 4 -->
+                <!-- 3. When (Sheba-style date strip + slot pills) -->
+                <fieldset class="hs-card p-5">
+                    <legend class="hs-h2 px-1">3. When</legend>
+
+                    <div class="mt-3">
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                        >
+                            <span class="hs-label mb-0">Select date</span>
+                            <label
+                                for="date"
+                                class="hs-muted inline-flex items-center gap-1.5 text-xs"
+                            >
+                                <Calendar
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                                <span>Or pick exact date:</span>
+                                <input
+                                    id="date"
+                                    v-model="form.scheduled_date"
+                                    type="date"
+                                    class="rounded-md border border-[var(--hs-line)] bg-[var(--hs-surface)] px-2 py-1 text-xs text-[var(--hs-ink)]"
+                                    :min="minDate"
+                                    :max="maxDate"
+                                />
+                            </label>
+                        </div>
+
+                        <div
+                            class="mt-2.5 flex gap-2 overflow-x-auto pb-1.5"
+                            role="group"
+                            aria-label="Quick date options"
+                        >
+                            <button
+                                v-for="chip in dateChips"
+                                :key="chip.iso"
+                                type="button"
+                                class="hs-date-chip shrink-0"
+                                :data-selected="
+                                    form.scheduled_date === chip.iso
+                                "
+                                :aria-pressed="form.scheduled_date === chip.iso"
+                                @click="form.scheduled_date = chip.iso"
+                            >
+                                <span
+                                    class="block text-[10px] font-semibold uppercase opacity-75"
+                                >
+                                    {{ chip.tag ?? chip.weekday }}
+                                </span>
+                                <span
+                                    class="mt-0.5 block text-base font-bold tabular-nums"
+                                >
+                                    {{ chip.dayNum }}
+                                </span>
+                                <span class="block text-[11px] opacity-80">
+                                    {{ chip.month }}
+                                </span>
+                            </button>
+                        </div>
+                        <p
+                            v-if="form.errors.scheduled_date"
+                            class="hs-error"
+                            role="alert"
+                        >
+                            {{ form.errors.scheduled_date }}
+                        </p>
+                    </div>
+
+                    <div class="mt-5">
+                        <span class="hs-label">Select 2-hour time slot</span>
+                        <div
+                            class="mt-2 grid gap-2 sm:grid-cols-2"
+                            role="group"
+                            aria-label="Time slots"
+                        >
+                            <button
+                                v-for="t in timeSlots"
+                                :key="t.id"
+                                type="button"
+                                class="hs-slot-pill flex items-center justify-between gap-2"
+                                :data-selected="form.time_slot_id === t.id"
+                                :aria-pressed="form.time_slot_id === t.id"
+                                @click="form.time_slot_id = t.id"
+                            >
+                                <span class="inline-flex items-center gap-2">
+                                    <Clock
+                                        class="h-4 w-4 text-[var(--hs-green)]"
+                                        aria-hidden="true"
+                                    />
+                                    <span>{{ t.label }}</span>
+                                </span>
+                                <CheckCircle2
+                                    v-if="form.time_slot_id === t.id"
+                                    class="h-4 w-4 text-[var(--hs-green)]"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                        </div>
+                        <p
+                            v-if="form.errors.time_slot_id"
+                            class="hs-error"
+                            role="alert"
+                        >
+                            {{ form.errors.time_slot_id }}
+                        </p>
+                    </div>
+
+                    <AnimatePresence>
+                        <motion.p
+                            v-if="availability"
+                            key="availability-status"
+                            class="mt-3 text-sm font-medium"
+                            :class="
+                                availability.ok
+                                    ? 'text-[var(--hs-green)]'
+                                    : 'hs-error'
+                            "
+                            role="status"
+                            :initial="alertInitial"
+                            :animate="alertAnimate"
+                            :exit="alertExit"
+                            :transition="subtleTransition(0, 0.16)"
+                        >
+                            <span aria-hidden="true">{{
+                                availability.ok ? '✓' : '✕'
+                            }}</span>
+                            {{ availability.message }}
+                        </motion.p>
+                    </AnimatePresence>
+                </fieldset>
+
+                <!-- 4. Coupon & notes -->
                 <fieldset class="hs-card p-5">
                     <legend class="hs-h2 px-1">4. Coupon and notes</legend>
                     <div class="mt-3 grid gap-3">
@@ -345,14 +588,21 @@ function submit(): void {
                             for-id="coupon"
                             :error="couponError ?? form.errors.coupon_code"
                         >
-                            <input
-                                id="coupon"
-                                v-model="form.coupon_code"
-                                class="hs-input"
-                                maxlength="40"
-                                autocomplete="off"
-                                style="text-transform: uppercase"
-                            />
+                            <div class="relative">
+                                <Tag
+                                    class="hs-muted pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+                                    aria-hidden="true"
+                                />
+                                <input
+                                    id="coupon"
+                                    v-model="form.coupon_code"
+                                    class="hs-input pl-9"
+                                    maxlength="40"
+                                    autocomplete="off"
+                                    placeholder="Enter promo code if you have one"
+                                    style="text-transform: uppercase"
+                                />
+                            </div>
                         </Field>
                         <Field
                             label="Notes for the provider (optional)"
@@ -365,53 +615,70 @@ function submit(): void {
                                 class="hs-input"
                                 rows="2"
                                 maxlength="500"
+                                placeholder="Gate instructions, floor number, or issue details"
                             />
                         </Field>
                     </div>
                 </fieldset>
             </div>
 
-            <aside class="h-fit lg:sticky lg:top-4" aria-label="Price summary">
+            <aside class="h-fit lg:sticky lg:top-20" aria-label="Price summary">
                 <div class="hs-card p-5">
-                    <h2 class="hs-h2">Price</h2>
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="hs-h2">Price summary</h2>
+                        <span
+                            v-if="quoting"
+                            class="hs-muted text-xs font-medium"
+                            >Updating…</span
+                        >
+                    </div>
 
                     <p v-if="quoteError" class="hs-error mt-3" role="alert">
                         {{ quoteError }}
                     </p>
                     <p v-else-if="!quote" class="hs-muted mt-3 text-sm">
-                        Select a service to see the price.
+                        Select a service to see the server-calculated price.
                     </p>
 
                     <template v-else>
-                        <ul class="mt-3 grid gap-2 text-sm">
-                            <li
-                                v-for="l in quote.lines"
-                                :key="l.service_id"
-                                class="flex justify-between gap-3"
-                            >
-                                <span
-                                    >{{ l.name }} × {{ l.quantity
-                                    }}<span class="hs-muted block text-xs"
-                                        >includes
-                                        {{
-                                            formatMoney(
-                                                l.visiting_fee,
-                                                quote.currency,
-                                            )
-                                        }}
-                                        visiting fee</span
-                                    ></span
+                        <ul class="mt-3 grid gap-2.5 text-sm">
+                            <AnimatePresence>
+                                <motion.li
+                                    v-for="l in quote.lines"
+                                    :key="l.service_id"
+                                    class="flex justify-between gap-3"
+                                    :initial="subtleFadeInitial"
+                                    :animate="subtleFadeAnimate"
+                                    :exit="subtleFadeExit"
+                                    :transition="subtleTransition(0, 0.16)"
                                 >
-                                <span>{{
-                                    formatMoney(l.line_subtotal, quote.currency)
-                                }}</span>
-                            </li>
+                                    <span
+                                        >{{ l.name }} × {{ l.quantity
+                                        }}<span class="hs-muted block text-xs"
+                                            >includes
+                                            {{
+                                                formatMoney(
+                                                    l.visiting_fee,
+                                                    quote.currency,
+                                                )
+                                            }}
+                                            visiting fee</span
+                                        ></span
+                                    >
+                                    <span class="font-medium tabular-nums">{{
+                                        formatMoney(
+                                            l.line_subtotal,
+                                            quote.currency,
+                                        )
+                                    }}</span>
+                                </motion.li>
+                            </AnimatePresence>
                         </ul>
                         <dl
-                            class="mt-3 grid grid-cols-2 gap-y-1 border-t border-[var(--hs-line)] pt-3 text-sm"
+                            class="mt-3 grid grid-cols-2 gap-y-1.5 border-t border-[var(--hs-line)] pt-3 text-sm"
                         >
                             <dt class="hs-muted">Subtotal</dt>
-                            <dd class="text-right">
+                            <dd class="text-right tabular-nums">
                                 {{
                                     formatMoney(quote.subtotal, quote.currency)
                                 }}
@@ -420,7 +687,9 @@ function submit(): void {
                                 <dt class="hs-muted">
                                     Coupon {{ quote.coupon_code }}
                                 </dt>
-                                <dd class="text-right">
+                                <dd
+                                    class="text-right font-semibold text-[var(--hs-green)] tabular-nums"
+                                >
                                     −{{
                                         formatMoney(
                                             quote.discount,
@@ -429,8 +698,10 @@ function submit(): void {
                                     }}
                                 </dd>
                             </template>
-                            <dt class="font-semibold">Total</dt>
-                            <dd class="text-right text-xl font-bold">
+                            <dt class="pt-1 font-semibold">Total</dt>
+                            <dd
+                                class="pt-1 text-right text-xl font-bold text-[var(--hs-green)] tabular-nums"
+                            >
                                 {{ formatMoney(quote.total, quote.currency) }}
                             </dd>
                         </dl>

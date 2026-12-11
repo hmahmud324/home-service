@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import { KeyRound, ShieldCheck } from '@lucide/vue';
 import { computed, ref, watchEffect } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,8 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from '@/components/ui/input-otp';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/two-factor/login';
 import type { TwoFactorConfigContent } from '@/types';
 
@@ -20,16 +23,16 @@ const authConfigContent = computed<TwoFactorConfigContent>(() => {
         return {
             title: 'Recovery code',
             description:
-                'Please confirm access to your account by entering one of your emergency recovery codes.',
-            buttonText: 'login using an authentication code',
+                'Enter one of your emergency recovery codes to access your KariGori account.',
+            buttonText: 'log in using an authentication code',
         };
     }
 
     return {
-        title: 'Authentication code',
+        title: 'Two-factor authentication',
         description:
-            'Enter the authentication code provided by your authenticator application.',
-        buttonText: 'login using a recovery code',
+            'Enter the 6-digit code from your authenticator app to finish signing in.',
+        buttonText: 'log in using a recovery code',
     };
 });
 
@@ -48,13 +51,33 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 </script>
 
 <template>
-    <Head title="Two-factor authentication" />
+    <Head title="Two-factor authentication — KariGori" />
 
-    <div class="space-y-6">
+    <div class="space-y-5">
+        <div
+            class="flex items-center gap-3 rounded-lg border border-[var(--hs-line)] bg-[var(--hs-green-soft)]/50 p-3.5 text-sm"
+        >
+            <span class="hs-icon-badge">
+                <KeyRound
+                    v-if="showRecoveryInput"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                />
+                <ShieldCheck v-else class="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p class="hs-muted leading-snug">
+                {{
+                    showRecoveryInput
+                        ? 'Each emergency recovery code can only be used once.'
+                        : 'Open your authenticator app and type the current 6-digit verification code.'
+                }}
+            </p>
+        </div>
+
         <template v-if="!showRecoveryInput">
             <Form
                 v-bind="store.form()"
-                class="space-y-4"
+                class="space-y-5"
                 reset-on-error
                 @error="code = ''"
                 #default="{ errors, processing, clearErrors }"
@@ -63,6 +86,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 <div
                     class="flex flex-col items-center justify-center space-y-3 text-center"
                 >
+                    <Label for="otp" class="sr-only">Authentication code</Label>
                     <div class="flex w-full items-center justify-center">
                         <InputOTP
                             id="otp"
@@ -82,14 +106,21 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     </div>
                     <InputError :message="errors.code" />
                 </div>
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+                <Button
+                    type="submit"
+                    class="h-10 w-full bg-[var(--hs-green)] font-semibold text-[var(--hs-green-ink)] hover:bg-[var(--hs-green)]/90"
+                    :disabled="processing"
                 >
-                <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
+                    <Spinner v-if="processing" />
+                    Continue
+                </Button>
+                <div
+                    class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
+                >
+                    <span>Or you can </span>
                     <button
                         type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="font-semibold text-[var(--hs-green)] underline underline-offset-4 hover:opacity-85"
                         @click="() => toggleRecoveryMode(clearErrors)"
                     >
                         {{ authConfigContent.buttonText }}
@@ -101,27 +132,39 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
         <template v-else>
             <Form
                 v-bind="store.form()"
-                class="space-y-4"
+                class="space-y-5"
                 reset-on-error
                 #default="{ errors, processing, clearErrors }"
             >
-                <Input
-                    name="recovery_code"
-                    type="text"
-                    placeholder="Enter recovery code"
-                    v-focus
-                    required
-                />
-                <InputError :message="errors.recovery_code" />
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+                <div class="grid gap-1.5">
+                    <Label for="recovery_code">Recovery code</Label>
+                    <Input
+                        id="recovery_code"
+                        name="recovery_code"
+                        type="text"
+                        placeholder="e.g. abcde-12345"
+                        class="h-10"
+                        v-focus
+                        required
+                    />
+                    <InputError :message="errors.recovery_code" />
+                </div>
+                <Button
+                    type="submit"
+                    class="h-10 w-full bg-[var(--hs-green)] font-semibold text-[var(--hs-green-ink)] hover:bg-[var(--hs-green)]/90"
+                    :disabled="processing"
                 >
+                    <Spinner v-if="processing" />
+                    Continue
+                </Button>
 
-                <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
+                <div
+                    class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
+                >
+                    <span>Or you can </span>
                     <button
                         type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="font-semibold text-[var(--hs-green)] underline underline-offset-4 hover:opacity-85"
                         @click="() => toggleRecoveryMode(clearErrors)"
                     >
                         {{ authConfigContent.buttonText }}
