@@ -28,7 +28,8 @@ defineOptions({
 });
 
 const page = usePage();
-const user = computed(() => page.props.auth.user);
+// This page is behind the auth middleware, so the user is always present.
+const user = computed(() => page.props.auth.user!);
 </script>
 
 <template>

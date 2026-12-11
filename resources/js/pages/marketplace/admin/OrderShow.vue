@@ -25,7 +25,7 @@ const reassignReason = ref('');
 const cancelReason = ref('');
 const busy = ref(false);
 
-function post(action: 'assign' | 'reassign' | 'cancel', data: Record<string, unknown>, confirmText?: string): void {
+function post(action: 'assign' | 'reassign' | 'cancel', data: Record<string, string | number | null>, confirmText?: string): void {
     if (confirmText && !window.confirm(confirmText)) return;
 
     router.post(`/admin/orders/${props.order.order_number}/${action}`, data, {
