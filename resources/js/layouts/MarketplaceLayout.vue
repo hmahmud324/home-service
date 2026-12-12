@@ -41,12 +41,14 @@ interface NavItem {
     label: string;
     href: string;
     exact?: boolean;
+    badge?: number;
 }
 
 const page = usePage();
 const shared = computed(() => page.props as unknown as SharedProps);
 const user = computed(() => shared.value.auth?.user ?? null);
 const role = computed(() => user.value?.role ?? null);
+const unread = computed(() => shared.value.inbox?.unread ?? 0);
 const path = computed(() => page.url.split('?')[0]);
 const isHome = computed(() => path.value === '/');
 
@@ -99,12 +101,22 @@ const nav = computed<NavItem[]>(() => {
                 { label: 'Catalogue', href: '/admin/catalogue' },
                 { label: 'Time slots', href: '/admin/time-slots' },
                 { label: 'Coupons', href: '/admin/coupons' },
+                {
+                    label: 'Notifications',
+                    href: '/notifications',
+                    badge: unread.value,
+                },
             ];
         case 'provider':
             return [
                 { label: 'Dashboard', href: '/provider', exact: true },
                 { label: 'My profile', href: '/provider/profile' },
                 { label: 'Availability', href: '/provider/availability' },
+                {
+                    label: 'Notifications',
+                    href: '/notifications',
+                    badge: unread.value,
+                },
             ];
         case 'customer':
             return [
@@ -113,6 +125,11 @@ const nav = computed<NavItem[]>(() => {
                 { label: 'Book', href: '/book' },
                 { label: 'My orders', href: '/customer/orders' },
                 { label: 'Addresses', href: '/customer/addresses' },
+                {
+                    label: 'Notifications',
+                    href: '/notifications',
+                    badge: unread.value,
+                },
             ];
         default:
             return [
@@ -238,6 +255,15 @@ function logout(): void {
                             :aria-current="isActive(item) ? 'page' : undefined"
                         >
                             {{ item.label }}
+                            <span
+                                v-if="item.badge"
+                                class="ml-1 inline-flex items-center rounded-full bg-[var(--hs-green)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--hs-green-ink)]"
+                            >
+                                <span aria-hidden="true">{{ item.badge }}</span>
+                                <span class="sr-only"
+                                    >unread notifications</span
+                                >
+                            </span>
                         </Link>
                     </nav>
 

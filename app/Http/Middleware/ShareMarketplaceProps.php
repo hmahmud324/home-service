@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ServiceArea;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,6 +19,12 @@ class ShareMarketplaceProps
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
+            // Unread badge in the navigation; zero for guests and for accounts without notifications.
+            'inbox' => function () use ($request): array {
+                $user = $request->user();
+
+                return ['unread' => $user instanceof User ? $user->unreadNotifications()->count() : 0];
+            },
             'marketplace' => [
                 'currency' => config('marketplace.currency'),
                 'timezone' => config('marketplace.timezone'),

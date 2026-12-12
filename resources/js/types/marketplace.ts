@@ -17,6 +17,7 @@ export interface AreaOption {
 export interface SharedProps {
     auth: { user: AuthUser | null };
     flash: { success?: string | null; error?: string | null };
+    inbox: { unread: number };
     marketplace: {
         currency: string;
         timezone: string;
@@ -175,4 +176,14 @@ export interface QuoteResult {
     discount: string;
     total: string;
     coupon_code: string | null;
+}
+
+export interface NotificationRow {
+    id: string;
+    title: string;
+    message: string;
+    url: string | null;
+    event: string | null;
+    read: boolean;
+    created_at: string | null;
 }

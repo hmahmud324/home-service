@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Customer;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Provider;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ShareMarketplaceProps;
@@ -36,6 +37,13 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
     // ---- Signed in
     Route::middleware($authed)->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+        // Shared inbox: every signed-in role reads only their own notifications.
+        Route::middleware(EnsureRole::class.':customer,provider,admin')->group(function () {
+            Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+            Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+            Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+        });
 
         // Customer
         Route::middleware(EnsureRole::class.':customer')->group(function () {

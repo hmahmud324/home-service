@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\TimeSlot;
 use App\Models\User;
+use App\Services\MarketplaceNotifier;
 use App\Services\PricingService;
 use App\Services\ProviderEligibility;
 use App\Support\AuditContext;
@@ -38,6 +39,7 @@ class PlaceBooking
     public function __construct(
         private PricingService $pricing,
         private ProviderEligibility $eligibility,
+        private MarketplaceNotifier $notifier,
     ) {}
 
     /**
@@ -72,7 +74,7 @@ class PlaceBooking
         $date = $this->validatedDate($data['scheduled_date'], $slot);
 
         try {
-            return DB::transaction(fn () => $this->book($customer, $data, $address, $slot, $date));
+            $order = DB::transaction(fn () => $this->book($customer, $data, $address, $slot, $date));
         } catch (UniqueConstraintViolationException $e) {
             if ($key && ($existing = $this->findByKey($customer, $key))) {
                 return $existing; // two identical requests raced; the unique index let only one win
@@ -80,6 +82,11 @@ class PlaceBooking
 
             throw $e;
         }
+
+        // Only after the database committed: a failed booking must never notify the customer.
+        $this->notifier->bookingPlaced($order);
+
+        return $order;
     }
 
     /**

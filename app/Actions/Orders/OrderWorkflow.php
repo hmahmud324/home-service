@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderAssignment;
 use App\Models\Provider;
 use App\Models\User;
+use App\Services\MarketplaceNotifier;
 use App\Services\ProviderEligibility;
 use App\Support\AuditContext;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -23,27 +24,37 @@ use Illuminate\Support\Facades\DB;
  *   3. validates actor + state graph,
  *   4. changes status only through transition(), so the DB trigger logs it exactly once.
  *
- * NOT YET IMPLEMENTED (later phases): refunds, provider wallet/commission ledger, notifications
- * (dispatch them after commit, never inside the transaction).
+ * NOT YET IMPLEMENTED (later phases): refunds, provider wallet/commission ledger.
+ * Notifications are sent after the transaction returns, never from inside it.
  */
 class OrderWorkflow
 {
-    public function __construct(private ProviderEligibility $eligibility) {}
+    public function __construct(
+        private ProviderEligibility $eligibility,
+        private MarketplaceNotifier $notifier,
+    ) {}
 
     public function assignProvider(Order $order, Provider $provider, User $actor): Order
     {
-        return DB::transaction(function () use ($order, $provider, $actor) {
+        $order = DB::transaction(function () use ($order, $provider, $actor) {
             $order = $this->lock($order);
             $this->requireStatus($order, [OrderStatus::Pending, OrderStatus::ReassignmentRequired], 'assigned');
             $this->assign($order, $provider, $actor, null);
 
             return $order->refresh();
         });
+
+        $this->notifier->providerAssigned($order);
+
+        return $order;
     }
 
     public function reassignProvider(Order $order, Provider $newProvider, User $actor, string $reason): Order
     {
-        return DB::transaction(function () use ($order, $newProvider, $actor, $reason) {
+        // Loaded before the transaction so the old provider can be told after it commits.
+        $previousProvider = $order->provider;
+
+        $order = DB::transaction(function () use ($order, $newProvider, $actor, $reason) {
             $order = $this->lock($order);
             $this->requireStatus($order, [OrderStatus::Assigned, OrderStatus::Accepted], 'reassigned');
 
@@ -56,22 +67,31 @@ class OrderWorkflow
 
             return $order->refresh();
         });
+
+        $this->notifier->providerReassigned($previousProvider, $order, $reason);
+        $this->notifier->providerAssigned($order);
+
+        return $order;
     }
 
     public function acceptAssignment(Order $order, User $actor): Order
     {
-        return DB::transaction(function () use ($order, $actor) {
+        $order = DB::transaction(function () use ($order, $actor) {
             $order = $this->lock($order);
             $this->requireAssignedProvider($order, $actor);
             $this->transition($order, OrderStatus::Accepted, $actor, 'Provider accepted', ['accepted_at' => now()]);
 
             return $order->refresh();
         });
+
+        $this->notifier->assignmentAccepted($order);
+
+        return $order;
     }
 
     public function rejectAssignment(Order $order, User $actor, ?string $reason = null): Order
     {
-        return DB::transaction(function () use ($order, $actor, $reason) {
+        $order = DB::transaction(function () use ($order, $actor, $reason) {
             $order = $this->lock($order);
             $this->requireAssignedProvider($order, $actor);
 
@@ -83,22 +103,30 @@ class OrderWorkflow
 
             return $order->refresh();
         });
+
+        $this->notifier->assignmentDeclined($order);
+
+        return $order;
     }
 
     public function startWork(Order $order, User $actor): Order
     {
-        return DB::transaction(function () use ($order, $actor) {
+        $order = DB::transaction(function () use ($order, $actor) {
             $order = $this->lock($order);
             $this->requireAssignedProvider($order, $actor);
             $this->transition($order, OrderStatus::InProgress, $actor, 'Work started', ['started_at' => now()]);
 
             return $order->refresh();
         });
+
+        $this->notifier->workStarted($order);
+
+        return $order;
     }
 
     public function completeOrder(Order $order, User $actor): Order
     {
-        return DB::transaction(function () use ($order, $actor) {
+        $order = DB::transaction(function () use ($order, $actor) {
             $order = $this->lock($order);
 
             if ($actor->role !== UserRole::Admin) {
@@ -111,11 +139,15 @@ class OrderWorkflow
 
             return $order->refresh();
         });
+
+        $this->notifier->orderCompleted($order);
+
+        return $order;
     }
 
     public function cancelOrder(Order $order, User $actor, string $reason): Order
     {
-        return DB::transaction(function () use ($order, $actor, $reason) {
+        $order = DB::transaction(function () use ($order, $actor, $reason) {
             $order = $this->lock($order);
 
             if ($order->status->isFinal()) {
@@ -151,6 +183,10 @@ class OrderWorkflow
 
             return $order->refresh();
         });
+
+        $this->notifier->orderCancelled($order, $actor, $reason);
+
+        return $order;
     }
 
     // ------------------------------------------------------------------ internals

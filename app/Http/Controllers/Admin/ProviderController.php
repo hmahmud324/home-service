@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\VerificationStatus;
 use App\Models\Provider;
+use App\Services\MarketplaceNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -67,7 +68,7 @@ class ProviderController
         ]);
     }
 
-    public function updateStatus(Request $request, Provider $provider): RedirectResponse
+    public function updateStatus(Request $request, Provider $provider, MarketplaceNotifier $notifier): RedirectResponse
     {
         $allowed = array_map(fn (VerificationStatus $s) => $s->value, $provider->verification_status->adminTransitions());
 
@@ -77,6 +78,8 @@ class ProviderController
         ]);
 
         $target = VerificationStatus::from($data['status']);
+        $notes = $data['notes'] ?? null;
+        $notes = is_string($notes) ? $notes : null;
 
         if ($target === VerificationStatus::Approved && $provider->nid_last4 === null) {
             return back()->withErrors(['status' => 'This provider has not submitted an NID yet.']);
@@ -84,10 +87,13 @@ class ProviderController
 
         $provider->forceFill([
             'verification_status' => $target,
-            'verification_notes' => $data['notes'] ?? null,
+            'verification_notes' => $notes,
             'reviewed_at' => now(),
             'reviewed_by' => $request->user()->id,
         ])->save();
+
+        // The status is saved (committed) already, so it is safe to tell the provider now.
+        $notifier->verificationDecided($provider, $target, $notes);
 
         return back()->with('success', "Provider marked {$target->label()}.");
     }

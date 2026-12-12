@@ -120,6 +120,10 @@ composer dev          # or: php artisan serve   (+ npm run dev in a second termi
 
 Open the URL shown (usually <http://localhost:8000>).
 
+**Notifications need a queue worker.** `composer dev` starts one. If you run `php artisan serve`
+yourself, also run `php artisan queue:work` in a third terminal, otherwise the queued email/in-app
+notifications stay in the `jobs` table (check with `php artisan queue:work --once`).
+
 Demo logins (local only, password `password`):
 
 | Email                    | Role                                                          |
