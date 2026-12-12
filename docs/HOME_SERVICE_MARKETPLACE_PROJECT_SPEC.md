@@ -305,6 +305,8 @@ Use Laravel migrations for tables, indexes, constraints, and extensions. Use ver
 ### MVP requirements
 
 - Customer registration, login, logout, password reset, and email verification.
+- Sign in with email or unique phone number and password; Google OAuth is also available.
+- A phone number is required for new email/password and Google registrations. Google sign-up requires a verified Google email.
 - Profile management (name, email, phone, avatar if required).
 - Authenticated session handling using Laravel's starter-kit approach.
 - Rate-limit login, password reset, and sensitive endpoints.
@@ -338,7 +340,8 @@ Required fields (recommended baseline):
 - `email_verified_at` (nullable)
 - `password`
 - `role` (`customer`, `provider`, `admin`)
-- `phone` (nullable; unique only if the product requires it)
+- `phone` (required for newly registered accounts; unique for phone sign-in; existing accounts may remain null)
+- `google_id` (nullable, unique; links a user to a verified Google account)
 - timestamps
 - optional `deleted_at` if soft deletion is deliberately adopted
 

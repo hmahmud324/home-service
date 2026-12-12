@@ -29,6 +29,7 @@ defineOptions({
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    googleAuthAvailable: boolean;
 }>();
 </script>
 
@@ -60,16 +61,16 @@ defineProps<{
     >
         <div class="grid gap-4">
             <div class="grid gap-1.5">
-                <Label for="email">Email address</Label>
+                <Label for="email">Email or phone number</Label>
                 <Input
                     id="email"
-                    type="email"
+                    type="text"
                     name="email"
                     required
                     v-focus
                     :tabindex="1"
-                    autocomplete="email"
-                    placeholder="you@example.com"
+                    autocomplete="username"
+                    placeholder="you@example.com or +880 1712345678"
                     class="h-10"
                 />
                 <InputError :message="errors.email" />
@@ -121,6 +122,29 @@ defineProps<{
             </Button>
         </div>
 
+        <div v-if="googleAuthAvailable" class="grid gap-3">
+            <div
+                class="flex items-center gap-3 text-xs text-muted-foreground"
+                aria-hidden="true"
+            >
+                <span class="h-px flex-1 bg-[var(--hs-line)]" />
+                or
+                <span class="h-px flex-1 bg-[var(--hs-line)]" />
+            </div>
+            <a
+                href="/auth/google"
+                tabindex="6"
+                class="hs-btn flex h-10 items-center justify-center gap-2 border border-[var(--hs-line)] bg-[var(--hs-surface)] font-semibold"
+            >
+                <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--hs-line)] text-xs font-bold"
+                    aria-hidden="true"
+                    >G</span
+                >
+                Continue with Google
+            </a>
+        </div>
+
         <!-- @chisel-registration -->
         <div
             class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
@@ -129,7 +153,7 @@ defineProps<{
                 New to KariGor?
                 <TextLink
                     :href="register()"
-                    :tabindex="5"
+                    :tabindex="7"
                     class="font-semibold text-[var(--hs-green)]"
                     >Create an account</TextLink
                 >

@@ -12,6 +12,7 @@ import { store } from '@/routes/register';
 
 defineProps<{
     passwordRules: string;
+    googleAuthAvailable: boolean;
 }>();
 
 defineOptions({
@@ -65,11 +66,26 @@ defineOptions({
             </div>
 
             <div class="grid gap-1.5">
+                <Label for="phone">Phone number</Label>
+                <Input
+                    id="phone"
+                    type="tel"
+                    required
+                    :tabindex="3"
+                    autocomplete="tel"
+                    name="phone"
+                    placeholder="e.g. +880 1712345678"
+                    class="h-10"
+                />
+                <InputError :message="errors.phone" />
+            </div>
+
+            <div class="grid gap-1.5">
                 <Label for="password">Password</Label>
                 <PasswordInput
                     id="password"
                     required
-                    :tabindex="3"
+                    :tabindex="4"
                     autocomplete="new-password"
                     name="password"
                     placeholder="Create a strong password"
@@ -84,7 +100,7 @@ defineOptions({
                 <PasswordInput
                     id="password_confirmation"
                     required
-                    :tabindex="4"
+                    :tabindex="5"
                     autocomplete="new-password"
                     name="password_confirmation"
                     placeholder="Re-enter your password"
@@ -97,13 +113,36 @@ defineOptions({
             <Button
                 type="submit"
                 class="mt-1 h-10 w-full bg-[var(--hs-green)] font-semibold text-[var(--hs-green-ink)] hover:bg-[var(--hs-green)]/90"
-                :tabindex="5"
+                :tabindex="6"
                 :disabled="processing"
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
                 Create account
             </Button>
+        </div>
+
+        <div v-if="googleAuthAvailable" class="grid gap-3">
+            <div
+                class="flex items-center gap-3 text-xs text-muted-foreground"
+                aria-hidden="true"
+            >
+                <span class="h-px flex-1 bg-[var(--hs-line)]" />
+                or
+                <span class="h-px flex-1 bg-[var(--hs-line)]" />
+            </div>
+            <a
+                href="/auth/google"
+                tabindex="7"
+                class="hs-btn flex h-10 items-center justify-center gap-2 border border-[var(--hs-line)] bg-[var(--hs-surface)] font-semibold"
+            >
+                <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--hs-line)] text-xs font-bold"
+                    aria-hidden="true"
+                    >G</span
+                >
+                Continue with Google
+            </a>
         </div>
 
         <div
@@ -113,7 +152,7 @@ defineOptions({
                 Already have a KariGor account?
                 <TextLink
                     :href="login()"
-                    :tabindex="6"
+                    :tabindex="8"
                     class="font-semibold text-[var(--hs-green)]"
                     >Log in</TextLink
                 >

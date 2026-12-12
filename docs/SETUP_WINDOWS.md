@@ -62,6 +62,11 @@ MARKETPLACE_REQUIRE_VERIFIED_EMAIL=false
 SSLCOMMERZ_MODE=sandbox
 SSLCOMMERZ_STORE_ID=
 SSLCOMMERZ_STORE_PASSWORD=
+
+# Optional Google sign-in/sign-up (set the matching callback URI in Google Cloud).
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
 ```
 
 Confirm the baseline works **before** adding anything:
@@ -131,6 +136,11 @@ notifications stay in the `jobs` table (check with `php artisan queue:work --onc
 **Online payment holds need the scheduler.** Unpaid SSLCOMMERZ bookings hold their time slot for 15 minutes.
 For local development, run `php artisan schedule:work` in another terminal so expired bookings are released.
 Use sandbox credentials while testing; only configure live credentials in the deployment environment.
+
+**Google sign-in needs OAuth credentials.** Create a Google OAuth client and add
+`http://localhost:8000/auth/google/callback` as an authorized redirect URI for local development. Set
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`; keep the secret out of source control. New Google
+accounts are asked for a unique phone number before registration completes.
 
 Demo logins (local only, password `password`):
 

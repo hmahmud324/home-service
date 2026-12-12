@@ -6,12 +6,14 @@ use App\Enums\UserRole;
 use App\Enums\VerificationStatus;
 use App\Models\Provider;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,10 +32,20 @@ class ApplicationController
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'phone' => PhoneNumber::normalize((string) $request->input('phone')),
+        ]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9\s\-]{7,20}$/'],
+            'phone' => [
+                'required',
+                'string',
+                'max:30',
+                'regex:/^\+?[0-9]{7,20}$/',
+                Rule::unique(User::class, 'phone'),
+            ],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 

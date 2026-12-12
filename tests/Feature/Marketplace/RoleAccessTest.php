@@ -66,6 +66,7 @@ class RoleAccessTest extends MarketplaceTestCase
         $this->post('/register', [
             'name' => 'Sneaky',
             'email' => 'sneaky@example.test',
+            'phone' => '01712345678',
             'password' => 'Str0ng-Passw0rd!',
             'password_confirmation' => 'Str0ng-Passw0rd!',
             'role' => 'admin',

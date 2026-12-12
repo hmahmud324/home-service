@@ -7,6 +7,7 @@ use App\Actions\Fortify\CreateNewUser;
 /* @end-chisel-registration */
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,8 +55,11 @@ class FortifyServiceProvider extends ServiceProvider
                 throw new LogicException('The Fortify authentication provider is not configured.');
             }
 
-            $credentials = $request->only(Fortify::username(), 'password');
-            $user = $provider->retrieveByCredentials($credentials);
+            $identifier = trim((string) $request->input(Fortify::username()));
+            $user = filter_var($identifier, FILTER_VALIDATE_EMAIL)
+                ? User::query()->whereRaw('LOWER(email) = ?', [Str::lower($identifier)])->first()
+                : User::query()->where('phone', PhoneNumber::normalize($identifier))->first();
+            $credentials = ['password' => (string) $request->input('password')];
 
             if (! $user instanceof User || ! $user->is_active || ! $provider->validateCredentials($user, $credentials)) {
                 return null;
@@ -77,6 +81,9 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            'googleAuthAvailable' => filled(config('services.google.client_id'))
+                && filled(config('services.google.client_secret'))
+                && filled(config('services.google.redirect')),
             'status' => $request->session()->get('status'),
         ]));
 
@@ -98,6 +105,9 @@ class FortifyServiceProvider extends ServiceProvider
 
         /* @chisel-registration */
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
+            'googleAuthAvailable' => filled(config('services.google.client_id'))
+                && filled(config('services.google.client_secret'))
+                && filled(config('services.google.redirect')),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
         /* @end-chisel-registration */
@@ -123,7 +133,11 @@ class FortifyServiceProvider extends ServiceProvider
         /* @end-chisel-2fa */
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $identifier = trim((string) $request->input(Fortify::username()));
+            $throttleIdentifier = filter_var($identifier, FILTER_VALIDATE_EMAIL)
+                ? Str::lower($identifier)
+                : PhoneNumber::normalize($identifier);
+            $throttleKey = Str::transliterate($throttleIdentifier.'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
