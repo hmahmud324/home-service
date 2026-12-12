@@ -63,6 +63,12 @@ class Provider extends Model
         return $this->hasMany(Order::class, 'provider_id');
     }
 
+    /** @return HasMany<ProviderUnavailability, $this> */
+    public function unavailability(): HasMany
+    {
+        return $this->hasMany(ProviderUnavailability::class);
+    }
+
     public function isApproved(): bool
     {
         return $this->verification_status === VerificationStatus::Approved;

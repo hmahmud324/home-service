@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Who may take a job (spec 4.5 and 5.2): approved provider with the provider role,
- * offering EVERY service in the order, covering the order's area, and free in that date + slot.
+ * offering EVERY service in the order, covering the order's area, free in that date + slot,
+ * and not blocked on their own calendar for that date/slot (DECISIONS.md #20).
  */
 class ProviderEligibility
 {
@@ -50,6 +51,19 @@ class ProviderEligibility
                     ->where('orders.scheduled_date', $date)
                     ->where('orders.time_slot_id', $slotId)
                     ->whereIn('orders.status', OrderStatus::slotHolding());
+            })
+            // A provider's own calendar block: whole day (time_slot_id NULL) or this one slot.
+            // Soft-deleted blocks are ignored, so "remove" immediately restores availability.
+            ->whereNotExists(function (QueryBuilder $q) use ($date, $slotId) {
+                $q->select(DB::raw(1))
+                    ->from('provider_unavailability')
+                    ->whereColumn('provider_unavailability.provider_id', 'service_providers.id')
+                    ->where('provider_unavailability.unavailable_on', $date)
+                    ->whereNull('provider_unavailability.deleted_at')
+                    ->where(function (QueryBuilder $w) use ($slotId) {
+                        $w->whereNull('provider_unavailability.time_slot_id')
+                            ->orWhere('provider_unavailability.time_slot_id', $slotId);
+                    });
             })
             ->when($excludeProviderId, fn (Builder $q) => $q->where('service_providers.id', '!=', $excludeProviderId));
     }

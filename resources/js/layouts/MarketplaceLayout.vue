@@ -104,6 +104,7 @@ const nav = computed<NavItem[]>(() => {
             return [
                 { label: 'Dashboard', href: '/provider', exact: true },
                 { label: 'My profile', href: '/provider/profile' },
+                { label: 'Availability', href: '/provider/availability' },
             ];
         case 'customer':
             return [

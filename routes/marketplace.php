@@ -62,6 +62,10 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::get('/profile', [Provider\ProfileController::class, 'edit'])->name('profile.edit');
             Route::put('/profile', [Provider\ProfileController::class, 'update'])->name('profile.update');
 
+            Route::get('/availability', [Provider\AvailabilityController::class, 'index'])->name('availability.index');
+            Route::post('/availability', [Provider\AvailabilityController::class, 'store'])->name('availability.store');
+            Route::delete('/availability/{block}', [Provider\AvailabilityController::class, 'destroy'])->name('availability.destroy');
+
             Route::get('/jobs/{order:order_number}', [Provider\JobController::class, 'show'])->name('jobs.show');
             Route::post('/jobs/{order:order_number}/accept', [Provider\JobController::class, 'accept'])->name('jobs.accept');
             Route::post('/jobs/{order:order_number}/reject', [Provider\JobController::class, 'reject'])->name('jobs.reject');
