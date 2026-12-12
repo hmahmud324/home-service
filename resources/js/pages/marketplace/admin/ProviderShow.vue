@@ -10,7 +10,7 @@ import type { Paginated } from '@/types/marketplace';
 
 interface WalletTransaction {
     id: number;
-    type: 'commission_due' | 'commission_settlement';
+    type: 'commission_due' | 'commission_settlement' | 'commission_refund';
     amount: string;
     currency: string;
     reference: string;
@@ -221,11 +221,12 @@ function settleCommission(): void {
         <section class="hs-card mt-6 p-5">
             <h2 class="hs-h2">Commission settlement</h2>
             <p class="hs-muted mt-2 text-sm">
-                Outstanding commission:
+                Net commission balance:
                 <strong>{{
                     formatMoney(wallet.balance_due, wallet.currency)
                 }}</strong>
-                · A positive balance is owed to the platform.
+                · A positive balance is owed to the platform; a negative balance
+                is commission credit from refunds.
             </p>
 
             <form
@@ -318,7 +319,10 @@ function settleCommission(): void {
                                     {{
                                         transaction.type === 'commission_due'
                                             ? 'Commission due'
-                                            : `Commission settlement${transaction.method ? ` · ${transaction.method.replaceAll('_', ' ')}` : ''}`
+                                            : transaction.type ===
+                                                'commission_refund'
+                                              ? 'Commission reversed for refund'
+                                              : `Commission settlement${transaction.method ? ` · ${transaction.method.replaceAll('_', ' ')}` : ''}`
                                     }}
                                     <span
                                         v-if="transaction.description"

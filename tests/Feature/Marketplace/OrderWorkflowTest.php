@@ -97,6 +97,14 @@ class OrderWorkflowTest extends MarketplaceTestCase
         $this->workflow->assignProvider($this->placeOrder(), $pending, $this->admin);
     }
 
+    public function test_inactive_provider_cannot_be_assigned(): void
+    {
+        $this->provider->user->forceFill(['is_active' => false])->save();
+
+        $this->expectException(BookingException::class);
+        $this->workflow->assignProvider($this->placeOrder(), $this->provider, $this->admin);
+    }
+
     public function test_provider_missing_a_service_cannot_be_assigned(): void
     {
         $other = $this->makeProvider([$this->makeService()->id], [$this->area->id]);

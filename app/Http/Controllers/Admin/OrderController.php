@@ -8,6 +8,7 @@ use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\Provider;
 use App\Services\ProviderEligibility;
+use App\Support\Money;
 use App\Support\OrderPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ class OrderController
 
     public function show(Request $request, Order $order, ProviderEligibility $eligibility): Response
     {
-        $order->load('items');
+        $order->load(['items', 'payment.refunds.createdByAdmin:id,name']);
         $detail = OrderPresenter::detail($order, $request->user());
         $disputes = Dispute::query()
             ->where('order_id', $order->id)
@@ -54,6 +55,35 @@ class OrderController
             ])->values();
 
         $candidates = [];
+        $payment = $order->payment;
+        $commissionableBaseMinor = max(
+            0,
+            $order->items->reduce(
+                fn (int $sum, $item) => $sum + Money::toMinor((string) $item->unit_price_snapshot) * (int) $item->quantity,
+                0,
+            ) - Money::toMinor((string) $order->discount_amount),
+        );
+        $refundedAmountMinor = $payment?->refunds->reduce(
+            fn (int $sum, $refund) => $sum + Money::toMinor((string) $refund->amount),
+            0,
+        ) ?? 0;
+        $commissionableRefundedMinor = $payment?->refunds->reduce(
+            fn (int $sum, $refund) => $sum + Money::toMinor((string) $refund->commissionable_amount),
+            0,
+        ) ?? 0;
+        $hasResolvedDispute = Dispute::query()
+            ->where('order_id', $order->id)
+            ->where('status', 'resolved')
+            ->exists();
+        $remainingRefundMinor = $payment
+            ? max(0, Money::toMinor((string) $payment->amount) - $refundedAmountMinor)
+            : 0;
+        $remainingCommissionableMinor = max(0, $commissionableBaseMinor - $commissionableRefundedMinor);
+        $canRecordRefund = $payment !== null
+            && $payment->method === 'cash'
+            && in_array($payment->status, ['paid', 'partially_refunded'], true)
+            && $remainingRefundMinor > 0
+            && ($order->status === OrderStatus::Cancelled || $hasResolvedDispute);
 
         if ($detail['abilities']['assign'] || $detail['abilities']['reassign']) {
             $candidates = $eligibility
@@ -77,6 +107,20 @@ class OrderController
             'order' => $detail,
             'candidates' => $candidates,
             'disputes' => $disputes,
+            'refunds' => [
+                'can_record' => $canRecordRefund,
+                'remaining_amount' => Money::fromMinor($remainingRefundMinor),
+                'remaining_commissionable_amount' => Money::fromMinor($remainingCommissionableMinor),
+                'entries' => $payment?->refunds->map(fn ($refund) => [
+                    'id' => $refund->id,
+                    'amount' => $refund->amount,
+                    'commissionable_amount' => $refund->commissionable_amount,
+                    'commission_reversed_amount' => $refund->commission_reversed_amount,
+                    'reason' => $refund->reason,
+                    'admin' => $refund->createdByAdmin?->name,
+                    'created_at' => $refund->created_at->toIso8601String(),
+                ])->values() ?? collect(),
+            ],
         ]);
     }
 

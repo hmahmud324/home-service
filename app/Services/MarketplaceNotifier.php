@@ -10,6 +10,7 @@ use App\Models\Provider;
 use App\Models\User;
 use App\Notifications\AdminOrderAlert;
 use App\Notifications\CustomerOrderUpdate;
+use App\Notifications\CustomerRefundRecorded;
 use App\Notifications\ProviderJobUpdate;
 use App\Notifications\ProviderVerificationResult;
 
@@ -57,6 +58,11 @@ class MarketplaceNotifier
     public function orderCompleted(Order $order): void
     {
         $this->notifyCustomer($order, NotificationEvent::OrderCompleted);
+    }
+
+    public function refundRecorded(Order $order, string $amount): void
+    {
+        $order->customer?->notify(new CustomerRefundRecorded($order, $amount));
     }
 
     /** Tell the party that did not cancel. An admin cancellation also frees the provider's slot. */

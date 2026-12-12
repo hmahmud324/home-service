@@ -9,7 +9,7 @@ import type { Paginated } from '@/types/marketplace';
 interface WalletTransaction {
     id: number;
     order_number: string | null;
-    type: 'commission_due' | 'commission_settlement';
+    type: 'commission_due' | 'commission_settlement' | 'commission_refund';
     amount: string;
     currency: string;
     reference: string;
@@ -34,14 +34,21 @@ defineProps<{
         <h1 class="hs-h1 mt-3">Wallet</h1>
 
         <section class="hs-card mt-4 max-w-xl p-5">
-            <p class="hs-muted text-sm">Commission due to the platform</p>
+            <p class="hs-muted text-sm">Net commission balance</p>
             <p class="mt-1 text-2xl font-bold">
                 {{ formatMoney(wallet.balance_due, wallet.currency) }}
             </p>
             <p class="hs-muted mt-2 text-sm">
-                Cash payments are collected by providers. This balance records
-                commission due. Admin-recorded settlements appear in the
-                history; provider payouts are not available.
+                <template v-if="wallet.balance_due.startsWith('-')">
+                    This is a commission credit from a recorded refund; future
+                    commission due offsets it. It is not a provider payout.
+                </template>
+                <template v-else>
+                    Cash payments are collected by providers. A positive balance
+                    is commission due to the platform. Admin-recorded
+                    settlements appear in the history; provider payouts are not
+                    available.
+                </template>
             </p>
         </section>
 
@@ -67,7 +74,10 @@ defineProps<{
                                     {{
                                         transaction.type === 'commission_due'
                                             ? 'Commission due'
-                                            : `Commission settlement${transaction.method ? ` · ${transaction.method.replaceAll('_', ' ')}` : ''}`
+                                            : transaction.type ===
+                                                'commission_refund'
+                                              ? 'Commission reversed for refund'
+                                              : `Commission settlement${transaction.method ? ` · ${transaction.method.replaceAll('_', ' ')}` : ''}`
                                     }}
                                     <span
                                         v-if="

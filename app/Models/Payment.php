@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Payment extends Model
 {
@@ -14,6 +15,7 @@ class Payment extends Model
         return [
             'amount' => 'decimal:2',
             'paid_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 
@@ -27,5 +29,11 @@ class Payment extends Model
     public function collector(): BelongsTo
     {
         return $this->belongsTo(User::class, 'collected_by_user_id');
+    }
+
+    /** @return HasMany<PaymentRefund, $this> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(PaymentRefund::class)->orderBy('created_at')->orderBy('id');
     }
 }

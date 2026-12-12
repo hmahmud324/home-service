@@ -66,6 +66,11 @@ class OrderPolicy
         return $user->isAdmin();
     }
 
+    public function refund(User $user, Order $order): bool
+    {
+        return $user->isAdmin() && $user->is_active;
+    }
+
     private function isAssignedProvider(User $user, Order $order): bool
     {
         if (! $user->isProvider()) {

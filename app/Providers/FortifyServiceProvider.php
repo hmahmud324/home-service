@@ -3,12 +3,13 @@
 namespace App\Providers;
 
 /* @chisel-registration */
-
 use App\Actions\Fortify\CreateNewUser;
 /* @end-chisel-registration */
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -16,6 +17,7 @@ use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use LogicException;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -43,6 +45,26 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::authenticateUsing(function (Request $request) {
+            $guardName = (string) (config('fortify.guard') ?? config('auth.defaults.guard'));
+            $providerName = (string) config("auth.guards.{$guardName}.provider");
+            $provider = Auth::createUserProvider($providerName);
+
+            if ($provider === null) {
+                throw new LogicException('The Fortify authentication provider is not configured.');
+            }
+
+            $credentials = $request->only(Fortify::username(), 'password');
+            $user = $provider->retrieveByCredentials($credentials);
+
+            if (! $user instanceof User || ! $user->is_active || ! $provider->validateCredentials($user, $credentials)) {
+                return null;
+            }
+
+            $provider->rehashPasswordIfRequired($user, $credentials);
+
+            return $user;
+        });
         /* @chisel-registration */
         Fortify::createUsersUsing(CreateNewUser::class);
         /* @end-chisel-registration */

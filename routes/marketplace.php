@@ -6,6 +6,7 @@ use App\Http\Controllers\Customer;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Provider;
+use App\Http\Middleware\AdminActivityAudit;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ShareMarketplaceProps;
 use Illuminate\Support\Facades\Route;
@@ -84,8 +85,11 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
         });
 
         // Admin
-        Route::middleware(EnsureRole::class.':admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::middleware([EnsureRole::class.':admin', AdminActivityAudit::class])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/', Admin\DashboardController::class)->name('dashboard');
+            Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+            Route::put('/users/{user}', [Admin\UserController::class, 'update'])->name('users.update');
+            Route::get('/activity-log', [Admin\ActivityLogController::class, 'index'])->name('activity-log.index');
 
             Route::get('/providers', [Admin\ProviderController::class, 'index'])->name('providers.index');
             Route::get('/providers/{provider}', [Admin\ProviderController::class, 'show'])->name('providers.show');
@@ -98,6 +102,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::post('/orders/{order:order_number}/reassign', [Admin\OrderController::class, 'reassign'])->name('orders.reassign');
             Route::post('/orders/{order:order_number}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
             Route::post('/orders/{order:order_number}/disputes', [Admin\DisputeController::class, 'store'])->name('orders.disputes.store');
+            Route::post('/orders/{order:order_number}/refunds', [Admin\RefundController::class, 'store'])->name('orders.refunds.store');
 
             Route::get('/disputes', [Admin\DisputeController::class, 'index'])->name('disputes.index');
             Route::get('/disputes/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');

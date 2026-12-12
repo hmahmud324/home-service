@@ -26,7 +26,6 @@ use Illuminate\Support\Facades\DB;
  *   3. validates actor + state graph,
  *   4. changes status only through transition(), so the DB trigger logs it exactly once.
  *
- * Refunds and provider commission settlements are not implemented yet.
  * Notifications are sent after the transaction returns, never from inside it.
  */
 class OrderWorkflow

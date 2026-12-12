@@ -7,6 +7,7 @@ import OrderSummary from '@/components/marketplace/OrderSummary.vue';
 import OrderTimeline from '@/components/marketplace/OrderTimeline.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
+import { formatDateTime, formatMoney } from '@/lib/format';
 import type { OrderDetail, SharedProps } from '@/types/marketplace';
 
 interface Candidate {
@@ -25,10 +26,26 @@ interface DisputeSummary {
     created_at: string;
 }
 
+interface RefundEntry {
+    id: number;
+    amount: string;
+    commissionable_amount: string;
+    commission_reversed_amount: string;
+    reason: string;
+    admin: string | null;
+    created_at: string;
+}
+
 const props = defineProps<{
     order: OrderDetail;
     candidates: Candidate[];
     disputes: DisputeSummary[];
+    refunds: {
+        can_record: boolean;
+        remaining_amount: string;
+        remaining_commissionable_amount: string;
+        entries: RefundEntry[];
+    };
 }>();
 
 const page = usePage();
@@ -45,6 +62,12 @@ const busy = ref(false);
 const disputeForm = useForm({
     category: '',
     description: '',
+});
+const refundForm = useForm({
+    amount: '',
+    commissionable_amount: '',
+    reason: '',
+    idempotency_key: '',
 });
 
 function post(
@@ -70,6 +93,25 @@ function openDispute(): void {
     disputeForm.post(`/admin/orders/${props.order.order_number}/disputes`, {
         preserveScroll: true,
         onSuccess: () => disputeForm.reset(),
+    });
+}
+
+function recordRefund(): void {
+    if (
+        !window.confirm(
+            `Confirm that the provider returned ${formatMoney(refundForm.amount, props.order.currency)} to the customer outside the app?`,
+        )
+    ) {
+        return;
+    }
+
+    refundForm.idempotency_key = crypto.randomUUID();
+    refundForm.post(`/admin/orders/${props.order.order_number}/refunds`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            refundForm.reset();
+            refundForm.idempotency_key = '';
+        },
     });
 }
 </script>
@@ -158,6 +200,111 @@ function openDispute(): void {
                     </ul>
                     <p v-else class="hs-muted mt-3 text-sm">
                         No disputes have been opened for this order.
+                    </p>
+                </section>
+
+                <section class="hs-card p-5">
+                    <h2 class="hs-h2">Cash refunds</h2>
+                    <p class="hs-muted mt-2 text-sm">
+                        Remaining refundable amount:
+                        {{
+                            formatMoney(
+                                refunds.remaining_amount,
+                                order.currency,
+                            )
+                        }}. The provider returns cash outside the app; record it
+                        here only after confirming the customer received it.
+                    </p>
+                    <form
+                        v-if="refunds.can_record"
+                        class="mt-4 grid max-w-xl gap-3"
+                        @submit.prevent="recordRefund"
+                    >
+                        <Field
+                            label="Total cash returned"
+                            for-id="refund-amount"
+                            :error="refundForm.errors.amount"
+                            hint="Cannot exceed the remaining paid amount."
+                        >
+                            <input
+                                id="refund-amount"
+                                v-model="refundForm.amount"
+                                class="hs-input"
+                                inputmode="decimal"
+                                autocomplete="off"
+                                required
+                            />
+                        </Field>
+                        <Field
+                            label="Refunded service amount"
+                            for-id="refund-commissionable-amount"
+                            :error="refundForm.errors.commissionable_amount"
+                            :hint="`Service portion after discounts, excluding visiting fees. Remaining: ${formatMoney(refunds.remaining_commissionable_amount, order.currency)}. Commission is reversed proportionally to this amount.`"
+                        >
+                            <input
+                                id="refund-commissionable-amount"
+                                v-model="refundForm.commissionable_amount"
+                                class="hs-input"
+                                inputmode="decimal"
+                                autocomplete="off"
+                                required
+                            />
+                        </Field>
+                        <Field
+                            label="Reason"
+                            for-id="refund-reason"
+                            :error="refundForm.errors.reason"
+                        >
+                            <textarea
+                                id="refund-reason"
+                                v-model="refundForm.reason"
+                                class="hs-input"
+                                rows="3"
+                                maxlength="1000"
+                                required
+                            />
+                        </Field>
+                        <button
+                            type="submit"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="refundForm.processing"
+                        >
+                            Record cash refund
+                        </button>
+                    </form>
+                    <p v-else class="hs-muted mt-3 text-sm">
+                        A refund can be recorded only for an order with a paid
+                        cash payment, remaining refundable value, and either a
+                        cancellation or resolved dispute.
+                    </p>
+
+                    <ul v-if="refunds.entries.length" class="mt-5 grid gap-3">
+                        <li
+                            v-for="refund in refunds.entries"
+                            :key="refund.id"
+                            class="border-t pt-3 text-sm"
+                        >
+                            <p class="font-medium">
+                                {{ formatMoney(refund.amount, order.currency) }}
+                                refunded · commission reversed
+                                {{
+                                    formatMoney(
+                                        refund.commission_reversed_amount,
+                                        order.currency,
+                                    )
+                                }}
+                            </p>
+                            <p class="hs-muted text-xs">
+                                {{ refund.admin ?? 'Unknown admin' }} ·
+                                {{ formatDateTime(refund.created_at) }}
+                            </p>
+                            <p class="mt-1 whitespace-pre-wrap">
+                                {{ refund.reason }}
+                            </p>
+                        </li>
+                    </ul>
+                    <p v-else class="hs-muted mt-3 text-sm">
+                        No refunds recorded.
                     </p>
                 </section>
 

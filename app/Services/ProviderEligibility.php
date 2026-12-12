@@ -28,7 +28,9 @@ class ProviderEligibility
 
         return Provider::query()
             ->where('service_providers.verification_status', VerificationStatus::Approved->value)
-            ->whereHas('user', fn (Builder $q) => $q->where('role', UserRole::Provider->value))
+            ->whereHas('user', fn (Builder $q) => $q
+                ->where('role', UserRole::Provider->value)
+                ->where('is_active', true))
             ->whereIn('service_providers.id', function (QueryBuilder $q) use ($serviceIds) {
                 $q->select('provider_id')
                     ->from('provider_services')
