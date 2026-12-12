@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ErrorSummary from '@/components/marketplace/ErrorSummary.vue';
+import Field from '@/components/marketplace/Field.vue';
 import OrderSummary from '@/components/marketplace/OrderSummary.vue';
 import OrderTimeline from '@/components/marketplace/OrderTimeline.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
@@ -19,6 +20,10 @@ const timezone = computed(
 
 const reason = ref('');
 const cancelling = ref(false);
+const reviewForm = useForm({
+    rating: 5,
+    comment: '',
+});
 
 function cancel(): void {
     if (!window.confirm('Cancel this booking? This cannot be undone.')) return;
@@ -32,6 +37,13 @@ function cancel(): void {
             onFinish: () => (cancelling.value = false),
         },
     );
+}
+
+function submitReview(): void {
+    reviewForm.post(`/customer/orders/${props.order.order_number}/review`, {
+        preserveScroll: true,
+        onSuccess: () => reviewForm.reset(),
+    });
 }
 </script>
 
@@ -52,6 +64,65 @@ function cancel(): void {
         <div class="mt-4 grid gap-6 lg:grid-cols-[1fr_20rem]">
             <div class="grid gap-6">
                 <OrderSummary :order="order" />
+
+                <section v-if="order.review" class="hs-card p-5">
+                    <h2 class="hs-h2">Your review</h2>
+                    <p class="mt-2">
+                        Rating: {{ order.review.rating }} out of 5
+                    </p>
+                    <p v-if="order.review.comment" class="mt-2 text-sm">
+                        {{ order.review.comment }}
+                    </p>
+                </section>
+
+                <section v-else-if="order.can_review" class="hs-card p-5">
+                    <h2 class="hs-h2">Review this service</h2>
+                    <form
+                        class="mt-3 grid gap-3"
+                        @submit.prevent="submitReview"
+                    >
+                        <Field
+                            label="Rating"
+                            for-id="review-rating"
+                            :error="reviewForm.errors.rating"
+                        >
+                            <select
+                                id="review-rating"
+                                v-model.number="reviewForm.rating"
+                                class="hs-input"
+                            >
+                                <option
+                                    v-for="rating in [5, 4, 3, 2, 1]"
+                                    :key="rating"
+                                    :value="rating"
+                                >
+                                    {{ rating }} out of 5
+                                </option>
+                            </select>
+                        </Field>
+                        <Field
+                            label="Comment (optional)"
+                            for-id="review-comment"
+                            :error="reviewForm.errors.comment"
+                            hint="Up to 2,000 characters."
+                        >
+                            <textarea
+                                id="review-comment"
+                                v-model="reviewForm.comment"
+                                class="hs-input"
+                                rows="4"
+                                maxlength="2000"
+                            />
+                        </Field>
+                        <button
+                            type="submit"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="reviewForm.processing"
+                        >
+                            Submit review
+                        </button>
+                    </form>
+                </section>
 
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Service address</h2>

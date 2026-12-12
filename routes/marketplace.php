@@ -62,6 +62,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::get('/customer/orders', [Customer\OrderController::class, 'index'])->name('customer.orders.index');
             Route::get('/customer/orders/{order:order_number}', [Customer\OrderController::class, 'show'])->name('customer.orders.show');
             Route::post('/customer/orders/{order:order_number}/cancel', [Customer\OrderController::class, 'cancel'])->name('customer.orders.cancel');
+            Route::post('/customer/orders/{order:order_number}/review', [Customer\OrderController::class, 'review'])->name('customer.orders.review');
         });
 
         // Provider
@@ -73,6 +74,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::get('/availability', [Provider\AvailabilityController::class, 'index'])->name('availability.index');
             Route::post('/availability', [Provider\AvailabilityController::class, 'store'])->name('availability.store');
             Route::delete('/availability/{block}', [Provider\AvailabilityController::class, 'destroy'])->name('availability.destroy');
+            Route::get('/wallet', Provider\WalletController::class)->name('wallet.index');
 
             Route::get('/jobs/{order:order_number}', [Provider\JobController::class, 'show'])->name('jobs.show');
             Route::post('/jobs/{order:order_number}/accept', [Provider\JobController::class, 'accept'])->name('jobs.accept');
@@ -88,6 +90,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::get('/providers', [Admin\ProviderController::class, 'index'])->name('providers.index');
             Route::get('/providers/{provider}', [Admin\ProviderController::class, 'show'])->name('providers.show');
             Route::post('/providers/{provider}/status', [Admin\ProviderController::class, 'updateStatus'])->name('providers.status');
+            Route::post('/providers/{provider}/wallet/settlements', [Admin\ProviderController::class, 'settleCommission'])->name('providers.wallet.settlements');
 
             Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{order:order_number}', [Admin\OrderController::class, 'show'])->name('orders.show');

@@ -112,7 +112,7 @@ class NotificationTest extends MarketplaceTestCase
         $order = $this->workflow->startWork($order, $this->provider->user);
         $this->assertNotified($this->customer, NotificationEvent::WorkStarted);
 
-        $this->workflow->completeOrder($order, $this->provider->user);
+        $this->workflow->completeOrder($order, $this->provider->user, cashCollected: true);
         $this->assertNotified($this->customer, NotificationEvent::OrderCompleted);
     }
 

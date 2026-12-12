@@ -10,9 +10,11 @@ use App\Models\Order;
 use App\Models\OrderAssignment;
 use App\Models\Provider;
 use App\Models\User;
+use App\Services\CashPaymentService;
 use App\Services\MarketplaceNotifier;
 use App\Services\ProviderEligibility;
 use App\Support\AuditContext;
+use App\Support\Money;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  *   3. validates actor + state graph,
  *   4. changes status only through transition(), so the DB trigger logs it exactly once.
  *
- * NOT YET IMPLEMENTED (later phases): refunds, provider wallet/commission ledger.
+ * Refunds and provider commission settlements are not implemented yet.
  * Notifications are sent after the transaction returns, never from inside it.
  */
 class OrderWorkflow
@@ -32,6 +34,7 @@ class OrderWorkflow
     public function __construct(
         private ProviderEligibility $eligibility,
         private MarketplaceNotifier $notifier,
+        private CashPaymentService $cashPayments,
     ) {}
 
     public function assignProvider(Order $order, Provider $provider, User $actor): Order
@@ -124,18 +127,24 @@ class OrderWorkflow
         return $order;
     }
 
-    public function completeOrder(Order $order, User $actor): Order
+    public function completeOrder(Order $order, User $actor, bool $cashCollected = false): Order
     {
-        $order = DB::transaction(function () use ($order, $actor) {
+        $order = DB::transaction(function () use ($order, $actor, $cashCollected) {
             $order = $this->lock($order);
 
             if ($actor->role !== UserRole::Admin) {
                 $this->requireAssignedProvider($order, $actor);
             }
 
+            $this->requireStatus($order, [OrderStatus::InProgress], 'completed');
+
+            if (Money::toMinor((string) $order->total_amount) > 0 && ! $cashCollected) {
+                throw new BookingException('Confirm that the customer paid the cash amount before completing this order.');
+            }
+
             $this->transition($order, OrderStatus::Completed, $actor, 'Work completed', ['completed_at' => now()]);
             $this->endAssignment($order, 'completed');
-            // Phase 6: credit provider earnings here, exactly once, via a unique wallet-ledger reference.
+            $this->cashPayments->recordCompletedOrder($order, $actor);
 
             return $order->refresh();
         });

@@ -6,6 +6,7 @@ import OrderSummary from '@/components/marketplace/OrderSummary.vue';
 import OrderTimeline from '@/components/marketplace/OrderTimeline.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
+import { formatMoney } from '@/lib/format';
 import type { OrderDetail, SharedProps } from '@/types/marketplace';
 
 const props = defineProps<{ order: OrderDetail }>();
@@ -18,6 +19,7 @@ const timezone = computed(
 );
 const busy = ref(false);
 const reason = ref('');
+const cashCollected = ref(false);
 
 function act(
     action: 'accept' | 'reject' | 'start' | 'complete',
@@ -27,11 +29,18 @@ function act(
 
     router.post(
         `/provider/jobs/${props.order.order_number}/${action}`,
-        action === 'reject' ? { reason: reason.value || null } : {},
+        action === 'reject'
+            ? { reason: reason.value || null }
+            : action === 'complete'
+              ? { cash_collected: cashCollected.value }
+              : {},
         {
             preserveScroll: true,
             onStart: () => (busy.value = true),
             onFinish: () => (busy.value = false),
+            onSuccess: () => {
+                cashCollected.value = false;
+            },
         },
     );
 }
@@ -110,16 +119,43 @@ function act(
                         >
                             Start work
                         </button>
+                        <label
+                            v-if="order.abilities.cash_collection_required"
+                            class="flex items-start gap-2 text-sm"
+                        >
+                            <input
+                                v-model="cashCollected"
+                                type="checkbox"
+                                class="mt-1"
+                            />
+                            <span>
+                                I confirm I collected
+                                {{
+                                    formatMoney(
+                                        order.total_amount,
+                                        order.currency,
+                                    )
+                                }}
+                                in cash from the customer.
+                            </span>
+                        </label>
                         <button
                             v-if="order.abilities.complete"
                             type="button"
                             class="hs-btn hs-btn-accent"
-                            :disabled="busy"
+                            :disabled="
+                                busy ||
+                                (order.abilities.cash_collection_required &&
+                                    !cashCollected)
+                            "
                             @click="
-                                act('complete', 'Mark this job as completed?')
+                                act(
+                                    'complete',
+                                    'Confirm cash collection and mark this job as completed?',
+                                )
                             "
                         >
-                            Mark completed
+                            Complete job and record cash
                         </button>
                         <template v-if="order.abilities.reject">
                             <label class="hs-label mt-2" for="reason"

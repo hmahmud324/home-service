@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Actions\Orders\OrderWorkflow;
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Services\OrderReviewService;
 use App\Support\OrderPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,10 +35,31 @@ class OrderController
     public function show(Request $request, Order $order): Response
     {
         Gate::authorize('view', $order);
+        $order->loadMissing('review');
+        $details = OrderPresenter::detail($order, $request->user());
+        $details['review'] = $order->review ? [
+            'rating' => $order->review->rating,
+            'comment' => $order->review->comment,
+        ] : null;
+        $details['can_review'] = $order->review === null && Gate::allows('review', $order);
 
         return Inertia::render('marketplace/customer/orders/Show', [
-            'order' => OrderPresenter::detail($order, $request->user()),
+            'order' => $details,
         ]);
+    }
+
+    public function review(Request $request, Order $order, OrderReviewService $reviews): RedirectResponse
+    {
+        Gate::authorize('review', $order);
+
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $reviews->submit($order, $request->user(), (int) $data['rating'], $data['comment'] ?? null);
+
+        return back()->with('success', 'Thank you for reviewing your completed service.');
     }
 
     public function cancel(Request $request, Order $order, OrderWorkflow $workflow): RedirectResponse

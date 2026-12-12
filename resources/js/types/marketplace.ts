@@ -134,6 +134,19 @@ export interface OrderDetail {
     customer: { name: string | null; email: string | null } | null;
     platform_commission: string | null;
     commission_rate: string | null;
+    payment: {
+        method: string;
+        status: string;
+        amount: string;
+        currency: string;
+        paid_at: string;
+        confirmed_by: string | null;
+    } | null;
+    review?: {
+        rating: number;
+        comment: string | null;
+    } | null;
+    can_review?: boolean;
     placed_at: string;
     timeline: TimelineEntry[];
     abilities: {
@@ -142,6 +155,7 @@ export interface OrderDetail {
         reject: boolean;
         start: boolean;
         complete: boolean;
+        cash_collection_required: boolean;
         assign: boolean;
         reassign: boolean;
     };

@@ -27,6 +27,7 @@ class DashboardController
                 'notes' => $provider->verification_notes,
                 'has_nid' => $provider->nid_last4 !== null,
                 'avg_rating' => $provider->avg_rating,
+                'wallet_balance' => $provider->wallet_balance,
                 'services_count' => $provider->services()->count(),
                 'areas_count' => $provider->areas()->count(),
             ],

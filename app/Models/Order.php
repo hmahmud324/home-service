@@ -95,9 +95,27 @@ class Order extends Model
         return $this->hasOne(CouponUsage::class);
     }
 
+    /** @return HasOne<Payment, $this> */
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    /** @return HasOne<Review, $this> */
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
     /** @return HasMany<Dispute, $this> */
     public function disputes(): HasMany
     {
         return $this->hasMany(Dispute::class);
+    }
+
+    /** @return HasMany<ProviderWalletTransaction, $this> */
+    public function walletTransactions(): HasMany
+    {
+        return $this->hasMany(ProviderWalletTransaction::class);
     }
 }

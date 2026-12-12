@@ -50,7 +50,10 @@ class JobController
     public function complete(Request $request, Order $order, OrderWorkflow $workflow): RedirectResponse
     {
         Gate::authorize('complete', $order);
-        $workflow->completeOrder($order, $request->user());
+        $data = $request->validate([
+            'cash_collected' => ['nullable', 'boolean'],
+        ]);
+        $workflow->completeOrder($order, $request->user(), (bool) ($data['cash_collected'] ?? false));
 
         return back()->with('success', 'Job marked as completed.');
     }

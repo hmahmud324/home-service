@@ -74,5 +74,36 @@ defineProps<{ order: OrderDetail }>();
             Scheduled for {{ formatDate(order.scheduled_date) }},
             {{ order.time_slot }}.
         </p>
+        <div class="mt-4 border-t pt-3">
+            <h3 class="font-semibold">Payment</h3>
+            <p
+                v-if="order.payment && Number(order.payment.amount) === 0"
+                class="mt-1 text-sm"
+            >
+                No payment was due for this order.
+            </p>
+            <p v-else-if="order.payment" class="mt-1 text-sm">
+                Cash payment ·
+                {{
+                    order.payment.status === 'paid'
+                        ? 'Paid'
+                        : order.payment.status
+                }}
+                ·
+                {{ formatMoney(order.payment.amount, order.payment.currency) }}
+            </p>
+            <p
+                v-else-if="order.status.value !== 'cancelled'"
+                class="hs-muted mt-1 text-sm"
+            >
+                Cash is due when the job is completed.
+            </p>
+            <p v-else class="hs-muted mt-1 text-sm">
+                No cash payment was recorded for this cancelled order.
+            </p>
+            <p v-if="order.payment?.confirmed_by" class="hs-muted text-sm">
+                Recorded by {{ order.payment.confirmed_by }}.
+            </p>
+        </div>
     </div>
 </template>

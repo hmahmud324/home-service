@@ -46,7 +46,7 @@ class OrderPresenter
     /** @return array<string, mixed> */
     public static function detail(Order $order, User $viewer): array
     {
-        $order->loadMissing(['items', 'timeSlot', 'customer:id,name,email', 'provider.user:id,name', 'statusLogs.changedBy:id,name', 'coupon:id,code']);
+        $order->loadMissing(['items', 'timeSlot', 'customer:id,name,email', 'provider.user:id,name', 'statusLogs.changedBy:id,name', 'coupon:id,code', 'payment.collector:id,name']);
 
         $isAdmin = $viewer->isAdmin();
         $snapshot = $order->address_snapshot ?? [];
@@ -92,6 +92,14 @@ class OrderPresenter
             ] : null,
             'platform_commission' => $isAdmin ? $order->platform_commission : null,
             'commission_rate' => $isAdmin ? $order->commission_rate_snapshot : null,
+            'payment' => $order->payment ? [
+                'method' => $order->payment->method,
+                'status' => $order->payment->status,
+                'amount' => $order->payment->amount,
+                'currency' => $order->payment->currency,
+                'paid_at' => $order->payment->paid_at->toIso8601String(),
+                'confirmed_by' => $isAdmin ? $order->payment->collector?->name : null,
+            ] : null,
             'placed_at' => $order->created_at->toIso8601String(),
             'timeline' => $order->statusLogs->map(fn ($log) => [
                 'from' => $log->old_status ? OrderStatus::from($log->old_status)->label() : null,
@@ -120,6 +128,9 @@ class OrderPresenter
             'reject' => $status === OrderStatus::Assigned && $gate->allows('respond', $order),
             'start' => $status === OrderStatus::Accepted && $gate->allows('start', $order),
             'complete' => $status === OrderStatus::InProgress && $gate->allows('complete', $order),
+            'cash_collection_required' => $status === OrderStatus::InProgress
+                && $gate->allows('complete', $order)
+                && Money::toMinor((string) $order->total_amount) > 0,
             'assign' => in_array($status, [OrderStatus::Pending, OrderStatus::ReassignmentRequired], true) && $gate->allows('assign', $order),
             'reassign' => in_array($status, [OrderStatus::Assigned, OrderStatus::Accepted], true) && $gate->allows('assign', $order),
         ];

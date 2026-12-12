@@ -63,6 +63,12 @@ class Provider extends Model
         return $this->hasMany(Order::class, 'provider_id');
     }
 
+    /** @return HasMany<ProviderWalletTransaction, $this> */
+    public function walletTransactions(): HasMany
+    {
+        return $this->hasMany(ProviderWalletTransaction::class);
+    }
+
     /** @return HasMany<ProviderUnavailability, $this> */
     public function unavailability(): HasMany
     {

@@ -13,7 +13,9 @@ use App\Models\Order;
 use App\Models\OrderAssignment;
 use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
+use App\Models\Payment;
 use App\Models\Provider;
+use App\Models\ProviderWalletTransaction;
 use App\Models\Service;
 use App\Models\ServiceArea;
 use App\Models\TimeSlot;
@@ -118,12 +120,50 @@ class OrderWorkflowTest extends MarketplaceTestCase
 
         $order = $this->workflow->acceptAssignment($order, $providerUser);
         $order = $this->workflow->startWork($order, $providerUser);
-        $order = $this->workflow->completeOrder($order, $providerUser);
+        $order = $this->workflow->completeOrder($order, $providerUser, cashCollected: true);
 
         $this->assertSame(OrderStatus::Completed, $order->status);
         $this->assertNotNull($order->completed_at);
         $this->assertSame(['pending', 'assigned', 'accepted', 'in_progress', 'completed'], $this->statuses($order));
         $this->assertSame('completed', OrderAssignment::query()->where('order_id', $order->id)->sole()->end_reason);
+
+        $payment = Payment::query()->where('order_id', $order->id)->sole();
+        $this->assertSame('cash', $payment->method);
+        $this->assertSame('paid', $payment->status);
+        $this->assertSame('1100.00', $payment->amount);
+        $this->assertSame($providerUser->id, (int) $payment->collected_by_user_id);
+
+        $transaction = ProviderWalletTransaction::query()->where('order_id', $order->id)->sole();
+        $this->assertSame('commission_due', $transaction->type);
+        $this->assertSame('150.00', $transaction->amount);
+        $this->assertSame('150.00', $this->provider->fresh()->wallet_balance);
+
+        try {
+            $this->workflow->completeOrder($order, $providerUser, cashCollected: true);
+            $this->fail('A completed order must not create another payment or commission entry.');
+        } catch (BookingException) {
+            $this->assertSame(1, Payment::query()->where('order_id', $order->id)->count());
+            $this->assertSame(1, ProviderWalletTransaction::query()->where('order_id', $order->id)->count());
+        }
+    }
+
+    public function test_completion_requires_cash_confirmation_and_leaves_order_unchanged(): void
+    {
+        $order = $this->workflow->assignProvider($this->placeOrder(), $this->provider, $this->admin);
+        $providerUser = $this->provider->user;
+        $order = $this->workflow->acceptAssignment($order, $providerUser);
+        $order = $this->workflow->startWork($order, $providerUser);
+
+        try {
+            $this->workflow->completeOrder($order, $providerUser);
+            $this->fail('Completing a paid order should require cash confirmation.');
+        } catch (BookingException $e) {
+            $this->assertStringContainsString('Confirm that the customer paid', $e->getMessage());
+        }
+
+        $this->assertSame(OrderStatus::InProgress, $order->fresh()->status);
+        $this->assertSame(0, Payment::query()->count());
+        $this->assertSame(0, ProviderWalletTransaction::query()->count());
     }
 
     public function test_steps_cannot_be_skipped(): void
@@ -131,7 +171,7 @@ class OrderWorkflowTest extends MarketplaceTestCase
         $order = $this->placeOrder();
 
         $this->expectException(BookingException::class);
-        $this->workflow->completeOrder($order, $this->admin); // pending -> completed is not allowed
+        $this->workflow->completeOrder($order, $this->admin, cashCollected: true); // pending -> completed is not allowed
     }
 
     public function test_provider_decline_returns_the_order_for_reassignment(): void
@@ -244,6 +284,24 @@ class OrderWorkflowTest extends MarketplaceTestCase
         try {
             DB::transaction(fn () => DB::table('order_status_logs')->where('order_id', $order->id)->delete());
             $this->fail('The status log must be append-only.');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('append-only', $e->getMessage());
+        }
+    }
+
+    public function test_provider_wallet_ledger_is_append_only(): void
+    {
+        $order = $this->workflow->assignProvider($this->placeOrder(), $this->provider, $this->admin);
+        $providerUser = $this->provider->user;
+        $order = $this->workflow->acceptAssignment($order, $providerUser);
+        $order = $this->workflow->startWork($order, $providerUser);
+        $order = $this->workflow->completeOrder($order, $providerUser, cashCollected: true);
+
+        try {
+            DB::table('provider_wallet_transactions')
+                ->where('order_id', $order->id)
+                ->update(['amount' => '1.00']);
+            $this->fail('Wallet ledger rows must be append-only.');
         } catch (QueryException $e) {
             $this->assertStringContainsString('append-only', $e->getMessage());
         }

@@ -13,6 +13,7 @@ defineProps<{
         notes: string | null;
         has_nid: boolean;
         avg_rating: string;
+        wallet_balance: string;
         services_count: number;
         areas_count: number;
     };
@@ -77,7 +78,9 @@ defineProps<{
             >
         </div>
 
-        <dl class="mt-4 grid max-w-xl grid-cols-3 gap-3 text-sm">
+        <dl
+            class="mt-4 grid max-w-2xl grid-cols-2 gap-3 text-sm sm:grid-cols-4"
+        >
             <div class="hs-card p-3">
                 <dt class="hs-muted">Services</dt>
                 <dd class="text-xl font-bold">{{ profile.services_count }}</dd>
@@ -89,6 +92,14 @@ defineProps<{
             <div class="hs-card p-3">
                 <dt class="hs-muted">Rating</dt>
                 <dd class="text-xl font-bold">{{ profile.avg_rating }}</dd>
+            </div>
+            <div class="hs-card p-3">
+                <dt class="hs-muted">Commission due</dt>
+                <dd class="text-xl font-bold">
+                    <Link href="/provider/wallet" class="hs-link">
+                        {{ formatMoney(profile.wallet_balance) }}
+                    </Link>
+                </dd>
             </div>
         </dl>
 

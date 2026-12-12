@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
 
@@ -33,6 +34,14 @@ class OrderPolicy
         return $user->isCustomer()
             && (int) $order->customer_id === (int) $user->id
             && in_array($order->status->value, config('marketplace.cancellation.customer_cancellable_statuses'), true);
+    }
+
+    public function review(User $user, Order $order): bool
+    {
+        return $user->isCustomer()
+            && (int) $order->customer_id === (int) $user->id
+            && $order->status === OrderStatus::Completed
+            && $order->provider_id !== null;
     }
 
     /** Accept or decline an assignment. */

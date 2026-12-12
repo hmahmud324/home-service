@@ -90,6 +90,17 @@ trait CreatesMarketplaceData
         return Carbon::now(config('marketplace.timezone'))->addDays($days)->toDateString();
     }
 
+    /**
+     * @return array{
+     *     items: array<int, array{service_id: int|string, quantity: int|string}>,
+     *     customer_address_id: int|string,
+     *     scheduled_date: string,
+     *     time_slot_id: int|string,
+     *     coupon_code?: string|null,
+     *     customer_notes?: string|null,
+     *     idempotency_key?: string|null
+     * }
+     */
     protected function bookingPayload(Service $service, CustomerAddress $address, TimeSlot $slot, array $overrides = []): array
     {
         return array_merge([
