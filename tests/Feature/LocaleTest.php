@@ -26,6 +26,12 @@ class LocaleTest extends TestCase
         $this->assertNotNull($response->getCookie('locale'));
     }
 
+    public function test_csrf_token_is_shared_with_inertia_pages(): void
+    {
+        $this->get(route('home'))
+            ->assertInertia(fn (Assert $page) => $page->where('csrfToken', csrf_token()));
+    }
+
     public function test_authenticated_language_choice_is_saved_and_shared_with_inertia(): void
     {
         $user = User::factory()->create(['preferred_locale' => 'en']);

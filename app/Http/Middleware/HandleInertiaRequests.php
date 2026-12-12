@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'locale' => app()->getLocale(),
+            'csrfToken' => csrf_token(),
             'availableLocales' => ['en', 'bn'],
             'auth' => [
                 'user' => $request->user(),

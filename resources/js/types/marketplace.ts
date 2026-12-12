@@ -17,6 +17,7 @@ export interface AreaOption {
 /** Props shared with every marketplace page (cast from usePage().props). */
 export interface SharedProps {
     locale: 'en' | 'bn';
+    csrfToken: string;
     availableLocales: Array<'en' | 'bn'>;
     auth: { user: AuthUser | null };
     flash: { success?: string | null; error?: string | null };

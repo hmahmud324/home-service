@@ -4,16 +4,15 @@ import { computed } from 'vue';
 import type { SharedProps } from '@/types/marketplace';
 
 const page = usePage();
-const locale = computed(
-    () => (page.props as unknown as SharedProps).locale ?? 'en',
-);
+const shared = computed(() => page.props as unknown as SharedProps);
+const locale = computed(() => shared.value.locale ?? 'en');
 const targetLocale = computed(() => (locale.value === 'en' ? 'bn' : 'en'));
 const label = computed(() => (targetLocale.value === 'bn' ? 'বাংলা' : 'English'));
 
 function switchLocale(): void {
     router.post(
         '/locale',
-        { locale: targetLocale.value },
+        { locale: targetLocale.value, _token: shared.value.csrfToken },
         { preserveScroll: true },
     );
 }
