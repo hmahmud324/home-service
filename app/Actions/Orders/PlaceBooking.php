@@ -73,8 +73,12 @@ class PlaceBooking
 
         $date = $this->validatedDate($data['scheduled_date'], $slot);
 
+        $created = false;
+
         try {
-            $order = DB::transaction(fn () => $this->book($customer, $data, $address, $slot, $date));
+            $order = DB::transaction(function () use ($customer, $data, $address, $slot, $date, &$created) {
+                return $this->book($customer, $data, $address, $slot, $date, $created);
+            });
         } catch (UniqueConstraintViolationException $e) {
             if ($key && ($existing = $this->findByKey($customer, $key))) {
                 return $existing; // two identical requests raced; the unique index let only one win
@@ -83,8 +87,10 @@ class PlaceBooking
             throw $e;
         }
 
-        // Only after the database committed: a failed booking must never notify the customer.
-        $this->notifier->bookingPlaced($order);
+        if ($created) {
+            // Only after the database committed: a failed booking must never notify the customer.
+            $this->notifier->bookingPlaced($order);
+        }
 
         return $order;
     }
@@ -92,7 +98,7 @@ class PlaceBooking
     /**
      * @param  BookingData  $data
      */
-    private function book(User $customer, array $data, CustomerAddress $address, TimeSlot $slot, string $date): Order
+    private function book(User $customer, array $data, CustomerAddress $address, TimeSlot $slot, string $date, bool &$created): Order
     {
         AuditContext::set($customer, 'Booking placed');
 
@@ -101,6 +107,12 @@ class PlaceBooking
             (int) $address->service_area_id,
             crc32($date.'|'.$slot->id) & 0x7FFFFFFF,
         ]);
+
+        $key = $data['idempotency_key'] ?? null;
+
+        if ($key && ($existing = $this->findByKey($customer, $key))) {
+            return $existing; // a concurrent duplicate committed while we waited on the lock
+        }
 
         $quote = $this->pricing->quote($data['items'], $data['coupon_code'] ?? null, $customer, lockCoupon: true);
 
@@ -153,6 +165,8 @@ class PlaceBooking
                 'used_at' => now(),
             ]);
         }
+
+        $created = true;
 
         return $order;
     }
