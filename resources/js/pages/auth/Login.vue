@@ -20,7 +20,7 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Log in to KariGori',
+        title: 'Log in to KariGor',
         description:
             'Sign in with your email and password to book services or manage jobs',
     },
@@ -33,7 +33,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in — KariGori" />
+    <Head title="Log in — KariGor" />
 
     <div
         v-if="status"
@@ -126,7 +126,7 @@ defineProps<{
             class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
         >
             <p>
-                New to KariGori?
+                New to KariGor?
                 <TextLink
                     :href="register()"
                     :tabindex="5"

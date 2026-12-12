@@ -462,7 +462,7 @@ const statItems = computed(() => [
                     >
                         <motion.img
                             src="/images/marketplace/categories/ac-repair.jpg"
-                            alt="Verified KariGori technician servicing an apartment unit"
+                            alt="Verified KariGor technician servicing an apartment unit"
                             class="aspect-[4/3] w-full object-cover"
                             :initial="subtleFadeInitial"
                             :while-in-view="subtleFadeAnimate"
@@ -689,9 +689,9 @@ const statItems = computed(() => [
                                 electrician?
                             </p>
                             <p class="hs-muted mt-1 max-w-xl text-sm">
-                                Join KariGori as a verified provider. Select
-                                your trades and Dhaka service zones—our admin
-                                team verifies every application before assigning
+                                Join KariGor as a verified provider. Select your
+                                trades and Dhaka service zones—our admin team
+                                verifies every application before assigning
                                 jobs.
                             </p>
                         </div>

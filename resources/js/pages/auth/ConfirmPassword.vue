@@ -25,7 +25,7 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Confirm password — KariGori" />
+    <Head title="Confirm password — KariGor" />
 
     <div
         class="mb-5 flex items-center gap-3 rounded-lg border border-[var(--hs-line)] bg-[var(--hs-green-soft)]/50 p-3.5 text-sm"

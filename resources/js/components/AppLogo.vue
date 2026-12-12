@@ -7,7 +7,7 @@ import AppLogoIcon from '@/components/AppLogoIcon.vue';
         <AppLogoIcon class="size-8 shrink-0" />
         <div class="grid text-left leading-tight">
             <span class="truncate text-sm font-bold tracking-tight"
-                >KariGori</span
+                >KariGor</span
             >
             <span class="truncate text-[11px] font-medium text-muted-foreground"
                 >Home Services</span

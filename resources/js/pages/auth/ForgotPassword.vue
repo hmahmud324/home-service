@@ -14,7 +14,7 @@ defineOptions({
     layout: {
         title: 'Forgot your password?',
         description:
-            'Enter the email linked to your KariGori account and we will email a reset link',
+            'Enter the email linked to your KariGor account and we will email a reset link',
     },
 });
 
@@ -24,7 +24,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password — KariGori" />
+    <Head title="Forgot password — KariGor" />
 
     <div
         v-if="status"

@@ -1,11 +1,11 @@
 import type { Transition } from 'motion-v';
 
-export const KARIGORI_EASE = [0.22, 1, 0.36, 1] as const;
+export const KARIGOR_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const subtleTransition = (delay = 0, duration = 0.22): Transition => ({
     duration,
     delay,
-    ease: KARIGORI_EASE,
+    ease: KARIGOR_EASE,
 });
 
 /** Cap stagger so longer grids/lists never feel sluggish. */
@@ -38,7 +38,7 @@ export const svgDrawTransition = (
     delay = 0.1,
     duration = 0.45,
 ): Transition => ({
-    pathLength: { duration, delay, ease: KARIGORI_EASE },
+    pathLength: { duration, delay, ease: KARIGOR_EASE },
     opacity: { duration: 0.15, delay },
 });
 

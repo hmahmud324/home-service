@@ -21,7 +21,7 @@ defineProps<{
                 class="relative z-20 flex items-center gap-2.5 text-lg font-bold tracking-tight"
             >
                 <AppLogoIcon class="size-8" />
-                KariGori
+                KariGor
             </Link>
         </div>
         <div class="lg:p-8">

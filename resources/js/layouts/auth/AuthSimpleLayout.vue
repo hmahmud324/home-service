@@ -31,7 +31,7 @@ const highlights = [
                 >
                     <AppLogoIcon class="h-8 w-8 shrink-0" />
                     <span class="flex flex-col leading-none">
-                        <span>KariGori</span>
+                        <span>KariGor</span>
                         <span
                             class="hs-muted mt-0.5 text-[11px] font-medium tracking-normal"
                         >
@@ -83,7 +83,7 @@ const highlights = [
                         >
                             <img
                                 src="/images/marketplace/hero-home-service.jpg"
-                                alt="Verified KariGori technician ready with a tool bag inside a modern apartment"
+                                alt="Verified KariGor technician ready with a tool bag inside a modern apartment"
                                 class="h-full w-full object-cover object-top"
                             />
                         </div>
@@ -121,7 +121,7 @@ const highlights = [
                                 <span
                                     class="text-sm font-bold tracking-tight text-[var(--hs-green)]"
                                 >
-                                    KariGori
+                                    KariGor
                                 </span>
                             </div>
 
@@ -151,7 +151,7 @@ const highlights = [
             >
                 <div class="flex items-center gap-2">
                     <AppLogoIcon class="h-5 w-5 shrink-0" />
-                    <span>KariGori Home Services · Dhaka</span>
+                    <span>KariGor Home Services · Dhaka</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-4">
                     <Link href="/services" class="hover:underline"

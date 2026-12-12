@@ -16,7 +16,7 @@ defineProps<{
 
 defineOptions({
     layout: {
-        title: 'Create your KariGori account',
+        title: 'Create your KariGor account',
         description:
             'Sign up as a customer to save addresses, apply coupons, and track home service bookings',
     },
@@ -24,7 +24,7 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Register — KariGori" />
+    <Head title="Register — KariGor" />
 
     <Form
         v-bind="store.form()"
@@ -110,7 +110,7 @@ defineOptions({
             class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
         >
             <p>
-                Already have a KariGori account?
+                Already have a KariGor account?
                 <TextLink
                     :href="login()"
                     :tabindex="6"

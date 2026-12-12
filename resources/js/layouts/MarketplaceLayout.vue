@@ -32,7 +32,7 @@ import type { SharedProps } from '@/types/marketplace';
 const props = withDefaults(
     defineProps<{ title?: string; fullBleed?: boolean }>(),
     {
-        title: 'KariGori',
+        title: 'KariGor',
         fullBleed: false,
     },
 );
@@ -56,9 +56,28 @@ const { areas, currentArea, selectArea } = useSelectedArea();
 const areaModalOpen = ref(false);
 const headerSearch = ref('');
 const scrolledPastHero = ref(false);
+const readingProgress = ref(0);
+let scrollFrame: number | null = null;
 
 function handleScroll(): void {
-    scrolledPastHero.value = window.scrollY > 260;
+    if (scrollFrame !== null) {
+        return;
+    }
+
+    scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = null;
+        scrolledPastHero.value = window.scrollY > 260;
+
+        const scrollableHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+        readingProgress.value =
+            scrollableHeight > 0
+                ? Math.min(
+                      100,
+                      Math.max(0, (window.scrollY / scrollableHeight) * 100),
+                  )
+                : 0;
+    });
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -69,13 +88,19 @@ function handleKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     window.addEventListener('keydown', handleKeydown);
     handleScroll();
 });
 
 onBeforeUnmount(() => {
     window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('resize', handleScroll);
     window.removeEventListener('keydown', handleKeydown);
+
+    if (scrollFrame !== null) {
+        window.cancelAnimationFrame(scrollFrame);
+    }
 });
 
 const showHeaderUtility = computed(() => {
@@ -167,6 +192,19 @@ function logout(): void {
 
             <header class="hs-header sticky top-0 z-30 backdrop-blur-sm">
                 <div
+                    class="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-[var(--hs-green-soft)]"
+                    role="progressbar"
+                    aria-label="Page reading progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    :aria-valuenow="Math.round(readingProgress)"
+                >
+                    <div
+                        class="h-full bg-[var(--hs-green)]"
+                        :style="{ width: `${readingProgress}%` }"
+                    />
+                </div>
+                <div
                     class="hs-container flex flex-wrap items-center gap-x-5 gap-y-2 py-2.5"
                 >
                     <Link
@@ -182,7 +220,7 @@ function logout(): void {
                             <AppLogoIcon class="h-8 w-8" />
                         </motion.span>
                         <span class="flex flex-col leading-none">
-                            <span>KariGori</span>
+                            <span>KariGor</span>
                             <span
                                 class="hs-muted mt-0.5 text-[11px] font-medium tracking-normal"
                             >
@@ -400,7 +438,7 @@ function logout(): void {
                                 class="hs-brand inline-flex items-center gap-2.5 text-lg"
                             >
                                 <AppLogoIcon class="h-8 w-8" />
-                                <span>KariGori</span>
+                                <span>KariGor</span>
                             </Link>
                             <p class="hs-muted mt-3 max-w-xs text-sm">
                                 Trusted home services across Dhaka with fixed
@@ -530,7 +568,7 @@ function logout(): void {
                     <div
                         class="hs-muted mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hs-line)] pt-5 text-xs"
                     >
-                        <span>KariGori Home Services · Dhaka, Bangladesh</span>
+                        <span>KariGor Home Services · Dhaka, Bangladesh</span>
                         <span
                             >Prices locked at checkout · Live status
                             tracking</span

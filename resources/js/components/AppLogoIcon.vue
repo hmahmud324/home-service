@@ -45,7 +45,7 @@ defineProps<Props>();
         <!-- Marigold craftsmanship spark / chimney accent -->
         <circle cx="29.5" cy="11.5" r="3" fill="#F2A900" />
 
-        <!-- House base & integrated KariGori "K" / tool emblem -->
+        <!-- House base & integrated KariGor "K" / tool emblem -->
         <path
             d="M12.5 19.5V29.25C12.5 30.08 13.17 30.75 14 30.75H26C26.83 30.75 27.5 30.08 27.5 29.25V19.5"
             stroke="#FFFFFF"

@@ -23,7 +23,7 @@ const authConfigContent = computed<TwoFactorConfigContent>(() => {
         return {
             title: 'Recovery code',
             description:
-                'Enter one of your emergency recovery codes to access your KariGori account.',
+                'Enter one of your emergency recovery codes to access your KariGor account.',
             buttonText: 'log in using an authentication code',
         };
     }
@@ -51,7 +51,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 </script>
 
 <template>
-    <Head title="Two-factor authentication — KariGori" />
+    <Head title="Two-factor authentication — KariGor" />
 
     <div class="space-y-5">
         <div

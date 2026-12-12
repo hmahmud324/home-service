@@ -12,7 +12,7 @@ import { update } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Reset your password',
-        description: 'Choose a new password for your KariGori account',
+        description: 'Choose a new password for your KariGor account',
     },
 });
 
@@ -26,7 +26,7 @@ const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Reset password — KariGori" />
+    <Head title="Reset password — KariGor" />
 
     <Form
         v-bind="update.form()"

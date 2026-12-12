@@ -38,7 +38,7 @@ defineProps<{
                     class="flex items-center gap-2 self-center font-semibold"
                 >
                     <AppLogoIcon class="size-9" />
-                    <span>KariGori</span>
+                    <span>KariGor</span>
                 </Link>
 
                 <div class="flex flex-col gap-6">

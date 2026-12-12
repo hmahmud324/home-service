@@ -2,7 +2,8 @@ import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import type { AreaOption, SharedProps } from '@/types/marketplace';
 
-const STORAGE_KEY = 'karigori:selected-area';
+const STORAGE_KEY = 'karigor:selected-area';
+const LEGACY_STORAGE_KEY = 'karigori:selected-area';
 const selectedAreaName = ref<string | null>(null);
 let initialized = false;
 
@@ -19,7 +20,14 @@ export function useSelectedArea() {
         }
         initialized = true;
         try {
-            const saved = window.localStorage.getItem(STORAGE_KEY);
+            let saved = window.localStorage.getItem(STORAGE_KEY);
+            if (!saved) {
+                saved = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (saved) {
+                    window.localStorage.setItem(STORAGE_KEY, saved);
+                    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+                }
+            }
             if (saved) {
                 selectedAreaName.value = saved;
             }

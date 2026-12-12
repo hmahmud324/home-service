@@ -21,7 +21,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification — KariGori" />
+    <Head title="Email verification — KariGor" />
 
     <div class="space-y-5">
         <div

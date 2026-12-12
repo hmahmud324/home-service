@@ -13,7 +13,7 @@ const form = useForm({
 });
 
 const steps = [
-    'Create your KariGori provider account with a valid phone number',
+    'Create your KariGor provider account with a valid phone number',
     'Select the services you offer, your Dhaka coverage areas, and submit your NID',
     'Start accepting assigned jobs once an admin approves your verification',
 ];
@@ -26,7 +26,7 @@ function submit(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Apply as a provider — KariGori">
+    <MarketplaceLayout title="Apply as a provider — KariGor">
         <div
             class="hs-card mx-auto grid w-full max-w-4xl overflow-hidden lg:grid-cols-[1fr_1.1fr]"
         >
@@ -36,13 +36,13 @@ function submit(): void {
                 <div>
                     <span class="hs-pill">
                         <BadgeCheck class="h-3.5 w-3.5" aria-hidden="true" />
-                        KariGori Partner Network
+                        KariGor Partner Network
                     </span>
                     <h2 class="hs-h1 mt-4 text-2xl leading-snug">
                         Grow your service work with verified local bookings.
                     </h2>
                     <p class="hs-muted mt-2 text-sm leading-relaxed">
-                        Join KariGori as an AC technician, cleaner, plumber, or
+                        Join KariGor as an AC technician, cleaner, plumber, or
                         electrician and receive scheduled jobs in the areas you
                         cover.
                     </p>
@@ -52,7 +52,7 @@ function submit(): void {
                     >
                         <img
                             src="/images/marketplace/hero-home-service.jpg"
-                            alt="Verified KariGori service provider in a bottle-green uniform holding a tool bag"
+                            alt="Verified KariGor service provider in a bottle-green uniform holding a tool bag"
                             class="h-full w-full object-cover object-top"
                         />
                     </div>
@@ -81,7 +81,7 @@ function submit(): void {
             <section class="bg-[var(--hs-surface)] p-6 sm:p-8">
                 <span class="hs-pill lg:hidden">
                     <BadgeCheck class="h-3.5 w-3.5" aria-hidden="true" />
-                    KariGori Partner Network
+                    KariGor Partner Network
                 </span>
                 <h1 class="hs-h1 mt-3 text-2xl lg:mt-0">Apply as a provider</h1>
                 <p class="hs-muted mt-1.5 text-sm">
