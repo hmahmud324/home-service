@@ -103,6 +103,7 @@ class AddressController
         CustomerAddress::query()->whereKey($address->id)->update(['is_default' => true]);
     }
 
+    /** @return array<string, mixed> */
     private function rules(): array
     {
         return [

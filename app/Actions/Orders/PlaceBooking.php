@@ -22,6 +22,16 @@ use RuntimeException;
 /**
  * place_booking (spec 5.1). Laravel owns the single transaction; nothing here commits on its own.
  * Rollback undoes the order, its items and the coupon usage together.
+ *
+ * @phpstan-type BookingData array{
+ *     items: array<int, array{service_id: int|string, quantity: int|string}>,
+ *     customer_address_id: int|string,
+ *     scheduled_date: string,
+ *     time_slot_id: int|string,
+ *     coupon_code?: string|null,
+ *     customer_notes?: string|null,
+ *     idempotency_key?: string|null
+ * }
  */
 class PlaceBooking
 {
@@ -31,7 +41,7 @@ class PlaceBooking
     ) {}
 
     /**
-     * @param  array{items: array, customer_address_id: int|string, scheduled_date: string, time_slot_id: int|string, coupon_code?: ?string, customer_notes?: ?string, idempotency_key?: ?string}  $data
+     * @param  BookingData  $data
      */
     public function handle(User $customer, array $data): Order
     {
@@ -43,7 +53,7 @@ class PlaceBooking
 
         $address = CustomerAddress::query()->with('serviceArea')
             ->where('customer_id', $customer->id)
-            ->find($data['customer_address_id']);
+            ->find((int) $data['customer_address_id']);
 
         if (! $address) {
             throw new BookingException('Choose one of your saved addresses.');
@@ -53,7 +63,7 @@ class PlaceBooking
             throw new BookingException('We do not serve the area of that address right now.');
         }
 
-        $slot = TimeSlot::query()->where('is_active', true)->find($data['time_slot_id']);
+        $slot = TimeSlot::query()->where('is_active', true)->find((int) $data['time_slot_id']);
 
         if (! $slot) {
             throw new BookingException('Choose an available time slot.');
@@ -72,6 +82,9 @@ class PlaceBooking
         }
     }
 
+    /**
+     * @param  BookingData  $data
+     */
     private function book(User $customer, array $data, CustomerAddress $address, TimeSlot $slot, string $date): Order
     {
         AuditContext::set($customer, 'Booking placed');

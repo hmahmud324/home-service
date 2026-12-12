@@ -27,7 +27,10 @@ class Category extends Model
         return $this->hasMany(Service::class);
     }
 
-    /** @param Builder<Category> $query @return Builder<Category> */
+    /**
+     * @param  Builder<Category>  $query
+     * @return Builder<Category>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

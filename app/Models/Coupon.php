@@ -6,6 +6,11 @@ use App\Enums\DiscountType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read int<0, max> $applied_count
+ * @property-read int<0, max> $reversed_count
+ * @property-read numeric-string|null $discount_total
+ */
 class Coupon extends Model
 {
     protected $fillable = [

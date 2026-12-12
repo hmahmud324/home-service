@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 /** Turns an Order into the exact (and only the allowed) data a given viewer may see. */
 class OrderPresenter
 {
+    /** @return array<string, mixed> */
     public static function status(OrderStatus $status): array
     {
         return ['value' => $status->value, 'label' => $status->label()];
@@ -21,7 +22,11 @@ class OrderPresenter
         return $slot ? $slot->displayLabel() : '';
     }
 
-    /** Compact row for lists. */
+    /**
+     * Compact row for lists.
+     *
+     * @return array<string, mixed>
+     */
     public static function summary(Order $order): array
     {
         return [
@@ -38,6 +43,7 @@ class OrderPresenter
         ];
     }
 
+    /** @return array<string, mixed> */
     public static function detail(Order $order, User $viewer): array
     {
         $order->loadMissing(['items', 'timeSlot', 'customer:id,name,email', 'provider.user:id,name', 'statusLogs.changedBy:id,name', 'coupon:id,code']);
@@ -98,7 +104,11 @@ class OrderPresenter
         ];
     }
 
-    /** Hints for the UI. The server still re-checks every action. */
+    /**
+     * Hints for the UI. The server still re-checks every action.
+     *
+     * @return array<string, bool>
+     */
     public static function abilities(Order $order, User $viewer): array
     {
         $gate = Gate::forUser($viewer);

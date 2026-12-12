@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 /**
  * Admin master data: categories, services and service areas.
@@ -93,6 +94,7 @@ class CatalogueController
         return back()->with('success', 'Service area updated.');
     }
 
+    /** @return array<string, mixed> */
     private function categoryData(Request $request, ?Category $category = null): array
     {
         $data = $request->validate([
@@ -113,6 +115,7 @@ class CatalogueController
         return $data;
     }
 
+    /** @return array<string, mixed> */
     private function serviceData(Request $request, ?Service $service = null): array
     {
         $money = ['required', 'numeric', 'min:0', 'max:9999999.99', 'regex:/^\d+(\.\d{1,2})?$/'];
@@ -142,7 +145,13 @@ class CatalogueController
         if ($request->hasFile('image')) {
             $this->deleteStoredUpload($currentPath);
 
-            return $request->file('image')->store("marketplace/{$folder}", 'public');
+            $path = $request->file('image')->store("marketplace/{$folder}", 'public');
+
+            if ($path === false) {
+                throw new RuntimeException("Could not store the uploaded image in marketplace/{$folder}.");
+            }
+
+            return $path;
         }
 
         if ($request->boolean('remove_image')) {
@@ -162,6 +171,7 @@ class CatalogueController
         }
     }
 
+    /** @return array<string, mixed> */
     private function areaData(Request $request, ?ServiceArea $area = null): array
     {
         return $request->validate([

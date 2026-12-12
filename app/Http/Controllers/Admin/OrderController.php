@@ -69,7 +69,7 @@ class OrderController
     {
         $data = $request->validate(['provider_id' => ['required', 'integer', 'exists:service_providers,id']]);
 
-        $workflow->assignProvider($order, Provider::findOrFail($data['provider_id']), $request->user());
+        $workflow->assignProvider($order, Provider::findOrFail((int) $data['provider_id']), $request->user());
 
         return back()->with('success', 'Provider assigned.');
     }
@@ -81,7 +81,7 @@ class OrderController
             'reason' => ['required', 'string', 'max:300'],
         ]);
 
-        $workflow->reassignProvider($order, Provider::findOrFail($data['provider_id']), $request->user(), $data['reason']);
+        $workflow->reassignProvider($order, Provider::findOrFail((int) $data['provider_id']), $request->user(), $data['reason']);
 
         return back()->with('success', 'Provider reassigned.');
     }

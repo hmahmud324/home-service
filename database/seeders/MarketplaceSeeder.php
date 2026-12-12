@@ -26,7 +26,7 @@ class MarketplaceSeeder extends Seeder
     public function run(): void
     {
         $areas = $this->areas();
-        $slots = $this->timeSlots();
+        $this->timeSlots();
         $services = $this->catalogue();
         $this->coupons();
 
@@ -158,6 +158,10 @@ class MarketplaceSeeder extends Seeder
         ]);
     }
 
+    /**
+     * @param  array<string, ServiceArea>  $areas
+     * @param  array<string, Service>  $services
+     */
     private function demoUsers(array $areas, array $services): void
     {
         $this->user('admin@example.test', 'Demo Admin', UserRole::Admin);
@@ -188,6 +192,12 @@ class MarketplaceSeeder extends Seeder
         return $user;
     }
 
+    /**
+     * @param  list<string>  $serviceSlugs
+     * @param  list<string>  $areaCodes
+     * @param  array<string, ServiceArea>  $areas
+     * @param  array<string, Service>  $services
+     */
     private function provider(string $email, string $name, string $fakeNid, VerificationStatus $status, array $serviceSlugs, array $areaCodes, array $areas, array $services): void
     {
         $user = $this->user($email, $name, UserRole::Provider);

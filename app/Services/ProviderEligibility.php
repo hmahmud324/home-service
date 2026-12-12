@@ -17,7 +17,10 @@ use Illuminate\Support\Facades\DB;
  */
 class ProviderEligibility
 {
-    /** @param array<int, int> $serviceIds */
+    /**
+     * @param  array<int, int>  $serviceIds
+     * @return Builder<Provider>
+     */
     public function eligibleProviders(array $serviceIds, int $areaId, string $date, int $slotId, ?int $excludeProviderId = null): Builder
     {
         $serviceIds = array_values(array_unique(array_map('intval', $serviceIds)));

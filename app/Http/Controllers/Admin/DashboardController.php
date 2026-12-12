@@ -28,8 +28,8 @@ class DashboardController
                 'pending_providers' => Provider::query()->where('verification_status', VerificationStatus::Pending->value)->whereNotNull('submitted_at')->count(),
                 'orders_today' => Order::query()->where('scheduled_date', $today)->count(),
                 'awaiting_provider' => Order::query()->whereIn('status', OrderStatus::waitingForProvider())->count(),
-                'completed_revenue' => Money::fromMinor(Money::toMinor((string) ($completed->sum('total_amount') ?? 0))),
-                'completed_commission' => Money::fromMinor(Money::toMinor((string) ($completed->sum('platform_commission') ?? 0))),
+                'completed_revenue' => Money::fromMinor(Money::toMinor((string) $completed->sum('total_amount'))),
+                'completed_commission' => Money::fromMinor(Money::toMinor((string) $completed->sum('platform_commission'))),
             ],
             'ordersByStatus' => collect(OrderStatus::cases())->map(fn (OrderStatus $s) => [
                 'value' => $s->value,

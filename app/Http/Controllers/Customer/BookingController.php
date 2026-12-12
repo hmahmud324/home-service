@@ -21,6 +21,9 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * @phpstan-import-type BookingData from PlaceBooking
+ */
 class BookingController
 {
     public function create(Request $request): Response
@@ -72,8 +75,8 @@ class BookingController
         $availability = null;
 
         if (! empty($data['customer_address_id']) && ! empty($data['scheduled_date']) && ! empty($data['time_slot_id'])) {
-            $address = $user->customerAddresses()->find($data['customer_address_id']);
-            $slot = TimeSlot::query()->active()->find($data['time_slot_id']);
+            $address = $user->customerAddresses()->find((int) $data['customer_address_id']);
+            $slot = TimeSlot::query()->active()->find((int) $data['time_slot_id']);
 
             if ($address && $slot) {
                 $ok = $eligibility->slotHasCapacity($quote->serviceIds(), (int) $address->service_area_id, $data['scheduled_date'], (int) $slot->id);
@@ -93,7 +96,10 @@ class BookingController
 
     public function store(PlaceBookingRequest $request, PlaceBooking $placeBooking): RedirectResponse
     {
-        $order = $placeBooking->handle($request->user(), $request->validated());
+        /** @var BookingData $data */
+        $data = $request->validated();
+
+        $order = $placeBooking->handle($request->user(), $data);
 
         return redirect()
             ->route('customer.orders.show', $order->order_number)

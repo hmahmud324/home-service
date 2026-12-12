@@ -239,7 +239,11 @@ class OrderWorkflow
             ->update(['ended_at' => now(), 'end_reason' => $reason]);
     }
 
-    /** The only place order status changes. The database trigger writes the audit row. */
+    /**
+     * The only place order status changes. The database trigger writes the audit row.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
     private function transition(Order $order, OrderStatus $to, User $actor, ?string $reason, array $attributes = []): void
     {
         if (! $order->status->canTransitionTo($to)) {

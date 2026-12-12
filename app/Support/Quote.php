@@ -26,6 +26,16 @@ final class Quote
         return array_map(fn (array $l) => $l['service_id'], $this->lines);
     }
 
+    /**
+     * @return array{
+     *     currency: string,
+     *     lines: array<int, array{service_id: int, name: string, quantity: int, unit_price: string, visiting_fee: string, line_subtotal: string}>,
+     *     subtotal: string,
+     *     discount: string,
+     *     total: string,
+     *     coupon_code: string|null
+     * }
+     */
     public function toArray(): array
     {
         return [

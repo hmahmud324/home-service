@@ -77,8 +77,8 @@ class ProfileController
 
             $provider->save();
 
-            $provider->services()->sync(collect($data['service_ids'] ?? [])->mapWithKeys(fn ($id) => [$id => ['is_active' => true]])->all());
-            $provider->areas()->sync(collect($data['area_ids'] ?? [])->mapWithKeys(fn ($id) => [$id => ['is_active' => true]])->all());
+            $provider->services()->sync(collect((array) ($data['service_ids'] ?? []))->mapWithKeys(fn ($id) => [$id => ['is_active' => true]])->all());
+            $provider->areas()->sync(collect((array) ($data['area_ids'] ?? []))->mapWithKeys(fn ($id) => [$id => ['is_active' => true]])->all());
         });
 
         return back()->with('success', 'Profile saved.');

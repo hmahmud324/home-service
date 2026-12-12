@@ -11,6 +11,7 @@ class QuoteRequest extends FormRequest
         return $this->user() !== null; // role is enforced by route middleware
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [

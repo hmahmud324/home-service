@@ -14,7 +14,10 @@ class ServiceArea extends Model
         return ['is_active' => 'boolean'];
     }
 
-    /** @param Builder<ServiceArea> $query @return Builder<ServiceArea> */
+    /**
+     * @param  Builder<ServiceArea>  $query
+     * @return Builder<ServiceArea>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

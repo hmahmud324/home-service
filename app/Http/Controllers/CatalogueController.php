@@ -106,6 +106,7 @@ class CatalogueController
         ]);
     }
 
+    /** @return array<string, mixed> */
     public static function card(Service $s): array
     {
         return [

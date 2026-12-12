@@ -44,13 +44,21 @@ enum OrderStatus: string
         return ucfirst(str_replace('_', ' ', $this->value));
     }
 
-    /** Statuses in which an assigned provider occupies their time slot. */
+    /**
+     * Statuses in which an assigned provider occupies their time slot.
+     *
+     * @return list<string>
+     */
     public static function slotHolding(): array
     {
         return [self::Assigned->value, self::Accepted->value, self::InProgress->value];
     }
 
-    /** Statuses that are waiting for a provider. */
+    /**
+     * Statuses that are waiting for a provider.
+     *
+     * @return list<string>
+     */
     public static function waitingForProvider(): array
     {
         return [self::Pending->value, self::ReassignmentRequired->value];
