@@ -25,8 +25,8 @@ const passwordInput = useTemplateRef('passwordInput');
     <div class="space-y-6">
         <Heading
             variant="small"
-            title="Delete account"
-            description="Delete your account and all of its resources"
+            title="Close account"
+            description="Close your account and review what happens to your marketplace records."
         />
         <div
             class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
@@ -34,7 +34,9 @@ const passwordInput = useTemplateRef('passwordInput');
             <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
                 <p class="font-medium">Warning</p>
                 <p class="text-sm">
-                    Please proceed with caution, this cannot be undone.
+                    This cannot be undone. Accounts with marketplace history are
+                    deactivated and retained; accounts without history are
+                    deleted.
                 </p>
             </div>
             <Dialog>
@@ -56,15 +58,17 @@ const passwordInput = useTemplateRef('passwordInput');
                     >
                         <DialogHeader class="space-y-3">
                             <DialogTitle
-                                >Are you sure you want to delete your
+                                >Are you sure you want to close your
                                 account?</DialogTitle
                             >
                             <DialogDescription>
-                                Once your account is deleted, all of its
-                                resources and data will also be permanently
-                                deleted. Please enter your password to confirm
-                                you would like to permanently delete your
-                                account.
+                                Closing your account disables your login. Active
+                                bookings or an outstanding provider balance must
+                                be resolved first. If marketplace history
+                                exists, your account details and related records
+                                will be retained to preserve the audit trail;
+                                otherwise, the account is permanently deleted.
+                                Enter your password to continue.
                             </DialogDescription>
                         </DialogHeader>
 
@@ -79,6 +83,16 @@ const passwordInput = useTemplateRef('passwordInput');
                                 placeholder="Password"
                             />
                             <InputError :message="errors.password" />
+                            <InputError
+                                :message="
+                                    (
+                                        errors as Record<
+                                            string,
+                                            string | undefined
+                                        >
+                                    ).account
+                                "
+                            />
                         </div>
 
                         <DialogFooter class="gap-2">
@@ -102,7 +116,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                 :disabled="processing"
                                 data-test="confirm-delete-user-button"
                             >
-                                Delete account
+                                Close account
                             </Button>
                         </DialogFooter>
                     </Form>
