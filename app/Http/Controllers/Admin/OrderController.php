@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Orders\OrderWorkflow;
 use App\Enums\OrderStatus;
+use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\Provider;
 use App\Services\ProviderEligibility;
@@ -38,6 +39,19 @@ class OrderController
     {
         $order->load('items');
         $detail = OrderPresenter::detail($order, $request->user());
+        $disputes = Dispute::query()
+            ->where('order_id', $order->id)
+            ->with(['openedBy:id,name', 'assignedAdmin:id,name'])
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (Dispute $dispute) => [
+                'id' => $dispute->id,
+                'category' => $dispute->category,
+                'status' => $dispute->status->value,
+                'opened_by' => $dispute->openedBy?->name,
+                'assigned_admin' => $dispute->assignedAdmin?->name,
+                'created_at' => $dispute->created_at->toIso8601String(),
+            ])->values();
 
         $candidates = [];
 
@@ -62,6 +76,7 @@ class OrderController
         return Inertia::render('marketplace/admin/OrderShow', [
             'order' => $detail,
             'candidates' => $candidates,
+            'disputes' => $disputes,
         ]);
     }
 

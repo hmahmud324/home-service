@@ -97,6 +97,7 @@ const nav = computed<NavItem[]>(() => {
             return [
                 { label: 'Dashboard', href: '/admin', exact: true },
                 { label: 'Orders', href: '/admin/orders' },
+                { label: 'Disputes', href: '/admin/disputes' },
                 { label: 'Providers', href: '/admin/providers' },
                 { label: 'Catalogue', href: '/admin/catalogue' },
                 { label: 'Time slots', href: '/admin/time-slots' },

@@ -32,4 +32,6 @@ When a rule is decided, change the code/config, add tests, and move the row to "
 
 ## Decided
 
-_(none yet)_
+| # | Decision | Decided rule | Date | Who |
+|---|---|---|---|---|
+| 25 | Dispute scope | Admins can open and manage multiple disputes for any order. Customers/providers cannot open or view cases in this initial scope. Internal notes and event history are admin-only; disputes do not automatically change order or payment state. | 2026-12-12 | Product owner (chat approval) |

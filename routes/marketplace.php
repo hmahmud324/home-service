@@ -94,6 +94,11 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::post('/orders/{order:order_number}/assign', [Admin\OrderController::class, 'assign'])->name('orders.assign');
             Route::post('/orders/{order:order_number}/reassign', [Admin\OrderController::class, 'reassign'])->name('orders.reassign');
             Route::post('/orders/{order:order_number}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+            Route::post('/orders/{order:order_number}/disputes', [Admin\DisputeController::class, 'store'])->name('orders.disputes.store');
+
+            Route::get('/disputes', [Admin\DisputeController::class, 'index'])->name('disputes.index');
+            Route::get('/disputes/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');
+            Route::put('/disputes/{dispute}', [Admin\DisputeController::class, 'update'])->name('disputes.update');
 
             Route::get('/catalogue', [Admin\CatalogueController::class, 'index'])->name('catalogue');
             Route::post('/categories', [Admin\CatalogueController::class, 'storeCategory'])->name('categories.store');

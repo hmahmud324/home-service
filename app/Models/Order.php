@@ -94,4 +94,10 @@ class Order extends Model
     {
         return $this->hasOne(CouponUsage::class);
     }
+
+    /** @return HasMany<Dispute, $this> */
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class);
+    }
 }

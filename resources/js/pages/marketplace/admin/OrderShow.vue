@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ErrorSummary from '@/components/marketplace/ErrorSummary.vue';
+import Field from '@/components/marketplace/Field.vue';
 import OrderSummary from '@/components/marketplace/OrderSummary.vue';
 import OrderTimeline from '@/components/marketplace/OrderTimeline.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
@@ -15,7 +16,20 @@ interface Candidate {
     experience_years: number | null;
 }
 
-const props = defineProps<{ order: OrderDetail; candidates: Candidate[] }>();
+interface DisputeSummary {
+    id: number;
+    category: string;
+    status: string;
+    opened_by: string | null;
+    assigned_admin: string | null;
+    created_at: string;
+}
+
+const props = defineProps<{
+    order: OrderDetail;
+    candidates: Candidate[];
+    disputes: DisputeSummary[];
+}>();
 
 const page = usePage();
 const timezone = computed(
@@ -28,6 +42,10 @@ const providerId = ref<number | null>(null);
 const reassignReason = ref('');
 const cancelReason = ref('');
 const busy = ref(false);
+const disputeForm = useForm({
+    category: '',
+    description: '',
+});
 
 function post(
     action: 'assign' | 'reassign' | 'cancel',
@@ -45,6 +63,13 @@ function post(
             reassignReason.value = '';
             cancelReason.value = '';
         },
+    });
+}
+
+function openDispute(): void {
+    disputeForm.post(`/admin/orders/${props.order.order_number}/disputes`, {
+        preserveScroll: true,
+        onSuccess: () => disputeForm.reset(),
     });
 }
 </script>
@@ -69,6 +94,72 @@ function post(
         <div class="mt-4 grid gap-6 lg:grid-cols-[1fr_22rem]">
             <div class="grid gap-6">
                 <OrderSummary :order="order" />
+
+                <section class="hs-card p-5">
+                    <h2 class="hs-h2">Disputes</h2>
+                    <form class="mt-3 grid gap-3" @submit.prevent="openDispute">
+                        <Field
+                            label="Category"
+                            for-id="dispute-category"
+                            :error="disputeForm.errors.category"
+                        >
+                            <input
+                                id="dispute-category"
+                                v-model="disputeForm.category"
+                                class="hs-input"
+                                maxlength="80"
+                                required
+                            />
+                        </Field>
+                        <Field
+                            label="Description"
+                            for-id="dispute-description"
+                            :error="disputeForm.errors.description"
+                        >
+                            <textarea
+                                id="dispute-description"
+                                v-model="disputeForm.description"
+                                class="hs-input"
+                                rows="3"
+                                maxlength="5000"
+                                required
+                            />
+                        </Field>
+                        <button
+                            type="submit"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="disputeForm.processing"
+                        >
+                            Open dispute
+                        </button>
+                    </form>
+
+                    <ul v-if="disputes.length" class="mt-5 grid gap-2">
+                        <li
+                            v-for="dispute in disputes"
+                            :key="dispute.id"
+                            class="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+                        >
+                            <div>
+                                <Link
+                                    :href="`/admin/disputes/${dispute.id}`"
+                                    class="hs-link font-medium"
+                                >
+                                    {{ dispute.category }}
+                                </Link>
+                                <p class="hs-muted text-xs">
+                                    Opened by
+                                    {{ dispute.opened_by ?? 'unknown' }} ·
+                                    {{ dispute.assigned_admin ?? 'Unassigned' }}
+                                </p>
+                            </div>
+                            <StatusBadge :status="dispute.status" />
+                        </li>
+                    </ul>
+                    <p v-else class="hs-muted mt-3 text-sm">
+                        No disputes have been opened for this order.
+                    </p>
+                </section>
 
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Service address</h2>

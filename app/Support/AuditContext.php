@@ -9,7 +9,7 @@ use LogicException;
 /**
  * PostgreSQL triggers cannot see Laravel's authenticated user, so we hand the
  * actor and reason over as transaction-local settings (spec 4.8 / gotcha 11).
- * The order-status trigger reads app.current_user_id and app.status_reason.
+ * The order and dispute audit triggers read app.current_user_id and app.status_reason.
  */
 final class AuditContext
 {
