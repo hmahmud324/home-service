@@ -840,5 +840,10 @@
     "Record this returned transfer?": "ফেরত আসা এই ট্রান্সফার নথিভুক্ত করবেন?",
     "This transfer reference is already recorded.": "এই ট্রান্সফার রেফারেন্স ইতিমধ্যে নথিভুক্ত হয়েছে।",
     "This return reference is already recorded.": "এই ফেরত রেফারেন্স ইতিমধ্যে নথিভুক্ত হয়েছে।",
-    "Failure reason:": "ব্যর্থতার কারণ:"
+    "Failure reason:": "ব্যর্থতার কারণ:",
+    "Google sign-in setup is not complete yet.": "Google সাইন-ইন সেটআপ এখনো সম্পূর্ণ হয়নি।",
+    "SSLCOMMERZ checkout placeholder": "SSLCOMMERZ চেকআউট শিগগির আসছে",
+    "Online checkout is not connected yet. You can still place this booking and pay the provider in cash.": "অনলাইন চেকআউট এখনো সংযুক্ত করা হয়নি। আপনি বুকিং করে সেবাদাতাকে নগদে পরিশোধ করতে পারবেন।",
+    "Online payment setup pending": "অনলাইন পেমেন্ট সেটআপ বাকি",
+    "Online payments are not configured yet. Choose cash for now.": "অনলাইন পেমেন্ট এখনো সেটআপ করা হয়নি। আপাতত নগদ বেছে নিন।"
 }

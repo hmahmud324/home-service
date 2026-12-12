@@ -25,6 +25,25 @@ class GoogleAuthenticationTest extends TestCase
         ]);
     }
 
+    public function test_google_buttons_can_render_when_oauth_is_not_configured(): void
+    {
+        config([
+            'services.google.client_id' => null,
+            'services.google.client_secret' => null,
+            'services.google.redirect' => null,
+        ]);
+
+        $this->get(route('login'))
+            ->assertInertia(fn ($page) => $page
+                ->component('auth/Login')
+                ->where('googleAuthAvailable', false));
+
+        $this->get(route('register'))
+            ->assertInertia(fn ($page) => $page
+                ->component('auth/Register')
+                ->where('googleAuthAvailable', false));
+    }
+
     public function test_new_google_users_must_provide_a_phone_number_to_register(): void
     {
         Socialite::fake('google', $this->googleUser());

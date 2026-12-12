@@ -28,7 +28,7 @@ use Inertia\Response;
  */
 class BookingController
 {
-    public function create(Request $request): Response
+    public function create(Request $request, SslCommerzPaymentService $onlinePayments): Response
     {
         $tz = config('marketplace.timezone');
         $today = Carbon::now($tz);
@@ -58,6 +58,7 @@ class BookingController
             'minDate' => $today->toDateString(),
             'maxDate' => $today->copy()->addDays((int) config('marketplace.booking.max_days_ahead'))->toDateString(),
             'idempotencyKey' => (string) Str::uuid(),
+            'onlinePaymentAvailable' => $onlinePayments->isAvailable(),
         ]);
     }
 
@@ -104,6 +105,12 @@ class BookingController
     ): RedirectResponse {
         /** @var BookingData $data */
         $data = $request->validated();
+
+        if (($data['payment_method'] ?? 'cash') === 'sslcommerz' && ! $onlinePayments->isAvailable()) {
+            return back()
+                ->withInput()
+                ->withErrors(['payment_method' => __('Online payments are not configured yet. Choose cash for now.')]);
+        }
 
         $order = $placeBooking->handle($request->user(), $data);
 

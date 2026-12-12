@@ -122,6 +122,15 @@ class SslCommerzGateway
         }
     }
 
+    public function isConfigured(): bool
+    {
+        return is_string(config('sslcommerz.store_id'))
+            && trim(config('sslcommerz.store_id')) !== ''
+            && is_string(config('sslcommerz.store_password'))
+            && trim(config('sslcommerz.store_password')) !== ''
+            && in_array(config('sslcommerz.mode'), ['sandbox', 'live'], true);
+    }
+
     private function request(): PendingRequest
     {
         $this->assertConfigured();

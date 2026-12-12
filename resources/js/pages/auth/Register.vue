@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -9,11 +10,25 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import { translate } from '@/lib/i18n';
 
-defineProps<{
+const props = defineProps<{
     passwordRules: string;
     googleAuthAvailable: boolean;
 }>();
+
+const googleAuthNotice = ref('');
+
+function continueWithGoogle(): void {
+    if (props.googleAuthAvailable) {
+        window.location.assign('/auth/google');
+        return;
+    }
+
+    googleAuthNotice.value = translate(
+        'Google sign-in setup is not complete yet.',
+    );
+}
 
 defineOptions({
     layout: {
@@ -124,7 +139,7 @@ defineOptions({
             </Button>
         </div>
 
-        <div v-if="googleAuthAvailable" class="grid gap-3">
+        <div class="grid gap-3">
             <div
                 class="flex items-center gap-3 text-xs text-muted-foreground"
                 aria-hidden="true"
@@ -133,8 +148,9 @@ defineOptions({
                 {{ $t('or') }}
                 <span class="h-px flex-1 bg-[var(--hs-line)]" />
             </div>
-            <a
-                href="/auth/google"
+            <button
+                type="button"
+                @click="continueWithGoogle"
                 tabindex="7"
                 class="hs-btn flex h-10 items-center justify-center gap-2 border border-[var(--hs-line)] bg-[var(--hs-surface)] font-semibold"
             >
@@ -144,7 +160,10 @@ defineOptions({
                     >G</span
                 >
                 {{ $t('Continue with Google') }}
-            </a>
+            </button>
+            <p v-if="googleAuthNotice" class="hs-alert text-sm" role="status">
+                {{ googleAuthNotice }}
+            </p>
         </div>
 
         <div

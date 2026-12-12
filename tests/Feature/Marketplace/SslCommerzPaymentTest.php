@@ -85,6 +85,26 @@ class SslCommerzPaymentTest extends MarketplaceTestCase
             && $request['currency'] === 'BDT');
     }
 
+    public function test_unconfigured_online_checkout_is_shown_as_unavailable_and_rejected_before_order_creation(): void
+    {
+        config([
+            'sslcommerz.store_id' => null,
+            'sslcommerz.store_password' => null,
+        ]);
+
+        $this->actingAs($this->customer)
+            ->get('/book')
+            ->assertInertia(fn ($page) => $page
+                ->component('marketplace/customer/Checkout')
+                ->where('onlinePaymentAvailable', false));
+
+        $this->actingAs($this->customer)
+            ->post('/book', $this->onlineBookingPayload())
+            ->assertSessionHasErrors('payment_method');
+
+        $this->assertSame(0, Order::query()->count());
+    }
+
     public function test_success_callback_verifies_amount_currency_and_transaction_before_unlocking_assignment(): void
     {
         $attempt = $this->createOnlineAttempt();

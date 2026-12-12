@@ -21,6 +21,12 @@ class SslCommerzPaymentService
 {
     public function __construct(private SslCommerzGateway $gateway) {}
 
+    public function isAvailable(): bool
+    {
+        return $this->gateway->isConfigured()
+            && config('marketplace.currency') === 'BDT';
+    }
+
     public function startCheckout(Order $order, User $customer): string
     {
         $this->gateway->assertConfigured();

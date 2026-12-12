@@ -61,6 +61,7 @@ const props = defineProps<{
     minDate: string;
     maxDate: string;
     idempotencyKey: string;
+    onlinePaymentAvailable: boolean;
 }>();
 
 // Quantities by service id. 0 = not selected. The price shown is always the server's quote.
@@ -804,6 +805,7 @@ function submit(): void {
                                 type="radio"
                                 value="sslcommerz"
                                 class="mt-1 accent-[var(--hs-green)]"
+                                :disabled="!onlinePaymentAvailable"
                             />
                             <span>
                                 <span class="font-medium">{{
@@ -816,6 +818,37 @@ function submit(): void {
                                 }}</span>
                             </span>
                         </label>
+                        <div
+                            v-if="!onlinePaymentAvailable"
+                            class="hs-alert mt-3"
+                            data-tone="warn"
+                            role="status"
+                        >
+                            <p class="font-semibold">
+                                {{ $t('SSLCOMMERZ checkout placeholder') }}
+                            </p>
+                            <p class="mt-1 text-sm">
+                                {{
+                                    $t(
+                                        'Online checkout is not connected yet. You can still place this booking and pay the provider in cash.',
+                                    )
+                                }}
+                            </p>
+                            <button
+                                type="button"
+                                class="hs-btn mt-3 w-full"
+                                disabled
+                            >
+                                {{ $t('Online payment setup pending') }}
+                            </button>
+                        </div>
+                        <p
+                            v-if="form.errors.payment_method"
+                            class="hs-error mt-2 text-sm"
+                            role="alert"
+                        >
+                            {{ form.errors.payment_method }}
+                        </p>
                     </fieldset>
 
                     <button
