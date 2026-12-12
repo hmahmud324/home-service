@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Actions\Orders\PlaceBooking;
+use App\Exceptions\BookingException;
 use App\Exceptions\CouponException;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Requests\PlaceBookingRequest;
@@ -12,6 +13,7 @@ use App\Models\Service;
 use App\Models\TimeSlot;
 use App\Services\PricingService;
 use App\Services\ProviderEligibility;
+use App\Services\SslCommerzPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +40,7 @@ class BookingController
                 'label' => $a->label,
                 'address_line' => $a->address_line,
                 'area' => $a->serviceArea?->name,
+                'contact_phone' => $a->contact_phone,
                 'serviceable' => (bool) $a->serviceArea?->is_active,
                 'is_default' => $a->is_default,
             ]);
@@ -94,12 +97,25 @@ class BookingController
         ]);
     }
 
-    public function store(PlaceBookingRequest $request, PlaceBooking $placeBooking): RedirectResponse
-    {
+    public function store(
+        PlaceBookingRequest $request,
+        PlaceBooking $placeBooking,
+        SslCommerzPaymentService $onlinePayments,
+    ): RedirectResponse {
         /** @var BookingData $data */
         $data = $request->validated();
 
         $order = $placeBooking->handle($request->user(), $data);
+
+        if ($order->payment_method === 'sslcommerz') {
+            try {
+                return redirect()->away($onlinePayments->startCheckout($order, $request->user()));
+            } catch (BookingException $exception) {
+                return redirect()
+                    ->route('customer.orders.show', $order->order_number)
+                    ->with('error', $exception->getMessage());
+            }
+        }
 
         return redirect()
             ->route('customer.orders.show', $order->order_number)

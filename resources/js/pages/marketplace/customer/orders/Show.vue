@@ -20,6 +20,7 @@ const timezone = computed(
 
 const reason = ref('');
 const cancelling = ref(false);
+const paying = ref(false);
 const reviewForm = useForm({
     rating: 5,
     comment: '',
@@ -44,6 +45,18 @@ function submitReview(): void {
         preserveScroll: true,
         onSuccess: () => reviewForm.reset(),
     });
+}
+
+function payOnline(): void {
+    router.post(
+        `/customer/orders/${props.order.order_number}/payment`,
+        {},
+        {
+            preserveScroll: true,
+            onStart: () => (paying.value = true),
+            onFinish: () => (paying.value = false),
+        },
+    );
 }
 </script>
 
@@ -145,6 +158,42 @@ function submitReview(): void {
             </div>
 
             <div class="grid h-fit gap-6">
+                <section class="hs-card p-5">
+                    <h2 class="hs-h2">Payment</h2>
+                    <p class="hs-muted mt-2 text-sm">
+                        {{
+                            order.payment_method === 'sslcommerz'
+                                ? 'SSLCOMMERZ online payment'
+                                : 'Cash after service'
+                        }}
+                    </p>
+                    <p v-if="order.payment" class="mt-1 text-sm">
+                        Status: {{ order.payment.status }}
+                    </p>
+                    <p
+                        v-if="
+                            order.payment_method === 'sslcommerz' &&
+                            order.payment?.status === 'pending'
+                        "
+                        class="hs-muted mt-2 text-sm"
+                    >
+                        Complete payment within 15 minutes to keep this booking.
+                    </p>
+                    <button
+                        v-if="order.abilities.pay_online"
+                        type="button"
+                        class="hs-btn hs-btn-accent mt-3"
+                        :disabled="paying"
+                        @click="payOnline"
+                    >
+                        {{
+                            paying
+                                ? 'Starting checkout…'
+                                : 'Continue to SSLCOMMERZ'
+                        }}
+                    </button>
+                </section>
+
                 <section class="hs-card p-5">
                     <h2 class="hs-h2">Provider</h2>
                     <p v-if="order.provider" class="mt-2">

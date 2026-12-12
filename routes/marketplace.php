@@ -6,6 +6,7 @@ use App\Http\Controllers\Customer;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Provider;
+use App\Http\Controllers\SslCommerzController;
 use App\Http\Middleware\AdminActivityAudit;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ShareMarketplaceProps;
@@ -23,6 +24,15 @@ use Illuminate\Support\Facades\Route;
 $authed = config('marketplace.require_verified_email') ? ['auth', 'verified'] : ['auth'];
 
 Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authed) {
+
+    Route::post('/payments/sslcommerz/success', [SslCommerzController::class, 'success'])
+        ->middleware('throttle:30,1')->name('payments.sslcommerz.success');
+    Route::post('/payments/sslcommerz/fail', [SslCommerzController::class, 'fail'])
+        ->middleware('throttle:30,1')->name('payments.sslcommerz.fail');
+    Route::post('/payments/sslcommerz/cancel', [SslCommerzController::class, 'cancel'])
+        ->middleware('throttle:30,1')->name('payments.sslcommerz.cancel');
+    Route::post('/payments/sslcommerz/ipn', [SslCommerzController::class, 'ipn'])
+        ->middleware('throttle:60,1')->name('payments.sslcommerz.ipn');
 
     // ---- Public
     Route::get('/', [CatalogueController::class, 'home'])->name('home');
@@ -63,6 +73,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::get('/customer/orders', [Customer\OrderController::class, 'index'])->name('customer.orders.index');
             Route::get('/customer/orders/{order:order_number}', [Customer\OrderController::class, 'show'])->name('customer.orders.show');
             Route::post('/customer/orders/{order:order_number}/cancel', [Customer\OrderController::class, 'cancel'])->name('customer.orders.cancel');
+            Route::post('/customer/orders/{order:order_number}/payment', [Customer\OrderController::class, 'pay'])->middleware('throttle:10,1')->name('customer.orders.payment');
             Route::post('/customer/orders/{order:order_number}/review', [Customer\OrderController::class, 'review'])->name('customer.orders.review');
         });
 
@@ -103,6 +114,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::post('/orders/{order:order_number}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
             Route::post('/orders/{order:order_number}/disputes', [Admin\DisputeController::class, 'store'])->name('orders.disputes.store');
             Route::post('/orders/{order:order_number}/refunds', [Admin\RefundController::class, 'store'])->name('orders.refunds.store');
+            Route::post('/orders/{order:order_number}/refunds/{gatewayRefundAttempt}/reconcile', [Admin\RefundController::class, 'reconcile'])->name('orders.refunds.reconcile');
 
             Route::get('/disputes', [Admin\DisputeController::class, 'index'])->name('disputes.index');
             Route::get('/disputes/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');

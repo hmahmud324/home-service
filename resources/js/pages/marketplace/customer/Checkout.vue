@@ -33,6 +33,7 @@ interface AddressOption {
     label: string;
     address_line: string;
     area: string | null;
+    contact_phone: string | null;
     serviceable: boolean;
     is_default: boolean;
 }
@@ -80,10 +81,21 @@ const form = useForm({
     customer_address_id: (defaultAddress?.id ?? null) as number | null,
     scheduled_date: props.minDate,
     time_slot_id: null as number | null,
+    payment_method: 'cash' as 'cash' | 'sslcommerz',
+    payment_phone: defaultAddress?.contact_phone ?? '',
     coupon_code: '',
     customer_notes: '',
     idempotency_key: props.idempotencyKey,
 });
+
+watch(
+    () => form.customer_address_id,
+    (addressId) => {
+        form.payment_phone =
+            props.addresses.find((address) => address.id === addressId)
+                ?.contact_phone ?? '';
+    },
+);
 
 const itemsError = computed(
     () => (form.errors as Record<string, string | undefined>)['items'],
@@ -620,6 +632,32 @@ function submit(): void {
                         </Field>
                     </div>
                 </fieldset>
+
+                <fieldset
+                    v-if="form.payment_method === 'sslcommerz'"
+                    class="hs-card p-5"
+                >
+                    <legend class="hs-h2 px-1">
+                        5. Online payment contact
+                    </legend>
+                    <Field
+                        label="Phone number for payment"
+                        for-id="payment-phone"
+                        :error="form.errors.payment_phone"
+                        hint="SSLCOMMERZ uses this number for the hosted checkout."
+                    >
+                        <input
+                            id="payment-phone"
+                            v-model="form.payment_phone"
+                            class="hs-input"
+                            type="tel"
+                            inputmode="tel"
+                            autocomplete="tel"
+                            maxlength="30"
+                            required
+                        />
+                    </Field>
+                </fieldset>
             </div>
 
             <aside class="h-fit lg:sticky lg:top-20" aria-label="Price summary">
@@ -707,10 +745,45 @@ function submit(): void {
                         </dl>
                     </template>
 
-                    <p class="hs-muted mt-3 text-xs">
-                        Payment is not collected online yet. The final amount is
-                        confirmed by the server when you book.
-                    </p>
+                    <fieldset
+                        class="mt-4 border-t border-[var(--hs-line)] pt-3"
+                    >
+                        <legend class="hs-label">Payment method</legend>
+                        <label class="mt-2 flex items-start gap-2 text-sm">
+                            <input
+                                v-model="form.payment_method"
+                                type="radio"
+                                value="cash"
+                                class="mt-1 accent-[var(--hs-green)]"
+                            />
+                            <span>
+                                <span class="font-medium"
+                                    >Cash after service</span
+                                >
+                                <span class="hs-muted block text-xs"
+                                    >Pay the provider when the job is
+                                    completed.</span
+                                >
+                            </span>
+                        </label>
+                        <label class="mt-2 flex items-start gap-2 text-sm">
+                            <input
+                                v-model="form.payment_method"
+                                type="radio"
+                                value="sslcommerz"
+                                class="mt-1 accent-[var(--hs-green)]"
+                            />
+                            <span>
+                                <span class="font-medium"
+                                    >Pay online with SSLCOMMERZ</span
+                                >
+                                <span class="hs-muted block text-xs"
+                                    >Payment is required now; the booking is
+                                    held for 15 minutes.</span
+                                >
+                            </span>
+                        </label>
+                    </fieldset>
 
                     <button
                         type="submit"
@@ -719,8 +792,12 @@ function submit(): void {
                     >
                         {{
                             form.processing
-                                ? 'Placing booking…'
-                                : 'Place booking'
+                                ? form.payment_method === 'sslcommerz'
+                                    ? 'Starting checkout…'
+                                    : 'Placing booking…'
+                                : form.payment_method === 'sslcommerz'
+                                  ? 'Continue to SSLCOMMERZ'
+                                  : 'Place booking'
                         }}
                     </button>
                 </div>

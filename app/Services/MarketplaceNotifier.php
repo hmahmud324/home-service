@@ -81,6 +81,11 @@ class MarketplaceNotifier
         }
     }
 
+    public function paymentExpired(Order $order): void
+    {
+        $this->notifyCustomer($order, NotificationEvent::OrderCancelled, 'The 15-minute online payment window expired.');
+    }
+
     public function verificationDecided(Provider $provider, VerificationStatus $status, ?string $notes): void
     {
         $provider->user?->notify(new ProviderVerificationResult($status, $notes));

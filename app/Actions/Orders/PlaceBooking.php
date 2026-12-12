@@ -7,6 +7,7 @@ use App\Models\CouponUsage;
 use App\Models\CustomerAddress;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\TimeSlot;
 use App\Models\User;
 use App\Services\MarketplaceNotifier;
@@ -31,6 +32,8 @@ use RuntimeException;
  *     time_slot_id: int|string,
  *     coupon_code?: string|null,
  *     customer_notes?: string|null,
+ *     payment_method?: 'cash'|'sslcommerz',
+ *     payment_phone?: string|null,
  *     idempotency_key?: string|null
  * }
  */
@@ -126,10 +129,11 @@ class PlaceBooking
             'customer_id' => $customer->id,
             'customer_address_id' => $address->id,
             'service_area_id' => $address->service_area_id,
-            'address_snapshot' => $address->snapshot(),
+            'address_snapshot' => $this->addressSnapshot($address, $data),
             'time_slot_id' => $slot->id,
             'scheduled_date' => $date,
             'status' => 'pending',
+            'payment_method' => $data['payment_method'] ?? 'cash',
             'coupon_id' => $quote->coupon?->id,
             'currency' => $quote->currency,
             'discount_amount' => Money::fromMinor($quote->discount),
@@ -166,6 +170,16 @@ class PlaceBooking
             ]);
         }
 
+        if ($order->payment_method === 'sslcommerz') {
+            Payment::forceCreate([
+                'order_id' => $order->id,
+                'method' => 'sslcommerz',
+                'amount' => $order->total_amount,
+                'currency' => $order->currency,
+                'status' => 'pending',
+            ]);
+        }
+
         $created = true;
 
         return $order;
@@ -195,6 +209,27 @@ class PlaceBooking
         }
 
         return $date->toDateString();
+    }
+
+    /**
+     * @param  BookingData  $data
+     * @return array<string, mixed>
+     */
+    private function addressSnapshot(CustomerAddress $address, array $data): array
+    {
+        $snapshot = $address->snapshot();
+
+        if (($data['payment_method'] ?? 'cash') === 'sslcommerz') {
+            $phone = trim((string) ($data['payment_phone'] ?? ''));
+
+            if ($phone === '') {
+                throw new BookingException('Enter a phone number for the online payment.');
+            }
+
+            $snapshot['contact_phone'] = $phone;
+        }
+
+        return $snapshot;
     }
 
     private function newOrderNumber(): string

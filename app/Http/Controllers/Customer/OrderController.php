@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Customer;
 
 use App\Actions\Orders\OrderWorkflow;
 use App\Enums\OrderStatus;
+use App\Exceptions\BookingException;
 use App\Models\Order;
 use App\Services\OrderReviewService;
+use App\Services\SslCommerzPaymentService;
 use App\Support\OrderPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,5 +73,16 @@ class OrderController
         $workflow->cancelOrder($order, $request->user(), $data['reason'] ?? 'Cancelled by customer');
 
         return back()->with('success', 'Your booking was cancelled.');
+    }
+
+    public function pay(Request $request, Order $order, SslCommerzPaymentService $payments): RedirectResponse
+    {
+        Gate::authorize('view', $order);
+
+        try {
+            return redirect()->away($payments->startCheckout($order, $request->user()));
+        } catch (BookingException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
     }
 }

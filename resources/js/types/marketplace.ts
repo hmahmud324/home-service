@@ -104,6 +104,7 @@ export interface TimelineEntry {
 export interface OrderDetail {
     order_number: string;
     status: StatusValue;
+    payment_method: 'cash' | 'sslcommerz';
     scheduled_date: string;
     time_slot: string;
     address: {
@@ -139,8 +140,16 @@ export interface OrderDetail {
         status: string;
         amount: string;
         currency: string;
-        paid_at: string;
+        paid_at: string | null;
         confirmed_by: string | null;
+        attempts: {
+            id: number;
+            status: string;
+            amount: string;
+            currency: string;
+            bank_transaction_id: string | null;
+            expires_at: string;
+        }[];
     } | null;
     review?: {
         rating: number;
@@ -156,6 +165,7 @@ export interface OrderDetail {
         start: boolean;
         complete: boolean;
         cash_collection_required: boolean;
+        pay_online: boolean;
         assign: boolean;
         reassign: boolean;
     };

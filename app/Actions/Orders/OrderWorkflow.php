@@ -8,10 +8,13 @@ use App\Exceptions\BookingException;
 use App\Models\CouponUsage;
 use App\Models\Order;
 use App\Models\OrderAssignment;
+use App\Models\Payment;
+use App\Models\PaymentAttempt;
 use App\Models\Provider;
 use App\Models\User;
 use App\Services\CashPaymentService;
 use App\Services\MarketplaceNotifier;
+use App\Services\ProviderCommissionService;
 use App\Services\ProviderEligibility;
 use App\Support\AuditContext;
 use App\Support\Money;
@@ -34,6 +37,7 @@ class OrderWorkflow
         private ProviderEligibility $eligibility,
         private MarketplaceNotifier $notifier,
         private CashPaymentService $cashPayments,
+        private ProviderCommissionService $commissions,
     ) {}
 
     public function assignProvider(Order $order, Provider $provider, User $actor): Order
@@ -138,12 +142,27 @@ class OrderWorkflow
             $this->requireStatus($order, [OrderStatus::InProgress], 'completed');
 
             if (Money::toMinor((string) $order->total_amount) > 0 && ! $cashCollected) {
-                throw new BookingException('Confirm that the customer paid the cash amount before completing this order.');
+                if ($order->payment_method === 'cash') {
+                    throw new BookingException('Confirm that the customer paid the cash amount before completing this order.');
+                }
+            } elseif ($order->payment_method === 'sslcommerz' && $cashCollected) {
+                throw new BookingException('Cash collection cannot be confirmed for an online payment.');
             }
 
             $this->transition($order, OrderStatus::Completed, $actor, 'Work completed', ['completed_at' => now()]);
             $this->endAssignment($order, 'completed');
-            $this->cashPayments->recordCompletedOrder($order, $actor);
+
+            if ($order->payment_method === 'cash') {
+                $this->cashPayments->recordCompletedOrder($order, $actor);
+            } else {
+                $payment = Payment::query()->where('order_id', $order->id)->lockForUpdate()->first();
+
+                if (! $payment || ! in_array($payment->status, ['paid', 'partially_refunded'], true)) {
+                    throw new BookingException('This online payment has not been confirmed.');
+                }
+            }
+
+            $this->commissions->recordCompletedOrder($order, $actor);
 
             return $order->refresh();
         });
@@ -184,6 +203,13 @@ class OrderWorkflow
 
             $this->endAssignment($order, 'cancelled');
 
+            if ($order->payment_method === 'sslcommerz') {
+                PaymentAttempt::query()
+                    ->whereHas('payment', fn ($query) => $query->where('order_id', $order->id))
+                    ->where('status', 'pending')
+                    ->update(['status' => 'cancelled', 'updated_at' => now()]);
+            }
+
             // DECISION REQUIRED: coupon restoration policy. Baseline: restore when work had not started.
             if ($workNotStarted && config('marketplace.cancellation.restore_coupon_before_work_starts')) {
                 CouponUsage::query()->where('order_id', $order->id)->where('status', 'applied')->update(['status' => 'reversed']);
@@ -195,6 +221,53 @@ class OrderWorkflow
         $this->notifier->orderCancelled($order, $actor, $reason);
 
         return $order;
+    }
+
+    public function expireUnpaidPaymentAttempt(PaymentAttempt $paymentAttempt): void
+    {
+        $payment = Payment::query()->findOrFail($paymentAttempt->payment_id);
+        $this->expireUnpaidOrder(Order::query()->findOrFail($payment->order_id));
+    }
+
+    public function expireUnpaidOrder(Order $order): void
+    {
+        $expiredOrder = DB::transaction(function () use ($order) {
+            $lockedOrder = $this->lock($order);
+            $payment = Payment::query()->where('order_id', $lockedOrder->id)->lockForUpdate()->first();
+
+            if (
+                ! $payment
+                || $payment->status !== 'pending'
+                || $lockedOrder->payment_method !== 'sslcommerz'
+                || $lockedOrder->status !== OrderStatus::Pending
+                || $lockedOrder->created_at->copy()->addMinutes((int) config('sslcommerz.hold_minutes'))->isFuture()
+            ) {
+                return null;
+            }
+
+            PaymentAttempt::query()
+                ->where('payment_id', $payment->id)
+                ->where('status', 'pending')
+                ->lockForUpdate()
+                ->get()
+                ->each(fn (PaymentAttempt $attempt) => $attempt->forceFill(['status' => 'expired'])->save());
+
+            $this->transition($lockedOrder, OrderStatus::Cancelled, null, 'Unpaid SSLCOMMERZ payment expired', [
+                'cancelled_at' => now(),
+                'cancelled_by_user_id' => null,
+                'cancellation_reason' => 'Payment was not completed within 15 minutes.',
+            ]);
+
+            if (config('marketplace.cancellation.restore_coupon_before_work_starts')) {
+                CouponUsage::query()->where('order_id', $lockedOrder->id)->where('status', 'applied')->update(['status' => 'reversed']);
+            }
+
+            return $lockedOrder->refresh();
+        });
+
+        if ($expiredOrder) {
+            $this->notifier->paymentExpired($expiredOrder);
+        }
     }
 
     // ------------------------------------------------------------------ internals
@@ -223,6 +296,14 @@ class OrderWorkflow
 
     private function assign(Order $order, Provider $provider, User $actor, ?string $reason): void
     {
+        if ($order->payment_method === 'sslcommerz') {
+            $payment = Payment::query()->where('order_id', $order->id)->lockForUpdate()->first();
+
+            if (! $payment || ! in_array($payment->status, ['paid', 'partially_refunded'], true)) {
+                throw new BookingException('An online payment must be confirmed before assigning a provider.');
+            }
+        }
+
         // Lock the provider row so two admins cannot assign the same provider at the same moment.
         $provider = Provider::query()->lockForUpdate()->findOrFail($provider->id);
         $order->loadMissing('items');
@@ -288,7 +369,7 @@ class OrderWorkflow
      *
      * @param  array<string, mixed>  $attributes
      */
-    private function transition(Order $order, OrderStatus $to, User $actor, ?string $reason, array $attributes = []): void
+    private function transition(Order $order, OrderStatus $to, ?User $actor, ?string $reason, array $attributes = []): void
     {
         if (! $order->status->canTransitionTo($to)) {
             throw new BookingException("An order that is {$order->status->label()} cannot become {$to->label()}.");

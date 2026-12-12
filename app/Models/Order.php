@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
+ * @property string $payment_method
+ *
  * Orders are never mass assigned from requests. PlaceBooking uses forceCreate();
  * OrderWorkflow changes status with forceFill(). Totals are maintained by DB triggers.
  */

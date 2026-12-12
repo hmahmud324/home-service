@@ -34,6 +34,25 @@ interface RefundEntry {
     reason: string;
     admin: string | null;
     created_at: string;
+    gateway_refund_reference: string | null;
+}
+
+interface GatewayRefundEntry {
+    id: number;
+    amount: string;
+    status: string;
+    refund_reference: string | null;
+    reason: string;
+    admin: string | null;
+    created_at: string;
+}
+
+interface GatewayPaymentAttempt {
+    id: number;
+    amount: string;
+    bank_transaction_id: string | null;
+    remaining_amount: string;
+    refunds: GatewayRefundEntry[];
 }
 
 const props = defineProps<{
@@ -42,9 +61,11 @@ const props = defineProps<{
     disputes: DisputeSummary[];
     refunds: {
         can_record: boolean;
+        method: 'cash' | 'sslcommerz' | null;
         remaining_amount: string;
         remaining_commissionable_amount: string;
         entries: RefundEntry[];
+        gateway_attempts: GatewayPaymentAttempt[];
     };
 }>();
 
@@ -66,6 +87,7 @@ const disputeForm = useForm({
 const refundForm = useForm({
     amount: '',
     commissionable_amount: '',
+    payment_attempt_id: null as number | null,
     reason: '',
     idempotency_key: '',
 });
@@ -97,11 +119,12 @@ function openDispute(): void {
 }
 
 function recordRefund(): void {
-    if (
-        !window.confirm(
-            `Confirm that the provider returned ${formatMoney(refundForm.amount, props.order.currency)} to the customer outside the app?`,
-        )
-    ) {
+    const message =
+        props.refunds.method === 'sslcommerz'
+            ? `Request an SSLCOMMERZ refund of ${formatMoney(refundForm.amount, props.order.currency)}? The payment record updates only after gateway confirmation.`
+            : `Confirm that the provider returned ${formatMoney(refundForm.amount, props.order.currency)} to the customer outside the app?`;
+
+    if (!window.confirm(message)) {
         return;
     }
 
@@ -204,7 +227,13 @@ function recordRefund(): void {
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Cash refunds</h2>
+                    <h2 class="hs-h2">
+                        {{
+                            refunds.method === 'sslcommerz'
+                                ? 'SSLCOMMERZ refunds'
+                                : 'Cash refunds'
+                        }}
+                    </h2>
                     <p class="hs-muted mt-2 text-sm">
                         Remaining refundable amount:
                         {{
@@ -212,8 +241,15 @@ function recordRefund(): void {
                                 refunds.remaining_amount,
                                 order.currency,
                             )
-                        }}. The provider returns cash outside the app; record it
-                        here only after confirming the customer received it.
+                        }}.
+                        <template v-if="refunds.method === 'sslcommerz'">
+                            Gateway refunds are recorded only after SSLCOMMERZ
+                            confirms completion.
+                        </template>
+                        <template v-else>
+                            The provider returns cash outside the app; record it
+                            here only after confirming the customer received it.
+                        </template>
                     </p>
                     <form
                         v-if="refunds.can_record"
@@ -221,7 +257,45 @@ function recordRefund(): void {
                         @submit.prevent="recordRefund"
                     >
                         <Field
-                            label="Total cash returned"
+                            v-if="refunds.method === 'sslcommerz'"
+                            label="Gateway transaction"
+                            for-id="refund-payment-attempt"
+                            :error="refundForm.errors.payment_attempt_id"
+                        >
+                            <select
+                                id="refund-payment-attempt"
+                                v-model.number="refundForm.payment_attempt_id"
+                                class="hs-input"
+                                required
+                            >
+                                <option :value="null" disabled>
+                                    Select a captured transaction
+                                </option>
+                                <option
+                                    v-for="attempt in refunds.gateway_attempts.filter(
+                                        (entry) =>
+                                            Number(entry.remaining_amount) > 0,
+                                    )"
+                                    :key="attempt.id"
+                                    :value="attempt.id"
+                                >
+                                    {{ attempt.bank_transaction_id }} ·
+                                    remaining
+                                    {{
+                                        formatMoney(
+                                            attempt.remaining_amount,
+                                            order.currency,
+                                        )
+                                    }}
+                                </option>
+                            </select>
+                        </Field>
+                        <Field
+                            :label="
+                                refunds.method === 'sslcommerz'
+                                    ? 'Gateway refund amount'
+                                    : 'Total cash returned'
+                            "
                             for-id="refund-amount"
                             :error="refundForm.errors.amount"
                             hint="Cannot exceed the remaining paid amount."
@@ -269,14 +343,79 @@ function recordRefund(): void {
                             class="hs-btn hs-btn-primary"
                             :disabled="refundForm.processing"
                         >
-                            Record cash refund
+                            {{
+                                refunds.method === 'sslcommerz'
+                                    ? 'Request gateway refund'
+                                    : 'Record cash refund'
+                            }}
                         </button>
                     </form>
                     <p v-else class="hs-muted mt-3 text-sm">
-                        A refund can be recorded only for an order with a paid
-                        cash payment, remaining refundable value, and either a
-                        cancellation or resolved dispute.
+                        A refund is available only for a confirmed payment with
+                        remaining refundable value and either a cancellation or
+                        resolved dispute.
                     </p>
+
+                    <div
+                        v-if="refunds.method === 'sslcommerz'"
+                        class="mt-5 grid gap-3"
+                    >
+                        <div
+                            v-for="transaction in refunds.gateway_attempts"
+                            :key="transaction.id"
+                            class="border-t pt-3"
+                        >
+                            <p class="text-sm font-medium">
+                                Gateway transaction
+                                {{
+                                    transaction.bank_transaction_id ??
+                                    'unavailable'
+                                }}
+                                ·
+                                {{
+                                    formatMoney(
+                                        transaction.amount,
+                                        order.currency,
+                                    )
+                                }}
+                            </p>
+                            <ul
+                                v-if="transaction.refunds.length"
+                                class="mt-2 grid gap-2"
+                            >
+                                <li
+                                    v-for="attempt in transaction.refunds"
+                                    :key="attempt.id"
+                                    class="text-sm"
+                                >
+                                    {{
+                                        formatMoney(
+                                            attempt.amount,
+                                            order.currency,
+                                        )
+                                    }}
+                                    refund · {{ attempt.status }}
+                                    <button
+                                        v-if="
+                                            attempt.status === 'pending' &&
+                                            attempt.refund_reference
+                                        "
+                                        type="button"
+                                        class="hs-link ml-2"
+                                        @click="
+                                            router.post(
+                                                `/admin/orders/${order.order_number}/refunds/${attempt.id}/reconcile`,
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        "
+                                    >
+                                        Check gateway status
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
 
                     <ul v-if="refunds.entries.length" class="mt-5 grid gap-3">
                         <li
@@ -293,6 +432,13 @@ function recordRefund(): void {
                                         order.currency,
                                     )
                                 }}
+                            </p>
+                            <p
+                                v-if="refund.gateway_refund_reference"
+                                class="hs-muted text-xs"
+                            >
+                                SSLCOMMERZ reference:
+                                {{ refund.gateway_refund_reference }}
                             </p>
                             <p class="hs-muted text-xs">
                                 {{ refund.admin ?? 'Unknown admin' }} ·

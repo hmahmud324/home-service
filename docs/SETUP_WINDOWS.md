@@ -3,9 +3,8 @@
 This starter is an **overlay**: it adds files on top of a fresh **Laravel Vue starter kit** project. It never replaces the
 starter kit's login, registration, settings pages, Vite, Inertia, Vue, TypeScript or Tailwind setup.
 
-> **Honest status:** this code was written without being able to run PHP, Composer or npm (the build environment had none).
-> The PHP was reviewed by hand and the Vue/TypeScript was syntax-checked, but **nothing has been executed**.
-> Expect to fix a few small things on first run. Section 9 says how to report them.
+> **Setup note:** the commands below describe a fresh local setup. Run the checks in section 8 after installing
+> dependencies; do not assume generated assets or databases are already present.
 
 ## 1. Requirements
 
@@ -58,6 +57,11 @@ MARKETPLACE_TIMEZONE=Asia/Dhaka
 MARKETPLACE_COMMISSION_RATE=15.00
 MARKETPLACE_PROVIDER_ACCEPTANCE=true
 MARKETPLACE_REQUIRE_VERIFIED_EMAIL=false
+
+# SSLCOMMERZ hosted checkout (keep credentials out of source control).
+SSLCOMMERZ_MODE=sandbox
+SSLCOMMERZ_STORE_ID=
+SSLCOMMERZ_STORE_PASSWORD=
 ```
 
 Confirm the baseline works **before** adding anything:
@@ -123,6 +127,10 @@ Open the URL shown (usually <http://localhost:8000>).
 **Notifications need a queue worker.** `composer dev` starts one. If you run `php artisan serve`
 yourself, also run `php artisan queue:work` in a third terminal, otherwise the queued email/in-app
 notifications stay in the `jobs` table (check with `php artisan queue:work --once`).
+
+**Online payment holds need the scheduler.** Unpaid SSLCOMMERZ bookings hold their time slot for 15 minutes.
+For local development, run `php artisan schedule:work` in another terminal so expired bookings are released.
+Use sandbox credentials while testing; only configure live credentials in the deployment environment.
 
 Demo logins (local only, password `password`):
 

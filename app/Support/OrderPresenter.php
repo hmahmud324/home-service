@@ -46,7 +46,7 @@ class OrderPresenter
     /** @return array<string, mixed> */
     public static function detail(Order $order, User $viewer): array
     {
-        $order->loadMissing(['items', 'timeSlot', 'customer:id,name,email', 'provider.user:id,name', 'statusLogs.changedBy:id,name', 'coupon:id,code', 'payment.collector:id,name']);
+        $order->loadMissing(['items', 'timeSlot', 'customer:id,name,email', 'provider.user:id,name', 'statusLogs.changedBy:id,name', 'coupon:id,code', 'payment.collector:id,name', 'payment.attempts']);
 
         $isAdmin = $viewer->isAdmin();
         $snapshot = $order->address_snapshot ?? [];
@@ -77,6 +77,7 @@ class OrderPresenter
             'discount_amount' => $order->discount_amount,
             'total_amount' => $order->total_amount,
             'currency' => $order->currency,
+            'payment_method' => $order->payment_method,
             'coupon_code' => $order->coupon?->code,
             'customer_notes' => $order->customer_notes,
             'cancellation_reason' => $order->cancellation_reason,
@@ -97,8 +98,16 @@ class OrderPresenter
                 'status' => $order->payment->status,
                 'amount' => $order->payment->amount,
                 'currency' => $order->payment->currency,
-                'paid_at' => $order->payment->paid_at->toIso8601String(),
+                'paid_at' => $order->payment->paid_at?->toIso8601String(),
                 'confirmed_by' => $isAdmin ? $order->payment->collector?->name : null,
+                'attempts' => $isAdmin ? $order->payment->attempts->map(fn ($attempt) => [
+                    'id' => $attempt->id,
+                    'status' => $attempt->status,
+                    'amount' => $attempt->amount,
+                    'currency' => $attempt->currency,
+                    'bank_transaction_id' => $attempt->bank_transaction_id,
+                    'expires_at' => $attempt->expires_at->toIso8601String(),
+                ])->values() : [],
             ] : null,
             'placed_at' => $order->created_at->toIso8601String(),
             'timeline' => $order->statusLogs->map(fn ($log) => [
@@ -130,7 +139,14 @@ class OrderPresenter
             'complete' => $status === OrderStatus::InProgress && $gate->allows('complete', $order),
             'cash_collection_required' => $status === OrderStatus::InProgress
                 && $gate->allows('complete', $order)
+                && $order->payment_method === 'cash'
                 && Money::toMinor((string) $order->total_amount) > 0,
+            'pay_online' => $viewer->isCustomer()
+                && (int) $order->customer_id === (int) $viewer->id
+                && $order->payment_method === 'sslcommerz'
+                && $status === OrderStatus::Pending
+                && $order->created_at->copy()->addMinutes((int) config('sslcommerz.hold_minutes'))->isFuture()
+                && $order->payment?->status === 'pending',
             'assign' => in_array($status, [OrderStatus::Pending, OrderStatus::ReassignmentRequired], true) && $gate->allows('assign', $order),
             'reassign' => in_array($status, [OrderStatus::Assigned, OrderStatus::Accepted], true) && $gate->allows('assign', $order),
         ];

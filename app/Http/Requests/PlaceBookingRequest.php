@@ -23,6 +23,14 @@ class PlaceBookingRequest extends FormRequest
             'time_slot_id' => ['required', 'integer'],
             'coupon_code' => ['nullable', 'string', 'max:40'],
             'customer_notes' => ['nullable', 'string', 'max:500'],
+            'payment_method' => ['sometimes', 'in:cash,sslcommerz'],
+            'payment_phone' => [
+                'required_if:payment_method,sslcommerz',
+                'nullable',
+                'string',
+                'max:30',
+                'regex:/^\+?[0-9\s\-]{7,20}$/',
+            ],
             'idempotency_key' => ['nullable', 'uuid'],
         ];
     }

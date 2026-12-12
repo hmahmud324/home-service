@@ -36,4 +36,16 @@ class Payment extends Model
     {
         return $this->hasMany(PaymentRefund::class)->orderBy('created_at')->orderBy('id');
     }
+
+    /** @return HasMany<PaymentAttempt, $this> */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(PaymentAttempt::class)->orderByDesc('created_at');
+    }
+
+    /** @return HasMany<GatewayRefundAttempt, $this> */
+    public function gatewayRefundAttempts(): HasMany
+    {
+        return $this->hasMany(GatewayRefundAttempt::class)->orderBy('created_at')->orderBy('id');
+    }
 }

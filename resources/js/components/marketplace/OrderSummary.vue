@@ -83,7 +83,12 @@ defineProps<{ order: OrderDetail }>();
                 No payment was due for this order.
             </p>
             <p v-else-if="order.payment" class="mt-1 text-sm">
-                Cash payment ·
+                {{
+                    order.payment.method === 'sslcommerz'
+                        ? 'SSLCOMMERZ payment'
+                        : 'Cash payment'
+                }}
+                ·
                 {{
                     order.payment.status === 'paid'
                         ? 'Paid'
@@ -96,10 +101,17 @@ defineProps<{ order: OrderDetail }>();
                 v-else-if="order.status.value !== 'cancelled'"
                 class="hs-muted mt-1 text-sm"
             >
-                Cash is due when the job is completed.
+                {{
+                    order.payment_method === 'sslcommerz'
+                        ? 'Online payment is awaiting confirmation.'
+                        : 'Cash is due when the job is completed.'
+                }}
             </p>
             <p v-else class="hs-muted mt-1 text-sm">
                 No cash payment was recorded for this cancelled order.
+            </p>
+            <p v-if="order.payment?.paid_at" class="hs-muted text-sm">
+                Paid at {{ order.payment.paid_at }}.
             </p>
             <p v-if="order.payment?.confirmed_by" class="hs-muted text-sm">
                 Recorded by {{ order.payment.confirmed_by }}.

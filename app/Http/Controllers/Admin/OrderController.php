@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Orders\OrderWorkflow;
 use App\Enums\OrderStatus;
 use App\Models\Dispute;
+use App\Models\GatewayRefundAttempt;
 use App\Models\Order;
+use App\Models\PaymentAttempt;
+use App\Models\PaymentRefund;
 use App\Models\Provider;
 use App\Services\ProviderEligibility;
 use App\Support\Money;
@@ -38,7 +41,7 @@ class OrderController
 
     public function show(Request $request, Order $order, ProviderEligibility $eligibility): Response
     {
-        $order->load(['items', 'payment.refunds.createdByAdmin:id,name']);
+        $order->load(['items', 'payment.refunds.createdByAdmin:id,name', 'payment.attempts.refundAttempts.createdByAdmin:id,name']);
         $detail = OrderPresenter::detail($order, $request->user());
         $disputes = Dispute::query()
             ->where('order_id', $order->id)
@@ -75,12 +78,36 @@ class OrderController
             ->where('order_id', $order->id)
             ->where('status', 'resolved')
             ->exists();
-        $remainingRefundMinor = $payment
-            ? max(0, Money::toMinor((string) $payment->amount) - $refundedAmountMinor)
-            : 0;
+        $onlineAttempts = $payment?->attempts
+            ->where('status', 'paid')
+            ->map(function (PaymentAttempt $attempt): array {
+                $refunded = Money::toMinor((string) PaymentRefund::query()->where('payment_attempt_id', $attempt->id)->sum('amount'));
+                $pending = Money::toMinor((string) GatewayRefundAttempt::query()
+                    ->where('payment_attempt_id', $attempt->id)
+                    ->where('status', 'pending')
+                    ->sum('amount'));
+
+                return [
+                    'id' => $attempt->id,
+                    'amount' => $attempt->amount,
+                    'bank_transaction_id' => $attempt->bank_transaction_id,
+                    'remaining_amount' => Money::fromMinor(max(0, Money::toMinor((string) $attempt->amount) - $refunded - $pending)),
+                    'refunds' => $attempt->refundAttempts->map(fn (GatewayRefundAttempt $refund) => [
+                        'id' => $refund->id,
+                        'amount' => $refund->amount,
+                        'status' => $refund->status,
+                        'refund_reference' => $refund->refund_reference,
+                        'reason' => $refund->reason,
+                        'admin' => $refund->createdByAdmin?->name,
+                        'created_at' => $refund->created_at->toIso8601String(),
+                    ])->values(),
+                ];
+            })->values() ?? collect();
+        $remainingRefundMinor = $payment?->method === 'sslcommerz'
+            ? $onlineAttempts->sum(fn ($attempt) => Money::toMinor($attempt['remaining_amount']))
+            : ($payment ? max(0, Money::toMinor((string) $payment->amount) - $refundedAmountMinor) : 0);
         $remainingCommissionableMinor = max(0, $commissionableBaseMinor - $commissionableRefundedMinor);
         $canRecordRefund = $payment !== null
-            && $payment->method === 'cash'
             && in_array($payment->status, ['paid', 'partially_refunded'], true)
             && $remainingRefundMinor > 0
             && ($order->status === OrderStatus::Cancelled || $hasResolvedDispute);
@@ -109,14 +136,17 @@ class OrderController
             'disputes' => $disputes,
             'refunds' => [
                 'can_record' => $canRecordRefund,
+                'method' => $payment?->method,
                 'remaining_amount' => Money::fromMinor($remainingRefundMinor),
                 'remaining_commissionable_amount' => Money::fromMinor($remainingCommissionableMinor),
-                'entries' => $payment?->refunds->map(fn ($refund) => [
+                'gateway_attempts' => $onlineAttempts,
+                'entries' => $payment?->refunds->map(fn (PaymentRefund $refund) => [
                     'id' => $refund->id,
                     'amount' => $refund->amount,
                     'commissionable_amount' => $refund->commissionable_amount,
                     'commission_reversed_amount' => $refund->commission_reversed_amount,
                     'reason' => $refund->reason,
+                    'gateway_refund_reference' => $refund->gateway_refund_reference,
                     'admin' => $refund->createdByAdmin?->name,
                     'created_at' => $refund->created_at->toIso8601String(),
                 ])->values() ?? collect(),
