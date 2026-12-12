@@ -25,8 +25,8 @@ function apply(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Orders">
-        <h1 class="hs-h1">Orders</h1>
+    <MarketplaceLayout :title="$t('Orders')">
+        <h1 class="hs-h1">{{ $t('Orders') }}</h1>
 
         <form
             class="hs-card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end"
@@ -34,7 +34,7 @@ function apply(): void {
             @submit.prevent="apply"
         >
             <div class="flex-1">
-                <label class="hs-label" for="q">Order number</label>
+                <label class="hs-label" for="q">{{ $t('Order number') }}</label>
                 <input
                     id="q"
                     v-model="form.q"
@@ -44,9 +44,9 @@ function apply(): void {
                 />
             </div>
             <div class="sm:w-60">
-                <label class="hs-label" for="status">Status</label>
+                <label class="hs-label" for="status">{{ $t('Status') }}</label>
                 <select id="status" v-model="form.status" class="hs-input">
-                    <option value="">All statuses</option>
+                    <option value="">{{ $t('All statuses') }}</option>
                     <option
                         v-for="s in statuses"
                         :key="s.value"
@@ -56,7 +56,9 @@ function apply(): void {
                     </option>
                 </select>
             </div>
-            <button type="submit" class="hs-btn hs-btn-primary">Filter</button>
+            <button type="submit" class="hs-btn hs-btn-primary">
+                {{ $t('Filter') }}
+            </button>
         </form>
 
         <div v-if="orders.data.length" class="hs-card mt-4">
@@ -64,12 +66,12 @@ function apply(): void {
                 <table class="hs-table">
                     <thead>
                         <tr>
-                            <th>Order</th>
-                            <th>When</th>
-                            <th>Customer</th>
-                            <th>Provider</th>
-                            <th>Status</th>
-                            <th class="text-right">Total</th>
+                            <th>{{ $t('Order') }}</th>
+                            <th>{{ $t('When') }}</th>
+                            <th>{{ $t('Customer') }}</th>
+                            <th>{{ $t('Provider') }}</th>
+                            <th>{{ $t('Status') }}</th>
+                            <th class="text-right">{{ $t('Total') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -103,7 +105,11 @@ function apply(): void {
                 </table>
             </div>
         </div>
-        <EmptyState v-else class="mt-4" title="No orders match these filters" />
+        <EmptyState
+            v-else
+            class="mt-4"
+            :title="$t('No orders match these filters')"
+        />
 
         <Pagination :links="orders.links" />
     </MarketplaceLayout>

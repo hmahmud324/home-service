@@ -38,7 +38,7 @@ const messages = computed(() => {
             :exit="alertExit"
             :transition="subtleTransition(0, 0.18)"
         >
-            <p v-for="m in messages" :key="m">{{ m }}</p>
+            <p v-for="m in messages" :key="m">{{ $t(m) }}</p>
         </motion.div>
     </AnimatePresence>
 </template>

@@ -75,6 +75,8 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::post('/customer/orders/{order:order_number}/cancel', [Customer\OrderController::class, 'cancel'])->name('customer.orders.cancel');
             Route::post('/customer/orders/{order:order_number}/payment', [Customer\OrderController::class, 'pay'])->middleware('throttle:10,1')->name('customer.orders.payment');
             Route::post('/customer/orders/{order:order_number}/review', [Customer\OrderController::class, 'review'])->name('customer.orders.review');
+            Route::post('/customer/orders/{order:order_number}/disputes', [Customer\OrderController::class, 'submitDispute'])
+                ->middleware('throttle:5,1')->name('customer.orders.disputes.store');
         });
 
         // Provider
@@ -106,6 +108,9 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
             Route::get('/providers/{provider}', [Admin\ProviderController::class, 'show'])->name('providers.show');
             Route::post('/providers/{provider}/status', [Admin\ProviderController::class, 'updateStatus'])->name('providers.status');
             Route::post('/providers/{provider}/wallet/settlements', [Admin\ProviderController::class, 'settleCommission'])->name('providers.wallet.settlements');
+            Route::post('/providers/{provider}/payouts', [Admin\ProviderController::class, 'initiatePayout'])->middleware('throttle:20,1')->name('providers.payouts.store');
+            Route::post('/providers/{provider}/payouts/{payout}/status', [Admin\ProviderController::class, 'updatePayout'])->name('providers.payouts.status');
+            Route::post('/providers/{provider}/payouts/{payout}/returns', [Admin\ProviderController::class, 'recordPayoutReturn'])->middleware('throttle:20,1')->name('providers.payouts.returns.store');
 
             Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{order:order_number}', [Admin\OrderController::class, 'show'])->name('orders.show');
@@ -118,6 +123,7 @@ Route::middleware([ShareMarketplaceProps::class])->group(function () use ($authe
 
             Route::get('/disputes', [Admin\DisputeController::class, 'index'])->name('disputes.index');
             Route::get('/disputes/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');
+            Route::get('/disputes/{dispute}/evidence/{evidence}', [Admin\DisputeController::class, 'evidence'])->name('disputes.evidence');
             Route::put('/disputes/{dispute}', [Admin\DisputeController::class, 'update'])->name('disputes.update');
 
             Route::get('/catalogue', [Admin\CatalogueController::class, 'index'])->name('catalogue');

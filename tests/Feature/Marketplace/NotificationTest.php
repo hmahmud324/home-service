@@ -94,6 +94,18 @@ class NotificationTest extends MarketplaceTestCase
         $this->assertStringContainsString($order->order_number, $row->data['title']);
     }
 
+    public function test_customer_notification_content_uses_the_recipient_language(): void
+    {
+        $this->customer->forceFill(['preferred_locale' => 'bn'])->save();
+
+        $this->placeOrder();
+
+        $row = $this->assertNotified($this->customer, NotificationEvent::OrderPlaced);
+
+        $this->assertStringContainsString('বুকিং গ্রহণ করা হয়েছে', $row->data['title']);
+        $this->assertStringContainsString('আপনার বুকিং পেয়েছি', $row->data['message']);
+    }
+
     public function test_customer_updates_use_database_and_mail_channels(): void
     {
         $notification = new CustomerOrderUpdate($this->placeOrder(), NotificationEvent::OrderPlaced);

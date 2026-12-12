@@ -5,6 +5,7 @@ export interface AuthUser {
     name: string;
     email: string;
     role?: Role;
+    preferred_locale?: 'en' | 'bn';
 }
 
 export interface AreaOption {
@@ -15,6 +16,8 @@ export interface AreaOption {
 
 /** Props shared with every marketplace page (cast from usePage().props). */
 export interface SharedProps {
+    locale: 'en' | 'bn';
+    availableLocales: Array<'en' | 'bn'>;
     auth: { user: AuthUser | null };
     flash: { success?: string | null; error?: string | null };
     inbox: { unread: number };

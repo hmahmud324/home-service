@@ -128,12 +128,14 @@ function perCustomerLimit(coupon: CouponRow): string {
 </script>
 
 <template>
-    <MarketplaceLayout title="Coupons">
-        <h1 class="hs-h1">Coupons</h1>
+    <MarketplaceLayout :title="$t('Coupons')">
+        <h1 class="hs-h1">{{ $t('Coupons') }}</h1>
         <p class="hs-muted mt-1 text-sm">
-            Coupons are deactivated, never deleted, so redemption history and
-            existing orders stay intact. The usage column counts applied and
-            reversed redemptions from the coupon_usage ledger.
+            {{
+                $t(
+                    'Coupons are deactivated, never deleted, so redemption history and existing orders stay intact. The usage column counts applied and reversed redemptions from the coupon_usage ledger.',
+                )
+            }}
         </p>
 
         <div class="mt-4 grid gap-6 lg:grid-cols-[1fr_26rem]">
@@ -142,12 +144,16 @@ function perCustomerLimit(coupon: CouponRow): string {
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Coupon</th>
-                                <th>Discount</th>
-                                <th>Rules</th>
-                                <th>Usage</th>
-                                <th>Status</th>
-                                <th><span class="sr-only">Actions</span></th>
+                                <th>{{ $t('Coupon') }}</th>
+                                <th>{{ $t('Discount') }}</th>
+                                <th>{{ $t('Rules') }}</th>
+                                <th>{{ $t('Usage') }}</th>
+                                <th>{{ $t('Status') }}</th>
+                                <th>
+                                    <span class="sr-only">{{
+                                        $t('Actions')
+                                    }}</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -164,7 +170,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                                 <td>
                                     {{ discountLabel(coupon) }}
                                     <span class="hs-muted block text-xs"
-                                        >Min spend
+                                        >{{ $t('Min spend') }}
                                         {{
                                             formatMoney(
                                                 coupon.minimum_order_amount,
@@ -174,7 +180,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                                     <span
                                         v-if="coupon.maximum_discount_amount"
                                         class="hs-muted block text-xs"
-                                        >Max
+                                        >{{ $t('Max') }}
                                         {{
                                             formatMoney(
                                                 coupon.maximum_discount_amount,
@@ -192,15 +198,14 @@ function perCustomerLimit(coupon: CouponRow): string {
                                 </td>
                                 <td>
                                     <span class="block"
-                                        >{{
-                                            coupon.applied_count
-                                        }}
-                                        applied</span
+                                        >{{ coupon.applied_count }}
+                                        {{ $t('applied') }}</span
                                     >
                                     <span class="hs-muted block text-xs"
-                                        >{{ coupon.reversed_count }} reversed ·
+                                        >{{ coupon.reversed_count }}
+                                        {{ $t('reversed ·') }}
                                         {{ formatMoney(coupon.discount_total) }}
-                                        discounted</span
+                                        {{ $t('discounted') }}</span
                                     >
                                 </td>
                                 <td>
@@ -223,13 +228,17 @@ function perCustomerLimit(coupon: CouponRow): string {
                                         class="hs-btn"
                                         @click="edit(coupon)"
                                     >
-                                        Edit
+                                        {{ $t('Edit') }}
                                     </button>
                                 </td>
                             </tr>
                             <tr v-if="coupons.length === 0">
                                 <td colspan="6" class="hs-muted">
-                                    No coupons yet. Create the first one.
+                                    {{
+                                        $t(
+                                            'No coupons yet. Create the first one.',
+                                        )
+                                    }}
                                 </td>
                             </tr>
                         </tbody>
@@ -243,7 +252,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                 </h2>
 
                 <Field
-                    label="Code"
+                    :label="$t('Code')"
                     for-id="k-code"
                     :error="form.errors.code"
                     hint="Stored uppercase. Letters, numbers, - and _ only."
@@ -258,7 +267,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                 </Field>
 
                 <Field
-                    label="Description"
+                    :label="$t('Description')"
                     for-id="k-desc"
                     :error="form.errors.description"
                 >
@@ -272,7 +281,7 @@ function perCustomerLimit(coupon: CouponRow): string {
 
                 <div class="grid grid-cols-2 gap-3">
                     <Field
-                        label="Type"
+                        :label="$t('Type')"
                         for-id="k-type"
                         :error="form.errors.discount_type"
                     >
@@ -281,12 +290,16 @@ function perCustomerLimit(coupon: CouponRow): string {
                             v-model="form.discount_type"
                             class="hs-input"
                         >
-                            <option value="percentage">Percentage</option>
-                            <option value="fixed">Fixed amount</option>
+                            <option value="percentage">
+                                {{ $t('Percentage') }}
+                            </option>
+                            <option value="fixed">
+                                {{ $t('Fixed amount') }}
+                            </option>
                         </select>
                     </Field>
                     <Field
-                        label="Value"
+                        :label="$t('Value')"
                         for-id="k-value"
                         :error="form.errors.discount_value"
                         :hint="
@@ -306,7 +319,7 @@ function perCustomerLimit(coupon: CouponRow): string {
 
                 <div class="grid grid-cols-2 gap-3">
                     <Field
-                        label="Minimum spend"
+                        :label="$t('Minimum spend')"
                         for-id="k-min"
                         :error="form.errors.minimum_order_amount"
                     >
@@ -318,7 +331,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                         />
                     </Field>
                     <Field
-                        label="Maximum discount"
+                        :label="$t('Maximum discount')"
                         for-id="k-max"
                         :error="form.errors.maximum_discount_amount"
                         hint="Empty = no cap"
@@ -334,7 +347,7 @@ function perCustomerLimit(coupon: CouponRow): string {
 
                 <div class="grid grid-cols-2 gap-3">
                     <Field
-                        label="Starts"
+                        :label="$t('Starts')"
                         for-id="k-start"
                         :error="form.errors.starts_at"
                     >
@@ -346,7 +359,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                         />
                     </Field>
                     <Field
-                        label="Expires"
+                        :label="$t('Expires')"
                         for-id="k-end"
                         :error="form.errors.expires_at"
                         hint="Must be after the start."
@@ -360,13 +373,13 @@ function perCustomerLimit(coupon: CouponRow): string {
                     </Field>
                 </div>
                 <p class="hs-hint -mt-1">
-                    Validity times are in {{ timezone }}; empty means always
-                    valid.
+                    {{ $t('Validity times are in') }} {{ timezone
+                    }}{{ $t('; empty means always valid.') }}
                 </p>
 
                 <div class="grid grid-cols-2 gap-3">
                     <Field
-                        label="Global limit"
+                        :label="$t('Global limit')"
                         for-id="k-global"
                         :error="form.errors.global_usage_limit"
                         hint="Empty = unlimited"
@@ -380,7 +393,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                         />
                     </Field>
                     <Field
-                        label="Per customer"
+                        :label="$t('Per customer')"
                         for-id="k-customer"
                         :error="form.errors.per_customer_usage_limit"
                         hint="Empty = unlimited"
@@ -397,7 +410,7 @@ function perCustomerLimit(coupon: CouponRow): string {
 
                 <label class="flex items-center gap-2 text-sm">
                     <input v-model="form.is_active" type="checkbox" />
-                    Active (customers can redeem it)
+                    {{ $t('Active (customers can redeem it)') }}
                 </label>
 
                 <div class="flex gap-2">
@@ -416,7 +429,7 @@ function perCustomerLimit(coupon: CouponRow): string {
                         class="hs-btn"
                         @click="reset"
                     >
-                        Cancel
+                        {{ $t('Cancel') }}
                     </button>
                 </div>
             </form>

@@ -6,6 +6,7 @@ import Pagination from '@/components/marketplace/Pagination.vue';
 import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import { formatDateTime, formatMoney } from '@/lib/format';
+import { translate } from '@/lib/i18n';
 import type { Paginated } from '@/types/marketplace';
 
 interface WalletTransaction {
@@ -20,6 +21,29 @@ interface WalletTransaction {
     description: string | null;
     created_by: string | null;
     created_at: string | null;
+}
+
+interface PayoutEvent {
+    type: string;
+    reference: string | null;
+    amount: string;
+    note: string | null;
+    actor: string | null;
+    created_at: string;
+}
+
+interface PayoutRecord {
+    id: number;
+    amount: string;
+    currency: string;
+    method: string;
+    status: 'pending' | 'paid' | 'failed';
+    external_reference: string | null;
+    created_by: string | null;
+    created_at: string;
+    paid_at: string | null;
+    returned_amount: string;
+    events: PayoutEvent[];
 }
 
 const props = defineProps<{
@@ -48,6 +72,14 @@ const props = defineProps<{
         settlement_key: string;
         transactions: Paginated<WalletTransaction>;
     };
+    payouts: {
+        available_amount: string;
+        currency: string;
+        eligible_order_count: number;
+        initiation_key: string;
+        return_key: string;
+        records: Paginated<PayoutRecord>;
+    };
 }>();
 
 const form = useForm({
@@ -60,6 +92,26 @@ const settlementForm = useForm({
     method: 'cash' as 'cash' | 'bank_transfer' | 'mobile_money',
     external_reference: '',
     idempotency_key: props.wallet.settlement_key,
+});
+
+const payoutForm = useForm({
+    amount: '',
+    method: 'bank_transfer' as 'bank_transfer' | 'mobile_money',
+    idempotency_key: props.payouts.initiation_key,
+});
+
+const payoutStatusForm = useForm({
+    payout_id: '',
+    external_reference: '',
+    reason: '',
+});
+
+const payoutReturnForm = useForm({
+    payout_id: '',
+    amount: '',
+    external_reference: '',
+    reason: '',
+    idempotency_key: props.payouts.return_key,
 });
 
 function submit(): void {
@@ -97,13 +149,92 @@ function settleCommission(): void {
         },
     );
 }
+
+function initiatePayout(): void {
+    if (
+        !window.confirm(
+            translate('Queue a :amount payout for :provider?', {
+                amount: formatMoney(payoutForm.amount, props.payouts.currency),
+                provider: props.provider.name ?? 'Provider',
+            }),
+        )
+    ) {
+        return;
+    }
+
+    payoutForm.post(`/admin/providers/${props.provider.id}/payouts`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            payoutForm
+                .defaults({
+                    amount: '',
+                    method: 'bank_transfer',
+                    idempotency_key: crypto.randomUUID(),
+                })
+                .reset()
+                .clearErrors();
+        },
+    });
+}
+
+function updatePayout(status: 'paid' | 'failed'): void {
+    if (!payoutStatusForm.payout_id) return;
+    if (
+        !window.confirm(
+            translate(
+                status === 'paid'
+                    ? 'Confirm that the transfer has completed and record it as paid?'
+                    : 'Mark this payout as failed? The reason will be added to the audit history.',
+            ),
+        )
+    ) {
+        return;
+    }
+
+    payoutStatusForm
+        .transform((data) => ({ ...data, status }))
+        .post(
+            `/admin/providers/${props.provider.id}/payouts/${payoutStatusForm.payout_id}/status`,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    payoutStatusForm.reset();
+                    payoutStatusForm.clearErrors();
+                },
+            },
+        );
+}
+
+function recordPayoutReturn(): void {
+    if (!payoutReturnForm.payout_id) return;
+    if (!window.confirm(translate('Record this returned transfer?'))) return;
+
+    payoutReturnForm.post(
+        `/admin/providers/${props.provider.id}/payouts/${payoutReturnForm.payout_id}/returns`,
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                payoutReturnForm
+                    .defaults({
+                        payout_id: '',
+                        amount: '',
+                        external_reference: '',
+                        reason: '',
+                        idempotency_key: crypto.randomUUID(),
+                    })
+                    .reset()
+                    .clearErrors();
+            },
+        },
+    );
+}
 </script>
 
 <template>
     <MarketplaceLayout :title="provider.name ?? 'Provider'">
-        <Link href="/admin/providers" class="hs-link text-sm"
-            >All providers</Link
-        >
+        <Link href="/admin/providers" class="hs-link text-sm">{{
+            $t('All providers')
+        }}</Link>
 
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <h1 class="hs-h1">{{ provider.name }}</h1>
@@ -114,15 +245,17 @@ function settleCommission(): void {
 
         <div class="mt-4 grid gap-6 lg:grid-cols-2">
             <section class="hs-card p-5">
-                <h2 class="hs-h2">Details</h2>
+                <h2 class="hs-h2">{{ $t('Details') }}</h2>
                 <dl class="mt-3 grid grid-cols-[9rem_1fr] gap-y-2 text-sm">
-                    <dt class="hs-muted">Email</dt>
+                    <dt class="hs-muted">{{ $t('Email') }}</dt>
                     <dd>{{ provider.email }}</dd>
-                    <dt class="hs-muted">Phone</dt>
+                    <dt class="hs-muted">{{ $t('Phone') }}</dt>
                     <dd>{{ provider.phone ?? '—' }}</dd>
-                    <dt class="hs-muted">Experience</dt>
-                    <dd>{{ provider.experience_years ?? '—' }} years</dd>
-                    <dt class="hs-muted">NID</dt>
+                    <dt class="hs-muted">{{ $t('Experience') }}</dt>
+                    <dd>
+                        {{ provider.experience_years ?? '—' }} {{ $t('years') }}
+                    </dd>
+                    <dt class="hs-muted">{{ $t('NID') }}</dt>
                     <dd>
                         {{
                             provider.nid_last4
@@ -130,7 +263,7 @@ function settleCommission(): void {
                                 : 'Not submitted'
                         }}
                     </dd>
-                    <dt class="hs-muted">Submitted</dt>
+                    <dt class="hs-muted">{{ $t('Submitted') }}</dt>
                     <dd>
                         {{
                             provider.submitted_at
@@ -138,7 +271,7 @@ function settleCommission(): void {
                                 : '—'
                         }}
                     </dd>
-                    <dt class="hs-muted">Last review</dt>
+                    <dt class="hs-muted">{{ $t('Last review') }}</dt>
                     <dd>
                         {{
                             provider.reviewed_at
@@ -146,30 +279,30 @@ function settleCommission(): void {
                                 : '—'
                         }}
                     </dd>
-                    <dt class="hs-muted">Rating</dt>
+                    <dt class="hs-muted">{{ $t('Rating') }}</dt>
                     <dd>{{ provider.avg_rating }}</dd>
-                    <dt class="hs-muted">Services</dt>
+                    <dt class="hs-muted">{{ $t('Services') }}</dt>
                     <dd>{{ provider.services.join(', ') || '—' }}</dd>
-                    <dt class="hs-muted">Areas</dt>
+                    <dt class="hs-muted">{{ $t('Areas') }}</dt>
                     <dd>{{ provider.areas.join(', ') || '—' }}</dd>
                 </dl>
                 <p v-if="provider.bio" class="mt-3 text-sm">
                     {{ provider.bio }}
                 </p>
                 <p v-if="provider.notes" class="hs-alert mt-3" data-tone="warn">
-                    Previous note: {{ provider.notes }}
+                    {{ $t('Previous note:') }} {{ provider.notes }}
                 </p>
             </section>
 
             <section class="hs-card h-fit p-5">
-                <h2 class="hs-h2">Verification decision</h2>
+                <h2 class="hs-h2">{{ $t('Verification decision') }}</h2>
                 <form
                     v-if="provider.next_statuses.length"
                     class="mt-3 grid gap-3"
                     @submit.prevent="submit"
                 >
                     <Field
-                        label="Change status to"
+                        :label="$t('Change status to')"
                         for-id="status"
                         :error="form.errors.status"
                     >
@@ -188,7 +321,7 @@ function settleCommission(): void {
                         </select>
                     </Field>
                     <Field
-                        label="Note (required to reject or suspend)"
+                        :label="$t('Note (required to reject or suspend)')"
                         for-id="notes"
                         :error="form.errors.notes"
                     >
@@ -205,28 +338,351 @@ function settleCommission(): void {
                         class="hs-btn hs-btn-primary"
                         :disabled="form.processing"
                     >
-                        Save decision
+                        {{ $t('Save decision') }}
                     </button>
                 </form>
                 <p v-else class="hs-muted mt-3 text-sm">
-                    No changes are available from this status.
+                    {{ $t('No changes are available from this status.') }}
                 </p>
                 <p class="hs-muted mt-3 text-xs">
-                    Approved providers can be assigned jobs. Suspended providers
-                    keep existing jobs but receive no new ones.
+                    {{
+                        $t(
+                            'Approved providers can be assigned jobs. Suspended providers keep existing jobs but receive no new ones.',
+                        )
+                    }}
                 </p>
             </section>
         </div>
 
         <section class="hs-card mt-6 p-5">
-            <h2 class="hs-h2">Commission settlement</h2>
+            <h2 class="hs-h2">{{ $t('Provider payouts') }}</h2>
             <p class="hs-muted mt-2 text-sm">
-                Net commission balance:
+                {{ $t('Available online earnings:') }}
+                <strong>{{
+                    formatMoney(payouts.available_amount, payouts.currency)
+                }}</strong>
+                ·
+                {{
+                    $t(':count eligible completed orders', {
+                        count: payouts.eligible_order_count,
+                    })
+                }}
+            </p>
+            <p class="hs-muted mt-1 text-sm">
+                {{
+                    $t(
+                        'Manual bank or mobile-money transfers only. Earnings are net of commission and refunds; keep a 7-day hold and block unresolved disputes or pending refunds.',
+                    )
+                }}
+            </p>
+
+            <form
+                class="mt-4 grid max-w-2xl gap-3 sm:grid-cols-3"
+                @submit.prevent="initiatePayout"
+            >
+                <Field
+                    :label="$t('Payout amount')"
+                    for-id="payout-amount"
+                    :error="payoutForm.errors.amount"
+                >
+                    <input
+                        id="payout-amount"
+                        v-model="payoutForm.amount"
+                        class="hs-input"
+                        inputmode="decimal"
+                        autocomplete="off"
+                    />
+                </Field>
+                <Field
+                    :label="$t('Transfer method')"
+                    for-id="payout-method"
+                    :error="payoutForm.errors.method"
+                >
+                    <select
+                        id="payout-method"
+                        v-model="payoutForm.method"
+                        class="hs-input"
+                    >
+                        <option value="bank_transfer">
+                            {{ $t('Bank transfer') }}
+                        </option>
+                        <option value="mobile_money">
+                            {{ $t('Mobile money') }}
+                        </option>
+                    </select>
+                </Field>
+                <div class="flex items-end">
+                    <button
+                        type="submit"
+                        class="hs-btn hs-btn-primary"
+                        :disabled="
+                            payoutForm.processing ||
+                            !payoutForm.amount ||
+                            payouts.available_amount === '0.00'
+                        "
+                    >
+                        {{ $t('Queue payout') }}
+                    </button>
+                </div>
+            </form>
+
+            <div v-if="payouts.records.data.length" class="hs-table-wrap mt-5">
+                <table class="hs-table">
+                    <thead>
+                        <tr>
+                            <th>{{ $t('Date') }}</th>
+                            <th>{{ $t('Amount') }}</th>
+                            <th>{{ $t('Method') }}</th>
+                            <th>{{ $t('Status') }}</th>
+                            <th>{{ $t('Reference / audit history') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="payout in payouts.records.data"
+                            :key="payout.id"
+                        >
+                            <td>{{ formatDateTime(payout.created_at) }}</td>
+                            <td>
+                                {{
+                                    formatMoney(payout.amount, payout.currency)
+                                }}
+                                <span
+                                    v-if="payout.returned_amount !== '0.00'"
+                                    class="hs-muted block text-xs"
+                                >
+                                    {{ $t('Returned:') }}
+                                    {{
+                                        formatMoney(
+                                            payout.returned_amount,
+                                            payout.currency,
+                                        )
+                                    }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ $t(payout.method.replaceAll('_', ' ')) }}
+                            </td>
+                            <td>{{ $t(payout.status) }}</td>
+                            <td>
+                                <span>{{
+                                    payout.external_reference ?? '—'
+                                }}</span>
+                                <details class="mt-1 text-xs">
+                                    <summary class="hs-link cursor-pointer">
+                                        {{ $t('Audit history') }}
+                                    </summary>
+                                    <ul class="mt-1 space-y-1">
+                                        <li
+                                            v-for="(
+                                                event, index
+                                            ) in payout.events"
+                                            :key="`${payout.id}-${index}`"
+                                        >
+                                            {{ $t(event.type) }} ·
+                                            {{ event.actor ?? '—' }} ·
+                                            {{
+                                                formatDateTime(event.created_at)
+                                            }}
+                                            <span v-if="event.reference">
+                                                · {{ event.reference }}
+                                            </span>
+                                            <span v-if="event.note">
+                                                · {{ event.note }}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </details>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <Pagination :links="payouts.records.links" />
+            </div>
+            <p v-else class="hs-muted mt-4 text-sm">
+                {{ $t('No provider payouts have been recorded.') }}
+            </p>
+
+            <div
+                class="mt-5 grid gap-5 border-t border-[var(--hs-border)] pt-5 lg:grid-cols-2"
+            >
+                <div class="grid gap-3">
+                    <h3 class="hs-h2">
+                        {{ $t('Complete or fail pending payout') }}
+                    </h3>
+                    <Field
+                        :label="$t('Pending payout')"
+                        for-id="payout-status-id"
+                        :error="payoutStatusForm.errors.payout_id"
+                    >
+                        <select
+                            id="payout-status-id"
+                            v-model="payoutStatusForm.payout_id"
+                            class="hs-input"
+                        >
+                            <option value="">
+                                {{ $t('Select a payout') }}
+                            </option>
+                            <option
+                                v-for="payout in payouts.records.data.filter(
+                                    (item) => item.status === 'pending',
+                                )"
+                                :key="payout.id"
+                                :value="String(payout.id)"
+                            >
+                                #{{ payout.id }} ·
+                                {{
+                                    formatMoney(payout.amount, payout.currency)
+                                }}
+                            </option>
+                        </select>
+                    </Field>
+                    <Field
+                        :label="$t('Bank or mobile-money receipt/reference')"
+                        for-id="payout-external-reference"
+                        :error="payoutStatusForm.errors.external_reference"
+                    >
+                        <input
+                            id="payout-external-reference"
+                            v-model="payoutStatusForm.external_reference"
+                            class="hs-input"
+                            maxlength="120"
+                        />
+                    </Field>
+                    <Field
+                        :label="$t('Failure reason (required when failing)')"
+                        for-id="payout-failure-reason"
+                        :error="payoutStatusForm.errors.reason"
+                    >
+                        <input
+                            id="payout-failure-reason"
+                            v-model="payoutStatusForm.reason"
+                            class="hs-input"
+                            maxlength="1000"
+                        />
+                    </Field>
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="
+                                payoutStatusForm.processing ||
+                                !payoutStatusForm.payout_id
+                            "
+                            @click="updatePayout('paid')"
+                        >
+                            {{ $t('Mark as paid') }}
+                        </button>
+                        <button
+                            type="button"
+                            class="hs-btn"
+                            :disabled="
+                                payoutStatusForm.processing ||
+                                !payoutStatusForm.payout_id
+                            "
+                            @click="updatePayout('failed')"
+                        >
+                            {{ $t('Mark as failed') }}
+                        </button>
+                    </div>
+                </div>
+
+                <form
+                    class="grid content-start gap-3"
+                    @submit.prevent="recordPayoutReturn"
+                >
+                    <h3 class="hs-h2">{{ $t('Record returned payout') }}</h3>
+                    <Field
+                        :label="$t('Paid payout')"
+                        for-id="returned-payout-id"
+                        :error="payoutReturnForm.errors.payout_id"
+                    >
+                        <select
+                            id="returned-payout-id"
+                            v-model="payoutReturnForm.payout_id"
+                            class="hs-input"
+                        >
+                            <option value="">
+                                {{ $t('Select a payout') }}
+                            </option>
+                            <option
+                                v-for="payout in payouts.records.data.filter(
+                                    (item) =>
+                                        item.status === 'paid' &&
+                                        item.returned_amount !== item.amount,
+                                )"
+                                :key="payout.id"
+                                :value="String(payout.id)"
+                            >
+                                #{{ payout.id }} ·
+                                {{
+                                    formatMoney(payout.amount, payout.currency)
+                                }}
+                            </option>
+                        </select>
+                    </Field>
+                    <Field
+                        :label="$t('Returned amount')"
+                        for-id="payout-return-amount"
+                        :error="payoutReturnForm.errors.amount"
+                    >
+                        <input
+                            id="payout-return-amount"
+                            v-model="payoutReturnForm.amount"
+                            class="hs-input"
+                            inputmode="decimal"
+                        />
+                    </Field>
+                    <Field
+                        :label="$t('Return reference')"
+                        for-id="payout-return-reference"
+                        :error="payoutReturnForm.errors.external_reference"
+                    >
+                        <input
+                            id="payout-return-reference"
+                            v-model="payoutReturnForm.external_reference"
+                            class="hs-input"
+                            maxlength="120"
+                        />
+                    </Field>
+                    <Field
+                        :label="$t('Reason')"
+                        for-id="payout-return-reason"
+                        :error="payoutReturnForm.errors.reason"
+                    >
+                        <input
+                            id="payout-return-reason"
+                            v-model="payoutReturnForm.reason"
+                            class="hs-input"
+                            maxlength="1000"
+                        />
+                    </Field>
+                    <button
+                        type="submit"
+                        class="hs-btn"
+                        :disabled="
+                            payoutReturnForm.processing ||
+                            !payoutReturnForm.payout_id
+                        "
+                    >
+                        {{ $t('Record returned amount') }}
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="hs-card mt-6 p-5">
+            <h2 class="hs-h2">{{ $t('Commission settlement') }}</h2>
+            <p class="hs-muted mt-2 text-sm">
+                {{ $t('Net commission balance:') }}
                 <strong>{{
                     formatMoney(wallet.balance_due, wallet.currency)
                 }}</strong>
-                · A positive balance is owed to the platform; a negative balance
-                is commission credit from refunds.
+                {{
+                    $t(
+                        '· A positive balance is owed to the platform; a negative balance is commission credit from refunds.',
+                    )
+                }}
             </p>
 
             <form
@@ -235,7 +691,7 @@ function settleCommission(): void {
                 @submit.prevent="settleCommission"
             >
                 <Field
-                    label="Amount received"
+                    :label="$t('Amount received')"
                     for-id="settlement-amount"
                     :error="settlementForm.errors.amount"
                     hint="Partial payments are allowed, up to the outstanding balance."
@@ -249,7 +705,7 @@ function settleCommission(): void {
                     />
                 </Field>
                 <Field
-                    label="Payment method"
+                    :label="$t('Payment method')"
                     for-id="settlement-method"
                     :error="settlementForm.errors.method"
                 >
@@ -258,13 +714,17 @@ function settleCommission(): void {
                         v-model="settlementForm.method"
                         class="hs-input"
                     >
-                        <option value="cash">Cash</option>
-                        <option value="bank_transfer">Bank transfer</option>
-                        <option value="mobile_money">Mobile money</option>
+                        <option value="cash">{{ $t('Cash') }}</option>
+                        <option value="bank_transfer">
+                            {{ $t('Bank transfer') }}
+                        </option>
+                        <option value="mobile_money">
+                            {{ $t('Mobile money') }}
+                        </option>
                     </select>
                 </Field>
                 <Field
-                    label="External transaction reference"
+                    :label="$t('External transaction reference')"
                     for-id="settlement-reference"
                     :error="settlementForm.errors.external_reference"
                     :hint="
@@ -289,25 +749,25 @@ function settleCommission(): void {
                             settlementForm.processing || !settlementForm.amount
                         "
                     >
-                        Record settlement
+                        {{ $t('Record settlement') }}
                     </button>
                 </div>
             </form>
             <p v-else class="hs-muted mt-3 text-sm">
-                There is no outstanding commission to settle.
+                {{ $t('There is no outstanding commission to settle.') }}
             </p>
 
-            <h3 class="hs-h2 mt-6">Wallet ledger</h3>
+            <h3 class="hs-h2 mt-6">{{ $t('Wallet ledger') }}</h3>
             <div v-if="wallet.transactions.data.length" class="mt-3">
                 <div class="hs-table-wrap">
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Entry</th>
-                                <th>Reference</th>
-                                <th>Recorded by</th>
-                                <th>Date</th>
-                                <th class="text-right">Amount</th>
+                                <th>{{ $t('Entry') }}</th>
+                                <th>{{ $t('Reference') }}</th>
+                                <th>{{ $t('Recorded by') }}</th>
+                                <th>{{ $t('Date') }}</th>
+                                <th class="text-right">{{ $t('Amount') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -363,7 +823,7 @@ function settleCommission(): void {
                 <Pagination :links="wallet.transactions.links" />
             </div>
             <p v-else class="hs-muted mt-2 text-sm">
-                No wallet entries have been recorded.
+                {{ $t('No wallet entries have been recorded.') }}
             </p>
         </section>
     </MarketplaceLayout>

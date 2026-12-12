@@ -17,7 +17,7 @@ class EnsureAccountActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')
-                ->withErrors(['email' => 'This account has been deactivated.']);
+                ->withErrors(['email' => __('This account has been deactivated.')]);
         }
 
         return $next($request);

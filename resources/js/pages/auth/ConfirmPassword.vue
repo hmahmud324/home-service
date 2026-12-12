@@ -25,7 +25,7 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Confirm password — KariGor" />
+    <Head :title="$t('Confirm password — KariGor')" />
 
     <div
         class="mb-5 flex items-center gap-3 rounded-lg border border-[var(--hs-line)] bg-[var(--hs-green-soft)]/50 p-3.5 text-sm"
@@ -34,8 +34,11 @@ defineOptions({
             <LockKeyhole class="h-4 w-4" aria-hidden="true" />
         </span>
         <p class="hs-muted leading-snug">
-            We ask for confirmation before changing passkeys, two-factor
-            authentication, or account security.
+            {{
+                $t(
+                    'We ask for confirmation before changing passkeys, two-factor authentication, or account security.',
+                )
+            }}
         </p>
     </div>
 
@@ -45,7 +48,7 @@ defineOptions({
             options: confirmOptions(),
             submit: confirmStore(),
         }"
-        label="Confirm with passkey"
+        :label="$t('Confirm with passkey')"
         loading-label="Confirming..."
         separator="Or confirm with password"
     />
@@ -58,14 +61,14 @@ defineOptions({
     >
         <div class="grid gap-4">
             <div class="grid gap-1.5">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{{ $t('Password') }}</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     class="h-10"
                     required
                     autocomplete="current-password"
-                    placeholder="Enter your current password"
+                    :placeholder="$t('Enter your current password')"
                     autofocus
                 />
 
@@ -78,7 +81,7 @@ defineOptions({
                 data-test="confirm-password-button"
             >
                 <Spinner v-if="processing" />
-                Confirm password
+                {{ $t('Confirm password') }}
             </Button>
         </div>
     </Form>

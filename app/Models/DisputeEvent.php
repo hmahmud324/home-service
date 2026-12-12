@@ -26,7 +26,7 @@ class DisputeEvent extends Model
     /** @return BelongsTo<User, $this> */
     public function actor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'actor_admin_id');
+        return $this->belongsTo(User::class, 'actor_user_id');
     }
 
     /** @return BelongsTo<User, $this> */

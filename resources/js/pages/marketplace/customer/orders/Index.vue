@@ -20,15 +20,15 @@ const tabs = [
 </script>
 
 <template>
-    <MarketplaceLayout title="My orders">
+    <MarketplaceLayout :title="$t('My orders')">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="hs-h1">My orders</h1>
-            <Link href="/book" class="hs-btn hs-btn-accent"
-                >Book a service</Link
-            >
+            <h1 class="hs-h1">{{ $t('My orders') }}</h1>
+            <Link href="/book" class="hs-btn hs-btn-accent">{{
+                $t('Book a service')
+            }}</Link>
         </div>
 
-        <nav class="hs-nav mt-4" aria-label="Order filters">
+        <nav class="hs-nav mt-4" :aria-label="$t('Order filters')">
             <Link
                 v-for="t in tabs"
                 :key="t.key"
@@ -52,11 +52,11 @@ const tabs = [
                 <table class="hs-table">
                     <thead>
                         <tr>
-                            <th>Order</th>
-                            <th>When</th>
-                            <th>Provider</th>
-                            <th>Status</th>
-                            <th class="text-right">Total</th>
+                            <th>{{ $t('Order') }}</th>
+                            <th>{{ $t('When') }}</th>
+                            <th>{{ $t('Provider') }}</th>
+                            <th>{{ $t('Status') }}</th>
+                            <th class="text-right">{{ $t('Total') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -92,7 +92,7 @@ const tabs = [
         <EmptyState
             v-else
             class="mt-4"
-            title="No orders here"
+            :title="$t('No orders here')"
             hint="Bookings you make will appear in this list."
         />
 

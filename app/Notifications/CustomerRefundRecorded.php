@@ -38,21 +38,24 @@ class CustomerRefundRecorded extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject($this->title())
-            ->greeting('Hello,')
+            ->greeting(__('Hello,'))
             ->line($this->message())
-            ->line('Order: '.$this->order->order_number)
-            ->action('View your order', url('/customer/orders/'.$this->order->order_number))
-            ->line('Contact support if you did not receive this refund.');
+            ->line(__('Order:').' '.$this->order->order_number)
+            ->action(__('View your order'), url('/customer/orders/'.$this->order->order_number))
+            ->line(__('Contact support if you did not receive this refund.'));
     }
 
     private function title(): string
     {
-        return "Cash refund recorded: {$this->order->order_number}";
+        return __('Cash refund recorded: :number', ['number' => $this->order->order_number]);
     }
 
     private function message(): string
     {
-        return "A cash refund of {$this->amount} ".config('marketplace.currency')
-            ." was recorded for order {$this->order->order_number}. The provider returns cash outside the app.";
+        return __('A cash refund of :amount :currency was recorded for order :number. The provider returns cash outside the app.', [
+            'amount' => $this->amount,
+            'currency' => config('marketplace.currency'),
+            'number' => $this->order->order_number,
+        ]);
     }
 }

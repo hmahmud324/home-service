@@ -9,7 +9,10 @@ import StatusBadge from '@/components/marketplace/StatusBadge.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import type { OrderDetail, SharedProps } from '@/types/marketplace';
 
-const props = defineProps<{ order: OrderDetail }>();
+const props = defineProps<{
+    order: OrderDetail;
+    can_submit_dispute: boolean;
+}>();
 
 const page = usePage();
 const timezone = computed(
@@ -24,6 +27,11 @@ const paying = ref(false);
 const reviewForm = useForm({
     rating: 5,
     comment: '',
+});
+const disputeForm = useForm({
+    category: '',
+    description: '',
+    evidence: [] as File[],
 });
 
 function cancel(): void {
@@ -47,6 +55,19 @@ function submitReview(): void {
     });
 }
 
+function updateEvidence(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    disputeForm.evidence = input.files ? Array.from(input.files) : [];
+}
+
+function submitDispute(): void {
+    disputeForm.post(`/customer/orders/${props.order.order_number}/disputes`, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => disputeForm.reset(),
+    });
+}
+
 function payOnline(): void {
     router.post(
         `/customer/orders/${props.order.order_number}/payment`,
@@ -62,7 +83,9 @@ function payOnline(): void {
 
 <template>
     <MarketplaceLayout :title="`Order ${order.order_number}`">
-        <Link href="/customer/orders" class="hs-link text-sm">All orders</Link>
+        <Link href="/customer/orders" class="hs-link text-sm">{{
+            $t('All orders')
+        }}</Link>
 
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <h1 class="hs-h1">{{ order.order_number }}</h1>
@@ -79,9 +102,10 @@ function payOnline(): void {
                 <OrderSummary :order="order" />
 
                 <section v-if="order.review" class="hs-card p-5">
-                    <h2 class="hs-h2">Your review</h2>
+                    <h2 class="hs-h2">{{ $t('Your review') }}</h2>
                     <p class="mt-2">
-                        Rating: {{ order.review.rating }} out of 5
+                        {{ $t('Rating:') }} {{ order.review.rating }}
+                        {{ $t('out of 5') }}
                     </p>
                     <p v-if="order.review.comment" class="mt-2 text-sm">
                         {{ order.review.comment }}
@@ -89,13 +113,13 @@ function payOnline(): void {
                 </section>
 
                 <section v-else-if="order.can_review" class="hs-card p-5">
-                    <h2 class="hs-h2">Review this service</h2>
+                    <h2 class="hs-h2">{{ $t('Review this service') }}</h2>
                     <form
                         class="mt-3 grid gap-3"
                         @submit.prevent="submitReview"
                     >
                         <Field
-                            label="Rating"
+                            :label="$t('Rating')"
                             for-id="review-rating"
                             :error="reviewForm.errors.rating"
                         >
@@ -109,12 +133,12 @@ function payOnline(): void {
                                     :key="rating"
                                     :value="rating"
                                 >
-                                    {{ rating }} out of 5
+                                    {{ rating }} {{ $t('out of 5') }}
                                 </option>
                             </select>
                         </Field>
                         <Field
-                            label="Comment (optional)"
+                            :label="$t('Comment (optional)')"
                             for-id="review-comment"
                             :error="reviewForm.errors.comment"
                             hint="Up to 2,000 characters."
@@ -132,13 +156,83 @@ function payOnline(): void {
                             class="hs-btn hs-btn-primary"
                             :disabled="reviewForm.processing"
                         >
-                            Submit review
+                            {{ $t('Submit review') }}
+                        </button>
+                    </form>
+                </section>
+
+                <section v-if="props.can_submit_dispute" class="hs-card p-5">
+                    <h2 class="hs-h2">
+                        {{ $t('Report an issue with this order') }}
+                    </h2>
+                    <p class="hs-muted mt-2 text-sm">
+                        {{
+                            $t(
+                                'Submit within 7 days after completion. Your report will be reviewed by an administrator.',
+                            )
+                        }}
+                    </p>
+                    <form
+                        class="mt-3 grid gap-3"
+                        @submit.prevent="submitDispute"
+                    >
+                        <Field
+                            :label="$t('Issue category')"
+                            for-id="dispute-category"
+                            :error="disputeForm.errors.category"
+                        >
+                            <input
+                                id="dispute-category"
+                                v-model="disputeForm.category"
+                                class="hs-input"
+                                maxlength="80"
+                                required
+                            />
+                        </Field>
+                        <Field
+                            :label="$t('Describe the issue')"
+                            for-id="dispute-description"
+                            :error="disputeForm.errors.description"
+                        >
+                            <textarea
+                                id="dispute-description"
+                                v-model="disputeForm.description"
+                                class="hs-input"
+                                rows="5"
+                                maxlength="5000"
+                                required
+                            />
+                        </Field>
+                        <Field
+                            :label="$t('Evidence images (optional)')"
+                            for-id="dispute-evidence"
+                            :error="
+                                disputeForm.errors.evidence ??
+                                disputeForm.errors['evidence.0']
+                            "
+                            hint="Up to 5 JPEG, PNG or WebP images, 5 MB each."
+                        >
+                            <input
+                                id="dispute-evidence"
+                                class="hs-input"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                @change="updateEvidence"
+                            />
+                        </Field>
+                        <button
+                            type="submit"
+                            class="hs-btn hs-btn-primary"
+                            :disabled="disputeForm.processing"
+                        >
+                            {{ $t('Submit dispute') }}
                         </button>
                     </form>
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Service address</h2>
+                    <h2 class="hs-h2">{{ $t('Service address') }}</h2>
                     <p class="mt-2">
                         {{ order.address.address_line
                         }}<span v-if="order.address.unit"
@@ -148,18 +242,19 @@ function payOnline(): void {
                     <p class="hs-muted text-sm">
                         {{ order.address.area
                         }}<span v-if="order.address.landmark">
-                            · near {{ order.address.landmark }}</span
+                            {{ $t('· near') }}
+                            {{ order.address.landmark }}</span
                         >
                     </p>
                     <p v-if="order.customer_notes" class="mt-2 text-sm">
-                        Your notes: {{ order.customer_notes }}
+                        {{ $t('Your notes:') }} {{ order.customer_notes }}
                     </p>
                 </section>
             </div>
 
             <div class="grid h-fit gap-6">
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Payment</h2>
+                    <h2 class="hs-h2">{{ $t('Payment') }}</h2>
                     <p class="hs-muted mt-2 text-sm">
                         {{
                             order.payment_method === 'sslcommerz'
@@ -168,7 +263,7 @@ function payOnline(): void {
                         }}
                     </p>
                     <p v-if="order.payment" class="mt-1 text-sm">
-                        Status: {{ order.payment.status }}
+                        {{ $t('Status:') }} {{ order.payment.status }}
                     </p>
                     <p
                         v-if="
@@ -177,7 +272,11 @@ function payOnline(): void {
                         "
                         class="hs-muted mt-2 text-sm"
                     >
-                        Complete payment within 15 minutes to keep this booking.
+                        {{
+                            $t(
+                                'Complete payment within 15 minutes to keep this booking.',
+                            )
+                        }}
                     </p>
                     <button
                         v-if="order.abilities.pay_online"
@@ -195,36 +294,40 @@ function payOnline(): void {
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Provider</h2>
+                    <h2 class="hs-h2">{{ $t('Provider') }}</h2>
                     <p v-if="order.provider" class="mt-2">
                         {{ order.provider.name }}
                         <span class="hs-muted text-sm"
-                            >· rating {{ order.provider.avg_rating }}</span
+                            >{{ $t('· rating') }}
+                            {{ order.provider.avg_rating }}</span
                         >
                     </p>
                     <p v-else class="hs-muted mt-2 text-sm">
-                        A provider has not been assigned yet. We will update
-                        this page.
+                        {{
+                            $t(
+                                'A provider has not been assigned yet. We will update this page.',
+                            )
+                        }}
                     </p>
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Progress</h2>
+                    <h2 class="hs-h2">{{ $t('Progress') }}</h2>
                     <OrderTimeline
                         class="mt-3"
                         :entries="order.timeline"
                         :timezone="timezone"
                     />
                     <p v-if="order.cancellation_reason" class="mt-2 text-sm">
-                        Reason: {{ order.cancellation_reason }}
+                        {{ $t('Reason:') }} {{ order.cancellation_reason }}
                     </p>
                 </section>
 
                 <section v-if="order.abilities.cancel" class="hs-card p-5">
-                    <h2 class="hs-h2">Need to cancel?</h2>
-                    <label class="hs-label mt-3" for="reason"
-                        >Reason (optional)</label
-                    >
+                    <h2 class="hs-h2">{{ $t('Need to cancel?') }}</h2>
+                    <label class="hs-label mt-3" for="reason">{{
+                        $t('Reason (optional)')
+                    }}</label>
                     <input
                         id="reason"
                         v-model="reason"
@@ -237,7 +340,7 @@ function payOnline(): void {
                         :disabled="cancelling"
                         @click="cancel"
                     >
-                        Cancel booking
+                        {{ $t('Cancel booking') }}
                     </button>
                 </section>
             </div>

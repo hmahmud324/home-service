@@ -25,24 +25,28 @@ const passwordInput = useTemplateRef('passwordInput');
     <div class="space-y-6">
         <Heading
             variant="small"
-            title="Close account"
+            :title="$t('Close account')"
             description="Close your account and review what happens to your marketplace records."
         />
         <div
             class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
         >
             <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
-                <p class="font-medium">Warning</p>
+                <p class="font-medium">{{ $t('Warning') }}</p>
                 <p class="text-sm">
-                    This cannot be undone. Accounts with marketplace history are
-                    deactivated and retained; accounts without history are
-                    deleted.
+                    {{
+                        $t(
+                            'This cannot be undone. Accounts with marketplace history are deactivated and retained; accounts without history are deleted.',
+                        )
+                    }}
                 </p>
             </div>
             <Dialog>
                 <DialogTrigger as-child>
-                    <Button variant="destructive" data-test="delete-user-button"
-                        >Delete account</Button
+                    <Button
+                        variant="destructive"
+                        data-test="delete-user-button"
+                        >{{ $t('Delete account') }}</Button
                     >
                 </DialogTrigger>
                 <DialogContent>
@@ -57,30 +61,29 @@ const passwordInput = useTemplateRef('passwordInput');
                         v-slot="{ errors, processing, reset, clearErrors }"
                     >
                         <DialogHeader class="space-y-3">
-                            <DialogTitle
-                                >Are you sure you want to close your
-                                account?</DialogTitle
-                            >
+                            <DialogTitle>{{
+                                $t(
+                                    'Are you sure you want to close your account?',
+                                )
+                            }}</DialogTitle>
                             <DialogDescription>
-                                Closing your account disables your login. Active
-                                bookings or an outstanding provider balance must
-                                be resolved first. If marketplace history
-                                exists, your account details and related records
-                                will be retained to preserve the audit trail;
-                                otherwise, the account is permanently deleted.
-                                Enter your password to continue.
+                                {{
+                                    $t(
+                                        'Closing your account disables your login. Active bookings or an outstanding provider balance must be resolved first. If marketplace history exists, your account details and related records will be retained to preserve the audit trail; otherwise, the account is permanently deleted. Enter your password to continue.',
+                                    )
+                                }}
                             </DialogDescription>
                         </DialogHeader>
 
                         <div class="grid gap-2">
-                            <Label for="password" class="sr-only"
-                                >Password</Label
-                            >
+                            <Label for="password" class="sr-only">{{
+                                $t('Password')
+                            }}</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 ref="passwordInput"
-                                placeholder="Password"
+                                :placeholder="$t('Password')"
                             />
                             <InputError :message="errors.password" />
                             <InputError
@@ -106,7 +109,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                         }
                                     "
                                 >
-                                    Cancel
+                                    {{ $t('Cancel') }}
                                 </Button>
                             </DialogClose>
 
@@ -116,7 +119,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                 :disabled="processing"
                                 data-test="confirm-delete-user-button"
                             >
-                                Close account
+                                {{ $t('Close account') }}
                             </Button>
                         </DialogFooter>
                     </Form>

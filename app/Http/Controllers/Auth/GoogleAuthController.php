@@ -23,7 +23,7 @@ class GoogleAuthController
     public function redirect(): SymfonyRedirectResponse
     {
         if (! $this->googleIsConfigured()) {
-            return $this->loginError('Google sign-in is not configured yet.');
+            return $this->loginError(__('Google sign-in is not configured yet.'));
         }
 
         return Socialite::driver('google')->redirect();
@@ -32,21 +32,21 @@ class GoogleAuthController
     public function callback(Request $request): RedirectResponse
     {
         if (! $this->googleIsConfigured()) {
-            return $this->loginError('Google sign-in is not configured yet.');
+            return $this->loginError(__('Google sign-in is not configured yet.'));
         }
 
         if ($request->filled('error')) {
-            return $this->loginError('Google sign-in was cancelled or denied.');
+            return $this->loginError(__('Google sign-in was cancelled or denied.'));
         }
 
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (InvalidStateException) {
-            return $this->loginError('Google sign-in could not be verified. Please try again.');
+            return $this->loginError(__('Google sign-in could not be verified. Please try again.'));
         }
 
         if (! $googleUser instanceof AbstractUser) {
-            return $this->loginError('Google returned an unsupported account response.');
+            return $this->loginError(__('Google returned an unsupported account response.'));
         }
 
         $googleId = $googleUser->getId();
@@ -57,7 +57,7 @@ class GoogleAuthController
             || ! is_string($email)
             || ! filter_var($email, FILTER_VALIDATE_EMAIL)
             || ($profile['email_verified'] ?? false) !== true) {
-            return $this->loginError('Google did not provide a verified email address.');
+            return $this->loginError(__('Google did not provide a verified email address.'));
         }
 
         $email = Str::lower($email);
@@ -67,13 +67,13 @@ class GoogleAuthController
             $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
             if ($user && $user->google_id !== null && $user->google_id !== $googleId) {
-                return $this->loginError('This Google account cannot be linked to that email address.');
+                return $this->loginError(__('This Google account cannot be linked to that email address.'));
             }
         }
 
         if ($user) {
             if (! $user->is_active) {
-                return $this->loginError('This account is unavailable.');
+                return $this->loginError(__('This account is unavailable.'));
             }
 
             if ($user->google_id === null) {
@@ -117,7 +117,7 @@ class GoogleAuthController
         if (! $registration || $registration['started_at'] < now()->subMinutes(10)->timestamp) {
             $request->session()->forget('google_registration');
 
-            return $this->loginError('Your Google sign-up expired. Please start again.');
+            return $this->loginError(__('Your Google sign-up expired. Please start again.'));
         }
 
         return Inertia::render('auth/GooglePhone', [
@@ -132,7 +132,7 @@ class GoogleAuthController
         if (! $registration || $registration['started_at'] < now()->subMinutes(10)->timestamp) {
             $request->session()->forget('google_registration');
 
-            return $this->loginError('Your Google sign-up expired. Please start again.');
+            return $this->loginError(__('Your Google sign-up expired. Please start again.'));
         }
 
         $request->merge([

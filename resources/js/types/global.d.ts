@@ -1,5 +1,6 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { translate } from '@/lib/i18n';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -34,5 +35,6 @@ declare module 'vue' {
         $inertia: typeof Router;
         $page: Page;
         $headManager: ReturnType<typeof createHeadManager>;
+        $t: typeof translate;
     }
 }

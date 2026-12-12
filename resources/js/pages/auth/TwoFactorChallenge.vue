@@ -51,7 +51,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 </script>
 
 <template>
-    <Head title="Two-factor authentication — KariGor" />
+    <Head :title="$t('Two-factor authentication — KariGor')" />
 
     <div class="space-y-5">
         <div
@@ -86,7 +86,9 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 <div
                     class="flex flex-col items-center justify-center space-y-3 text-center"
                 >
-                    <Label for="otp" class="sr-only">Authentication code</Label>
+                    <Label for="otp" class="sr-only">{{
+                        $t('Authentication code')
+                    }}</Label>
                     <div class="flex w-full items-center justify-center">
                         <InputOTP
                             id="otp"
@@ -112,12 +114,12 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     :disabled="processing"
                 >
                     <Spinner v-if="processing" />
-                    Continue
+                    {{ $t('Continue') }}
                 </Button>
                 <div
                     class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
                 >
-                    <span>Or you can </span>
+                    <span>{{ $t('Or you can') }} </span>
                     <button
                         type="button"
                         class="font-semibold text-[var(--hs-green)] underline underline-offset-4 hover:opacity-85"
@@ -137,12 +139,12 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 #default="{ errors, processing, clearErrors }"
             >
                 <div class="grid gap-1.5">
-                    <Label for="recovery_code">Recovery code</Label>
+                    <Label for="recovery_code">{{ $t('Recovery code') }}</Label>
                     <Input
                         id="recovery_code"
                         name="recovery_code"
                         type="text"
-                        placeholder="e.g. abcde-12345"
+                        :placeholder="$t('e.g. abcde-12345')"
                         class="h-10"
                         v-focus
                         required
@@ -155,13 +157,13 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     :disabled="processing"
                 >
                     <Spinner v-if="processing" />
-                    Continue
+                    {{ $t('Continue') }}
                 </Button>
 
                 <div
                     class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
                 >
-                    <span>Or you can </span>
+                    <span>{{ $t('Or you can') }} </span>
                     <button
                         type="button"
                         class="font-semibold text-[var(--hs-green)] underline underline-offset-4 hover:opacity-85"

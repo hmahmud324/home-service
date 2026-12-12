@@ -26,7 +26,7 @@ const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Reset password — KariGor" />
+    <Head :title="$t('Reset password — KariGor')" />
 
     <Form
         v-bind="update.form()"
@@ -36,7 +36,7 @@ const inputEmail = ref(props.email);
     >
         <div class="grid gap-4">
             <div class="grid gap-1.5">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('Email address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -50,27 +50,29 @@ const inputEmail = ref(props.email);
             </div>
 
             <div class="grid gap-1.5">
-                <Label for="password">New password</Label>
+                <Label for="password">{{ $t('New password') }}</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
                     class="h-10"
                     autofocus
-                    placeholder="Enter your new password"
+                    :placeholder="$t('Enter your new password')"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-1.5">
-                <Label for="password_confirmation">Confirm new password</Label>
+                <Label for="password_confirmation">{{
+                    $t('Confirm new password')
+                }}</Label>
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
                     class="h-10"
-                    placeholder="Re-enter your new password"
+                    :placeholder="$t('Re-enter your new password')"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -83,7 +85,7 @@ const inputEmail = ref(props.email);
                 data-test="reset-password-button"
             >
                 <Spinner v-if="processing" />
-                Reset password
+                {{ $t('Reset password') }}
             </Button>
         </div>
     </Form>

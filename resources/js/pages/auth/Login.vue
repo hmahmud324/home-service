@@ -34,7 +34,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in — KariGor" />
+    <Head :title="$t('Log in — KariGor')" />
 
     <div
         v-if="status"
@@ -61,7 +61,7 @@ defineProps<{
     >
         <div class="grid gap-4">
             <div class="grid gap-1.5">
-                <Label for="email">Email or phone number</Label>
+                <Label for="email">{{ $t('Email or phone number') }}</Label>
                 <Input
                     id="email"
                     type="text"
@@ -78,14 +78,14 @@ defineProps<{
 
             <div class="grid gap-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <Label for="password">Password</Label>
+                    <Label for="password">{{ $t('Password') }}</Label>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-xs font-medium text-[var(--hs-green)] no-underline hover:underline"
                         :tabindex="5"
                     >
-                        Forgot your password?
+                        {{ $t('Forgot your password?') }}
                     </TextLink>
                 </div>
                 <PasswordInput
@@ -94,7 +94,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Enter your password"
+                    :placeholder="$t('Enter your password')"
                     class="h-10"
                 />
                 <InputError :message="errors.password" />
@@ -106,7 +106,7 @@ defineProps<{
                     class="flex cursor-pointer items-center gap-2.5 text-sm font-normal"
                 >
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Keep me signed in</span>
+                    <span>{{ $t('Keep me signed in') }}</span>
                 </Label>
             </div>
 
@@ -118,7 +118,7 @@ defineProps<{
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                Log in
+                {{ $t('Log in') }}
             </Button>
         </div>
 
@@ -128,7 +128,7 @@ defineProps<{
                 aria-hidden="true"
             >
                 <span class="h-px flex-1 bg-[var(--hs-line)]" />
-                or
+                {{ $t('or') }}
                 <span class="h-px flex-1 bg-[var(--hs-line)]" />
             </div>
             <a
@@ -141,7 +141,7 @@ defineProps<{
                     aria-hidden="true"
                     >G</span
                 >
-                Continue with Google
+                {{ $t('Continue with Google') }}
             </a>
         </div>
 
@@ -150,19 +150,19 @@ defineProps<{
             class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
         >
             <p>
-                New to KariGor?
+                {{ $t('New to KariGor?') }}
                 <TextLink
                     :href="register()"
                     :tabindex="7"
                     class="font-semibold text-[var(--hs-green)]"
-                    >Create an account</TextLink
+                    >{{ $t('Create an account') }}</TextLink
                 >
             </p>
             <p class="mt-1.5 text-xs">
-                Are you a technician or service pro?
-                <Link href="/become-a-provider" class="hs-link"
-                    >Apply as a provider</Link
-                >
+                {{ $t('Are you a technician or service pro?') }}
+                <Link href="/become-a-provider" class="hs-link">{{
+                    $t('Apply as a provider')
+                }}</Link>
             </p>
         </div>
         <!-- @end-chisel-registration -->

@@ -254,12 +254,16 @@ function submit(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Book a service">
+    <MarketplaceLayout :title="$t('Book a service')">
         <div class="border-b border-[var(--hs-line)] pb-4">
-            <span class="hs-eyebrow">Booking Checkout</span>
-            <h1 class="hs-h1 mt-1">Book a service</h1>
+            <span class="hs-eyebrow">{{ $t('Booking Checkout') }}</span>
+            <h1 class="hs-h1 mt-1">{{ $t('Book a service') }}</h1>
             <p class="hs-muted mt-1 text-sm">
-                Pick your services, Dhaka address, and 2-hour arrival window.
+                {{
+                    $t(
+                        'Pick your services, Dhaka address, and 2-hour arrival window.',
+                    )
+                }}
             </p>
         </div>
 
@@ -268,10 +272,11 @@ function submit(): void {
             class="hs-alert mt-4"
             data-tone="warn"
         >
-            You need a saved address first.
-            <Link href="/customer/addresses" class="hs-link"
-                >Add an address</Link
-            >, then come back.
+            {{ $t('You need a saved address first.') }}
+            <Link href="/customer/addresses" class="hs-link">{{
+                $t('Add an address')
+            }}</Link
+            >{{ $t(', then come back.') }}
         </div>
 
         <form
@@ -283,7 +288,9 @@ function submit(): void {
 
                 <!-- 1. Choose services -->
                 <fieldset class="hs-card p-5">
-                    <legend class="hs-h2 px-1">1. Choose services</legend>
+                    <legend class="hs-h2 px-1">
+                        {{ $t('1. Choose services') }}
+                    </legend>
                     <p v-if="itemsError" class="hs-error" role="alert">
                         {{ itemsError }}
                     </p>
@@ -328,7 +335,7 @@ function submit(): void {
                                     >
                                         {{ formatMoney(s.base_price) }} +
                                         {{ formatMoney(s.visiting_fee) }}
-                                        visiting fee ·
+                                        {{ $t('visiting fee ·') }}
                                         {{
                                             formatDuration(
                                                 s.estimated_duration_minutes,
@@ -360,7 +367,8 @@ function submit(): void {
                                         />
                                     </button>
                                     <label :for="`qty-${s.id}`" class="sr-only"
-                                        >Quantity for {{ s.name }}</label
+                                        >{{ $t('Quantity for') }}
+                                        {{ s.name }}</label
                                     >
                                     <input
                                         :id="`qty-${s.id}`"
@@ -392,7 +400,7 @@ function submit(): void {
 
                 <!-- 2. Where -->
                 <fieldset class="hs-card p-5">
-                    <legend class="hs-h2 px-1">2. Where</legend>
+                    <legend class="hs-h2 px-1">{{ $t('2. Where') }}</legend>
                     <p
                         v-if="form.errors.customer_address_id"
                         class="hs-error"
@@ -440,34 +448,36 @@ function submit(): void {
                                 v-if="!a.serviceable"
                                 class="text-xs font-semibold text-[var(--hs-danger)]"
                             >
-                                Area not currently served
+                                {{ $t('Area not currently served') }}
                             </span>
                             <span
                                 v-else-if="a.is_default"
                                 class="text-[11px] font-semibold text-[var(--hs-green)]"
                             >
-                                Default address
+                                {{ $t('Default address') }}
                             </span>
                         </button>
                     </div>
                     <p v-else class="hs-muted mt-3 text-sm">
-                        No saved addresses yet.
-                        <Link href="/customer/addresses" class="hs-link"
-                            >Add an address</Link
-                        >
-                        to continue.
+                        {{ $t('No saved addresses yet.') }}
+                        <Link href="/customer/addresses" class="hs-link">{{
+                            $t('Add an address')
+                        }}</Link>
+                        {{ $t('to continue.') }}
                     </p>
                 </fieldset>
 
                 <!-- 3. When (Sheba-style date strip + slot pills) -->
                 <fieldset class="hs-card p-5">
-                    <legend class="hs-h2 px-1">3. When</legend>
+                    <legend class="hs-h2 px-1">{{ $t('3. When') }}</legend>
 
                     <div class="mt-3">
                         <div
                             class="flex flex-wrap items-center justify-between gap-2"
                         >
-                            <span class="hs-label mb-0">Select date</span>
+                            <span class="hs-label mb-0">{{
+                                $t('Select date')
+                            }}</span>
                             <label
                                 for="date"
                                 class="hs-muted inline-flex items-center gap-1.5 text-xs"
@@ -476,7 +486,7 @@ function submit(): void {
                                     class="h-3.5 w-3.5"
                                     aria-hidden="true"
                                 />
-                                <span>Or pick exact date:</span>
+                                <span>{{ $t('Or pick exact date:') }}</span>
                                 <input
                                     id="date"
                                     v-model="form.scheduled_date"
@@ -491,7 +501,7 @@ function submit(): void {
                         <div
                             class="mt-2.5 flex gap-2 overflow-x-auto pb-1.5"
                             role="group"
-                            aria-label="Quick date options"
+                            :aria-label="$t('Quick date options')"
                         >
                             <button
                                 v-for="chip in dateChips"
@@ -529,11 +539,13 @@ function submit(): void {
                     </div>
 
                     <div class="mt-5">
-                        <span class="hs-label">Select 2-hour time slot</span>
+                        <span class="hs-label">{{
+                            $t('Select 2-hour time slot')
+                        }}</span>
                         <div
                             class="mt-2 grid gap-2 sm:grid-cols-2"
                             role="group"
-                            aria-label="Time slots"
+                            :aria-label="$t('Time slots')"
                         >
                             <button
                                 v-for="t in timeSlots"
@@ -593,10 +605,12 @@ function submit(): void {
 
                 <!-- 4. Coupon & notes -->
                 <fieldset class="hs-card p-5">
-                    <legend class="hs-h2 px-1">4. Coupon and notes</legend>
+                    <legend class="hs-h2 px-1">
+                        {{ $t('4. Coupon and notes') }}
+                    </legend>
                     <div class="mt-3 grid gap-3">
                         <Field
-                            label="Coupon code (optional)"
+                            :label="$t('Coupon code (optional)')"
                             for-id="coupon"
                             :error="couponError ?? form.errors.coupon_code"
                         >
@@ -611,13 +625,15 @@ function submit(): void {
                                     class="hs-input pl-9"
                                     maxlength="40"
                                     autocomplete="off"
-                                    placeholder="Enter promo code if you have one"
+                                    :placeholder="
+                                        $t('Enter promo code if you have one')
+                                    "
                                     style="text-transform: uppercase"
                                 />
                             </div>
                         </Field>
                         <Field
-                            label="Notes for the provider (optional)"
+                            :label="$t('Notes for the provider (optional)')"
                             for-id="notes"
                             :error="form.errors.customer_notes"
                         >
@@ -627,7 +643,11 @@ function submit(): void {
                                 class="hs-input"
                                 rows="2"
                                 maxlength="500"
-                                placeholder="Gate instructions, floor number, or issue details"
+                                :placeholder="
+                                    $t(
+                                        'Gate instructions, floor number, or issue details',
+                                    )
+                                "
                             />
                         </Field>
                     </div>
@@ -638,10 +658,10 @@ function submit(): void {
                     class="hs-card p-5"
                 >
                     <legend class="hs-h2 px-1">
-                        5. Online payment contact
+                        {{ $t('5. Online payment contact') }}
                     </legend>
                     <Field
-                        label="Phone number for payment"
+                        :label="$t('Phone number for payment')"
                         for-id="payment-phone"
                         :error="form.errors.payment_phone"
                         hint="SSLCOMMERZ uses this number for the hosted checkout."
@@ -660,14 +680,17 @@ function submit(): void {
                 </fieldset>
             </div>
 
-            <aside class="h-fit lg:sticky lg:top-20" aria-label="Price summary">
+            <aside
+                class="h-fit lg:sticky lg:top-20"
+                :aria-label="$t('Price summary')"
+            >
                 <div class="hs-card p-5">
                     <div class="flex items-center justify-between gap-2">
-                        <h2 class="hs-h2">Price summary</h2>
+                        <h2 class="hs-h2">{{ $t('Price summary') }}</h2>
                         <span
                             v-if="quoting"
                             class="hs-muted text-xs font-medium"
-                            >Updating…</span
+                            >{{ $t('Updating…') }}</span
                         >
                     </div>
 
@@ -675,7 +698,11 @@ function submit(): void {
                         {{ quoteError }}
                     </p>
                     <p v-else-if="!quote" class="hs-muted mt-3 text-sm">
-                        Select a service to see the server-calculated price.
+                        {{
+                            $t(
+                                'Select a service to see the server-calculated price.',
+                            )
+                        }}
                     </p>
 
                     <template v-else>
@@ -693,14 +720,14 @@ function submit(): void {
                                     <span
                                         >{{ l.name }} × {{ l.quantity
                                         }}<span class="hs-muted block text-xs"
-                                            >includes
+                                            >{{ $t('includes') }}
                                             {{
                                                 formatMoney(
                                                     l.visiting_fee,
                                                     quote.currency,
                                                 )
                                             }}
-                                            visiting fee</span
+                                            {{ $t('visiting fee') }}</span
                                         ></span
                                     >
                                     <span class="font-medium tabular-nums">{{
@@ -715,7 +742,7 @@ function submit(): void {
                         <dl
                             class="mt-3 grid grid-cols-2 gap-y-1.5 border-t border-[var(--hs-line)] pt-3 text-sm"
                         >
-                            <dt class="hs-muted">Subtotal</dt>
+                            <dt class="hs-muted">{{ $t('Subtotal') }}</dt>
                             <dd class="text-right tabular-nums">
                                 {{
                                     formatMoney(quote.subtotal, quote.currency)
@@ -723,7 +750,7 @@ function submit(): void {
                             </dd>
                             <template v-if="Number(quote.discount) > 0">
                                 <dt class="hs-muted">
-                                    Coupon {{ quote.coupon_code }}
+                                    {{ $t('Coupon') }} {{ quote.coupon_code }}
                                 </dt>
                                 <dd
                                     class="text-right font-semibold text-[var(--hs-green)] tabular-nums"
@@ -736,7 +763,9 @@ function submit(): void {
                                     }}
                                 </dd>
                             </template>
-                            <dt class="pt-1 font-semibold">Total</dt>
+                            <dt class="pt-1 font-semibold">
+                                {{ $t('Total') }}
+                            </dt>
                             <dd
                                 class="pt-1 text-right text-xl font-bold text-[var(--hs-green)] tabular-nums"
                             >
@@ -748,7 +777,9 @@ function submit(): void {
                     <fieldset
                         class="mt-4 border-t border-[var(--hs-line)] pt-3"
                     >
-                        <legend class="hs-label">Payment method</legend>
+                        <legend class="hs-label">
+                            {{ $t('Payment method') }}
+                        </legend>
                         <label class="mt-2 flex items-start gap-2 text-sm">
                             <input
                                 v-model="form.payment_method"
@@ -757,13 +788,14 @@ function submit(): void {
                                 class="mt-1 accent-[var(--hs-green)]"
                             />
                             <span>
-                                <span class="font-medium"
-                                    >Cash after service</span
-                                >
-                                <span class="hs-muted block text-xs"
-                                    >Pay the provider when the job is
-                                    completed.</span
-                                >
+                                <span class="font-medium">{{
+                                    $t('Cash after service')
+                                }}</span>
+                                <span class="hs-muted block text-xs">{{
+                                    $t(
+                                        'Pay the provider when the job is completed.',
+                                    )
+                                }}</span>
                             </span>
                         </label>
                         <label class="mt-2 flex items-start gap-2 text-sm">
@@ -774,13 +806,14 @@ function submit(): void {
                                 class="mt-1 accent-[var(--hs-green)]"
                             />
                             <span>
-                                <span class="font-medium"
-                                    >Pay online with SSLCOMMERZ</span
-                                >
-                                <span class="hs-muted block text-xs"
-                                    >Payment is required now; the booking is
-                                    held for 15 minutes.</span
-                                >
+                                <span class="font-medium">{{
+                                    $t('Pay online with SSLCOMMERZ')
+                                }}</span>
+                                <span class="hs-muted block text-xs">{{
+                                    $t(
+                                        'Payment is required now; the booking is held for 15 minutes.',
+                                    )
+                                }}</span>
                             </span>
                         </label>
                     </fieldset>

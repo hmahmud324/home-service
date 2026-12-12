@@ -7,16 +7,16 @@ defineProps<{ order: OrderDetail }>();
 
 <template>
     <div class="hs-card p-5">
-        <h2 class="hs-h2">Services and price</h2>
+        <h2 class="hs-h2">{{ $t('Services and price') }}</h2>
         <div class="hs-table-wrap mt-3">
             <table class="hs-table">
                 <thead>
                     <tr>
-                        <th>Service</th>
-                        <th>Qty</th>
-                        <th>Price</th>
-                        <th>Visiting fee</th>
-                        <th class="text-right">Line total</th>
+                        <th>{{ $t('Service') }}</th>
+                        <th>{{ $t('Qty') }}</th>
+                        <th>{{ $t('Price') }}</th>
+                        <th>{{ $t('Visiting fee') }}</th>
+                        <th class="text-right">{{ $t('Line total') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -39,13 +39,14 @@ defineProps<{ order: OrderDetail }>();
             </table>
         </div>
         <dl class="mt-4 ml-auto grid max-w-xs grid-cols-2 gap-y-1 text-sm">
-            <dt class="hs-muted">Subtotal</dt>
+            <dt class="hs-muted">{{ $t('Subtotal') }}</dt>
             <dd class="text-right">
                 {{ formatMoney(order.subtotal, order.currency) }}
             </dd>
             <template v-if="Number(order.discount_amount) > 0">
                 <dt class="hs-muted">
-                    Discount<span v-if="order.coupon_code">
+                    {{ $t('Discount')
+                    }}<span v-if="order.coupon_code">
                         ({{ order.coupon_code }})</span
                     >
                 </dt>
@@ -53,13 +54,14 @@ defineProps<{ order: OrderDetail }>();
                     −{{ formatMoney(order.discount_amount, order.currency) }}
                 </dd>
             </template>
-            <dt class="font-semibold">Total</dt>
+            <dt class="font-semibold">{{ $t('Total') }}</dt>
             <dd class="text-right text-lg font-bold">
                 {{ formatMoney(order.total_amount, order.currency) }}
             </dd>
             <template v-if="order.platform_commission !== null">
                 <dt class="hs-muted">
-                    Platform commission ({{ order.commission_rate }}%)
+                    {{ $t('Platform commission (')
+                    }}{{ order.commission_rate }}%)
                 </dt>
                 <dd class="text-right">
                     {{ formatMoney(order.platform_commission, order.currency) }}
@@ -67,20 +69,23 @@ defineProps<{ order: OrderDetail }>();
             </template>
         </dl>
         <p class="hs-muted mt-4 text-sm">
-            Booked prices are fixed. Later catalogue changes do not affect this
-            order.
+            {{
+                $t(
+                    'Booked prices are fixed. Later catalogue changes do not affect this order.',
+                )
+            }}
         </p>
         <p class="hs-muted text-sm">
-            Scheduled for {{ formatDate(order.scheduled_date) }},
+            {{ $t('Scheduled for') }} {{ formatDate(order.scheduled_date) }},
             {{ order.time_slot }}.
         </p>
         <div class="mt-4 border-t pt-3">
-            <h3 class="font-semibold">Payment</h3>
+            <h3 class="font-semibold">{{ $t('Payment') }}</h3>
             <p
                 v-if="order.payment && Number(order.payment.amount) === 0"
                 class="mt-1 text-sm"
             >
-                No payment was due for this order.
+                {{ $t('No payment was due for this order.') }}
             </p>
             <p v-else-if="order.payment" class="mt-1 text-sm">
                 {{
@@ -108,13 +113,15 @@ defineProps<{ order: OrderDetail }>();
                 }}
             </p>
             <p v-else class="hs-muted mt-1 text-sm">
-                No cash payment was recorded for this cancelled order.
+                {{
+                    $t('No cash payment was recorded for this cancelled order.')
+                }}
             </p>
             <p v-if="order.payment?.paid_at" class="hs-muted text-sm">
-                Paid at {{ order.payment.paid_at }}.
+                {{ $t('Paid at') }} {{ order.payment.paid_at }}.
             </p>
             <p v-if="order.payment?.confirmed_by" class="hs-muted text-sm">
-                Recorded by {{ order.payment.confirmed_by }}.
+                {{ $t('Recorded by') }} {{ order.payment.confirmed_by }}.
             </p>
         </div>
     </div>

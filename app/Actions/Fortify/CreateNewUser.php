@@ -41,6 +41,7 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $input['email'],
             'phone' => $input['phone'],
             'password' => $input['password'],
+            'preferred_locale' => app()->getLocale(),
         ]);
     }
 }

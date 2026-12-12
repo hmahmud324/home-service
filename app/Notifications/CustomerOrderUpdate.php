@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\NotificationEvent;
 use App\Models\Order;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -43,18 +44,18 @@ class CustomerOrderUpdate extends Notification implements ShouldQueue
     {
         $mail = (new MailMessage)
             ->subject($this->title())
-            ->greeting('Hello,')
+            ->greeting(__('Hello,'))
             ->line($this->message())
-            ->line('When: '.$this->when())
-            ->line('Order: '.$this->order->order_number);
+            ->line(__('When:').' '.$this->when())
+            ->line(__('Order:').' '.$this->order->order_number);
 
         if ($this->event === NotificationEvent::OrderCancelled && $this->reason !== null) {
-            $mail->line('Reason: '.$this->reason);
+            $mail->line(__('Reason:').' '.$this->reason);
         }
 
         return $mail
-            ->action('View your order', url('/customer/orders/'.$this->order->order_number))
-            ->line('Thank you for using '.(string) config('app.name').'.');
+            ->action(__('View your order'), url('/customer/orders/'.$this->order->order_number))
+            ->line(__('Thank you for using :app_name.', ['app_name' => config('app.name')]));
     }
 
     private function title(): string
@@ -62,35 +63,36 @@ class CustomerOrderUpdate extends Notification implements ShouldQueue
         $number = $this->order->order_number;
 
         return match ($this->event) {
-            NotificationEvent::OrderPlaced => "Booking received: {$number}",
-            NotificationEvent::AssignmentAccepted => "Provider confirmed: {$number}",
-            NotificationEvent::AssignmentDeclined => "Finding a new provider: {$number}",
-            NotificationEvent::WorkStarted => "Work started: {$number}",
-            NotificationEvent::OrderCompleted => "Booking completed: {$number}",
-            NotificationEvent::OrderCancelled => "Booking cancelled: {$number}",
-            default => "Order update: {$number}",
+            NotificationEvent::OrderPlaced => __('Booking received: :number', ['number' => $number]),
+            NotificationEvent::AssignmentAccepted => __('Provider confirmed: :number', ['number' => $number]),
+            NotificationEvent::AssignmentDeclined => __('Finding a new provider: :number', ['number' => $number]),
+            NotificationEvent::WorkStarted => __('Work started: :number', ['number' => $number]),
+            NotificationEvent::OrderCompleted => __('Booking completed: :number', ['number' => $number]),
+            NotificationEvent::OrderCancelled => __('Booking cancelled: :number', ['number' => $number]),
+            default => __('Order update: :number', ['number' => $number]),
         };
     }
 
     private function message(): string
     {
-        $provider = $this->order->provider?->user->name ?? 'Your provider';
+        $provider = $this->order->provider?->user->name ?? __('Your provider');
 
         return match ($this->event) {
-            NotificationEvent::OrderPlaced => "We received your booking for {$this->when()}. We will assign a provider and let you know.",
-            NotificationEvent::AssignmentAccepted => "{$provider} accepted your booking for {$this->when()}.",
-            NotificationEvent::AssignmentDeclined => "The assigned provider can no longer take booking {$this->order->order_number}. We are finding another provider for {$this->when()}.",
-            NotificationEvent::WorkStarted => "{$provider} started work on booking {$this->order->order_number}.",
-            NotificationEvent::OrderCompleted => "Booking {$this->order->order_number} is complete. Thank you for using ".(string) config('app.name').'.',
-            NotificationEvent::OrderCancelled => "Booking {$this->order->order_number} for {$this->when()} was cancelled.",
-            default => "Booking {$this->order->order_number} was updated.",
+            NotificationEvent::OrderPlaced => __('We received your booking for :when. We will assign a provider and let you know.', ['when' => $this->when()]),
+            NotificationEvent::AssignmentAccepted => __(':provider accepted your booking for :when.', ['provider' => $provider, 'when' => $this->when()]),
+            NotificationEvent::AssignmentDeclined => __('The assigned provider can no longer take booking :number. We are finding another provider for :when.', ['number' => $this->order->order_number, 'when' => $this->when()]),
+            NotificationEvent::WorkStarted => __(':provider started work on booking :number.', ['provider' => $provider, 'number' => $this->order->order_number]),
+            NotificationEvent::OrderCompleted => __('Booking :number is complete. Thank you for using :app_name.', ['number' => $this->order->order_number, 'app_name' => config('app.name')]),
+            NotificationEvent::OrderCancelled => __('Booking :number for :when was cancelled.', ['number' => $this->order->order_number, 'when' => $this->when()]),
+            default => __('Booking :number was updated.', ['number' => $this->order->order_number]),
         };
     }
 
     private function when(): string
     {
-        $slot = $this->order->timeSlot?->displayLabel() ?? 'the scheduled time';
+        $slot = $this->order->timeSlot?->displayLabel() ?? __('the scheduled time');
 
-        return $this->order->scheduled_date->format('D, j M Y').' ('.$slot.')';
+        return CarbonImmutable::parse($this->order->scheduled_date)
+            ->translatedFormat('D, j M Y').' ('.$slot.')';
     }
 }

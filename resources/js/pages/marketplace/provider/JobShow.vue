@@ -48,7 +48,9 @@ function act(
 
 <template>
     <MarketplaceLayout :title="`Job ${order.order_number}`">
-        <Link href="/provider" class="hs-link text-sm">All jobs</Link>
+        <Link href="/provider" class="hs-link text-sm">{{
+            $t('All jobs')
+        }}</Link>
 
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <h1 class="hs-h1">{{ order.order_number }}</h1>
@@ -63,7 +65,7 @@ function act(
         <div class="mt-4 grid gap-6 lg:grid-cols-[1fr_20rem]">
             <div class="grid gap-6">
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Customer and location</h2>
+                    <h2 class="hs-h2">{{ $t('Customer and location') }}</h2>
                     <p class="mt-2 font-semibold">
                         {{ order.address.contact_name ?? order.customer?.name }}
                     </p>
@@ -83,14 +85,16 @@ function act(
                     <p class="hs-muted text-sm">
                         {{ order.address.area
                         }}<span v-if="order.address.landmark">
-                            · near {{ order.address.landmark }}</span
+                            {{ $t('· near') }}
+                            {{ order.address.landmark }}</span
                         >
                     </p>
                     <p v-if="order.address.instructions" class="mt-2 text-sm">
-                        Instructions: {{ order.address.instructions }}
+                        {{ $t('Instructions:') }}
+                        {{ order.address.instructions }}
                     </p>
                     <p v-if="order.customer_notes" class="mt-2 text-sm">
-                        Customer notes: {{ order.customer_notes }}
+                        {{ $t('Customer notes:') }} {{ order.customer_notes }}
                     </p>
                 </section>
 
@@ -99,7 +103,7 @@ function act(
 
             <div class="grid h-fit gap-6">
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Actions</h2>
+                    <h2 class="hs-h2">{{ $t('Actions') }}</h2>
                     <div class="mt-3 grid gap-2">
                         <button
                             v-if="order.abilities.accept"
@@ -108,7 +112,7 @@ function act(
                             :disabled="busy"
                             @click="act('accept')"
                         >
-                            Accept job
+                            {{ $t('Accept job') }}
                         </button>
                         <button
                             v-if="order.abilities.start"
@@ -117,7 +121,7 @@ function act(
                             :disabled="busy"
                             @click="act('start')"
                         >
-                            Start work
+                            {{ $t('Start work') }}
                         </button>
                         <label
                             v-if="order.abilities.cash_collection_required"
@@ -129,14 +133,14 @@ function act(
                                 class="mt-1"
                             />
                             <span>
-                                I confirm I collected
+                                {{ $t('I confirm I collected') }}
                                 {{
                                     formatMoney(
                                         order.total_amount,
                                         order.currency,
                                     )
                                 }}
-                                in cash from the customer.
+                                {{ $t('in cash from the customer.') }}
                             </span>
                         </label>
                         <button
@@ -155,12 +159,12 @@ function act(
                                 )
                             "
                         >
-                            Complete job and record cash
+                            {{ $t('Complete job and record cash') }}
                         </button>
                         <template v-if="order.abilities.reject">
-                            <label class="hs-label mt-2" for="reason"
-                                >Reason for declining (optional)</label
-                            >
+                            <label class="hs-label mt-2" for="reason">{{
+                                $t('Reason for declining (optional)')
+                            }}</label>
                             <input
                                 id="reason"
                                 v-model="reason"
@@ -178,20 +182,20 @@ function act(
                                     )
                                 "
                             >
-                                Decline job
+                                {{ $t('Decline job') }}
                             </button>
                         </template>
                         <p
                             v-if="!Object.values(order.abilities).some(Boolean)"
                             class="hs-muted text-sm"
                         >
-                            No actions available for this job.
+                            {{ $t('No actions available for this job.') }}
                         </p>
                     </div>
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Progress</h2>
+                    <h2 class="hs-h2">{{ $t('Progress') }}</h2>
                     <OrderTimeline
                         class="mt-3"
                         :entries="order.timeline"

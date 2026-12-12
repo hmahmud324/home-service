@@ -159,12 +159,16 @@ const statItems = computed(() => [
 </script>
 
 <template>
-    <MarketplaceLayout title="Trusted home services in Dhaka" full-bleed>
+    <MarketplaceLayout :title="$t('Trusted home services in Dhaka')" full-bleed>
         <!-- 1. Full-Bleed Photographic Hero -->
         <section class="hs-hero-banner">
             <img
                 src="/images/marketplace/hero-home-service.jpg"
-                alt="Verified home service technician arriving with tools in a Dhaka apartment"
+                :alt="
+                    $t(
+                        'Verified home service technician arriving with tools in a Dhaka apartment',
+                    )
+                "
                 class="absolute inset-0 h-full w-full object-cover object-center"
             />
             <div class="hs-hero-scrim relative">
@@ -179,19 +183,24 @@ const statItems = computed(() => [
                                 class="h-3.5 w-3.5 text-[var(--hs-marigold)]"
                                 aria-hidden="true"
                             />
-                            Dhaka's Verified Home Service Marketplace
+                            {{
+                                $t("Dhaka's Verified Home Service Marketplace")
+                            }}
                         </span>
 
                         <h1
                             class="mt-4 max-w-2xl text-3xl leading-tight font-bold tracking-tight text-white sm:text-5xl"
                         >
-                            Your Home Service Partner
+                            {{ $t('Your Home Service Partner') }}
                         </h1>
                         <p
                             class="mt-3 max-w-xl text-sm text-white/85 sm:text-base"
                         >
-                            AC repair, deep cleaning, plumbing, and electrical
-                            work—verified professionals at upfront BDT prices.
+                            {{
+                                $t(
+                                    'AC repair, deep cleaning, plumbing, and electrical work—verified professionals at upfront BDT prices.',
+                                )
+                            }}
                         </p>
                     </MotionReveal>
 
@@ -250,14 +259,18 @@ const statItems = computed(() => [
                             </div>
 
                             <div class="relative flex-1">
-                                <label for="hero-search" class="sr-only"
-                                    >Find your service</label
-                                >
+                                <label for="hero-search" class="sr-only">{{
+                                    $t('Find your service')
+                                }}</label>
                                 <input
                                     id="hero-search"
                                     v-model="q"
                                     type="search"
-                                    placeholder="Find your service here e.g. AC, Leak, Cleaning…"
+                                    :placeholder="
+                                        $t(
+                                            'Find your service here e.g. AC, Leak, Cleaning…',
+                                        )
+                                    "
                                     class="w-full rounded-lg bg-transparent px-3 py-2.5 text-sm text-[var(--hs-ink)] placeholder:text-[var(--hs-muted)] focus:outline-none"
                                 />
                             </div>
@@ -267,7 +280,7 @@ const statItems = computed(() => [
                                 class="hs-btn hs-btn-accent shrink-0 rounded-lg px-5"
                             >
                                 <Search class="h-4 w-4" aria-hidden="true" />
-                                <span>Search</span>
+                                <span>{{ $t('Search') }}</span>
                             </button>
                         </form>
                     </MotionReveal>
@@ -278,7 +291,7 @@ const statItems = computed(() => [
         <!-- 2. Overlapping Quick Category Icon Dock -->
         <section
             class="hs-container relative z-20 -mt-12"
-            aria-label="Quick categories"
+            :aria-label="$t('Quick categories')"
         >
             <MotionReveal :delay="0.1" class="hs-dock p-3 sm:p-4">
                 <div
@@ -305,7 +318,7 @@ const statItems = computed(() => [
                             {{ c.name }}
                         </span>
                         <span class="hs-muted text-[11px]">
-                            {{ c.services_count }} services
+                            {{ c.services_count }} {{ $t('services') }}
                         </span>
                     </Link>
 
@@ -321,10 +334,10 @@ const statItems = computed(() => [
                         <span
                             class="text-sm font-semibold text-[var(--hs-ink)]"
                         >
-                            All Services
+                            {{ $t('All Services') }}
                         </span>
                         <span class="hs-muted text-[11px]">
-                            Browse full catalogue
+                            {{ $t('Browse full catalogue') }}
                         </span>
                     </Link>
                 </div>
@@ -335,9 +348,9 @@ const statItems = computed(() => [
         <section class="hs-container py-12" aria-labelledby="popular-heading">
             <div class="flex items-end justify-between gap-4">
                 <div>
-                    <span class="hs-eyebrow">Recommended</span>
+                    <span class="hs-eyebrow">{{ $t('Recommended') }}</span>
                     <h2 id="popular-heading" class="hs-h2 mt-1 text-2xl">
-                        Popular services in
+                        {{ $t('Popular services in') }}
                         {{ currentArea?.name ?? 'Dhaka' }}
                     </h2>
                 </div>
@@ -345,7 +358,7 @@ const statItems = computed(() => [
                     <button
                         type="button"
                         class="hidden h-8 w-8 items-center justify-center rounded-full border border-[var(--hs-line)] bg-[var(--hs-surface)] hover:border-[var(--hs-green)] sm:inline-flex"
-                        aria-label="Scroll popular services left"
+                        :aria-label="$t('Scroll popular services left')"
                         @click="scrollTrack(popularTrack, -1)"
                     >
                         <ChevronLeft class="h-4 w-4" aria-hidden="true" />
@@ -353,7 +366,7 @@ const statItems = computed(() => [
                     <button
                         type="button"
                         class="hidden h-8 w-8 items-center justify-center rounded-full border border-[var(--hs-line)] bg-[var(--hs-surface)] hover:border-[var(--hs-green)] sm:inline-flex"
-                        aria-label="Scroll popular services right"
+                        :aria-label="$t('Scroll popular services right')"
                         @click="scrollTrack(popularTrack, 1)"
                     >
                         <ChevronRight class="h-4 w-4" aria-hidden="true" />
@@ -362,7 +375,7 @@ const statItems = computed(() => [
                         href="/services"
                         class="hs-link ml-2 inline-flex items-center gap-1 text-sm"
                     >
-                        View all
+                        {{ $t('View all') }}
                         <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                 </div>
@@ -389,9 +402,9 @@ const statItems = computed(() => [
         >
             <div class="hs-container">
                 <div>
-                    <span class="hs-eyebrow">For Your Home</span>
+                    <span class="hs-eyebrow">{{ $t('For Your Home') }}</span>
                     <h2 id="shelves-heading" class="hs-h2 mt-1 text-2xl">
-                        Browse by trade
+                        {{ $t('Browse by trade') }}
                     </h2>
                 </div>
 
@@ -403,7 +416,7 @@ const statItems = computed(() => [
                                 :href="`/services?category=${shelf.slug}`"
                                 class="hs-link inline-flex items-center gap-1 text-sm"
                             >
-                                View all
+                                {{ $t('View all') }}
                                 <ArrowRight
                                     class="h-3.5 w-3.5"
                                     aria-hidden="true"
@@ -430,9 +443,9 @@ const statItems = computed(() => [
 
         <!-- 5. Why Choose Us: Safety & Verification Split -->
         <section class="hs-container py-14" aria-labelledby="why-heading">
-            <span class="hs-eyebrow">Why Choose Us</span>
+            <span class="hs-eyebrow">{{ $t('Why Choose Us') }}</span>
             <h2 id="why-heading" class="hs-h2 mt-1 text-2xl">
-                Because trust matters at your doorstep
+                {{ $t('Because trust matters at your doorstep') }}
             </h2>
 
             <div
@@ -462,7 +475,11 @@ const statItems = computed(() => [
                     >
                         <motion.img
                             src="/images/marketplace/categories/ac-repair.jpg"
-                            alt="Verified KariGor technician servicing an apartment unit"
+                            :alt="
+                                $t(
+                                    'Verified KariGor technician servicing an apartment unit',
+                                )
+                            "
                             class="aspect-[4/3] w-full object-cover"
                             :initial="subtleFadeInitial"
                             :while-in-view="subtleFadeAnimate"
@@ -507,10 +524,16 @@ const statItems = computed(() => [
                                     <p
                                         class="text-xs font-bold tracking-wider uppercase"
                                     >
-                                        Safety &amp; Verification Ensured
+                                        {{
+                                            $t('Safety & Verification Ensured')
+                                        }}
                                     </p>
                                     <p class="text-xs text-white/80">
-                                        Admin-checked NID &amp; service areas
+                                        {{
+                                            $t(
+                                                'Admin-checked NID & service areas',
+                                            )
+                                        }}
                                     </p>
                                 </div>
                             </div>
@@ -548,9 +571,9 @@ const statItems = computed(() => [
 
         <!-- 7. How It Works Split -->
         <section class="hs-container py-14" aria-labelledby="how-heading">
-            <span class="hs-eyebrow">How It Works</span>
+            <span class="hs-eyebrow">{{ $t('How It Works') }}</span>
             <h2 id="how-heading" class="hs-h2 mt-1 text-2xl">
-                Easiest way to book a home service
+                {{ $t('Easiest way to book a home service') }}
             </h2>
 
             <div
@@ -568,20 +591,22 @@ const statItems = computed(() => [
                             <p
                                 class="text-xs font-semibold text-[var(--hs-green)] uppercase"
                             >
-                                Upfront Quote Preview
+                                {{ $t('Upfront Quote Preview') }}
                             </p>
-                            <p class="font-bold">Transparent Checkout</p>
+                            <p class="font-bold">
+                                {{ $t('Transparent Checkout') }}
+                            </p>
                         </div>
-                        <span class="hs-pill">BDT Locked</span>
+                        <span class="hs-pill">{{ $t('BDT Locked') }}</span>
                     </div>
 
                     <div class="mt-4 grid gap-3 text-sm">
                         <div
                             class="flex items-center justify-between rounded-lg bg-[var(--hs-bg-alt)] p-3"
                         >
-                            <span class="font-medium"
-                                >1. Pick service &amp; area</span
-                            >
+                            <span class="font-medium">{{
+                                $t('1. Pick service & area')
+                            }}</span>
                             <span
                                 class="font-semibold text-[var(--hs-green)]"
                                 >{{ currentArea?.name ?? 'Gulshan' }}</span
@@ -590,16 +615,19 @@ const statItems = computed(() => [
                         <div
                             class="flex items-center justify-between rounded-lg bg-[var(--hs-bg-alt)] p-3"
                         >
-                            <span class="font-medium"
-                                >2. Select 2-hour slot</span
-                            >
-                            <span class="hs-muted">e.g. 09:00 – 11:00</span>
+                            <span class="font-medium">{{
+                                $t('2. Select 2-hour slot')
+                            }}</span>
+                            <span class="hs-muted">{{
+                                $t('e.g. 09:00 – 11:00')
+                            }}</span>
                         </div>
                         <div
                             class="flex items-center justify-between rounded-lg bg-[var(--hs-green-soft)] p-3"
                         >
-                            <span class="font-semibold text-[var(--hs-green)]"
-                                >3. Track order timeline</span
+                            <span
+                                class="font-semibold text-[var(--hs-green)]"
+                                >{{ $t('3. Track order timeline') }}</span
                             >
                             <CalendarCheck
                                 class="h-4 w-4 text-[var(--hs-green)]"
@@ -613,7 +641,7 @@ const statItems = computed(() => [
                             href="/services"
                             class="hs-btn hs-btn-accent w-full"
                         >
-                            Explore services &amp; book
+                            {{ $t('Explore services & book') }}
                             <ArrowRight class="h-4 w-4" aria-hidden="true" />
                         </Link>
                     </div>
@@ -654,9 +682,11 @@ const statItems = computed(() => [
             aria-labelledby="guarantees-heading"
         >
             <div class="hs-container">
-                <span class="hs-eyebrow">Built For Dhaka Homes</span>
+                <span class="hs-eyebrow">{{
+                    $t('Built For Dhaka Homes')
+                }}</span>
                 <h2 id="guarantees-heading" class="hs-h2 mt-1 text-2xl">
-                    Clear rules, no surprises
+                    {{ $t('Clear rules, no surprises') }}
                 </h2>
 
                 <div class="mt-6 grid gap-6 lg:grid-cols-2">
@@ -685,14 +715,18 @@ const statItems = computed(() => [
                         </span>
                         <div>
                             <p class="text-lg font-bold">
-                                Are you a technician, cleaner, plumber, or
-                                electrician?
+                                {{
+                                    $t(
+                                        'Are you a technician, cleaner, plumber, or electrician?',
+                                    )
+                                }}
                             </p>
                             <p class="hs-muted mt-1 max-w-xl text-sm">
-                                Join KariGor as a verified provider. Select your
-                                trades and Dhaka service zones—our admin team
-                                verifies every application before assigning
-                                jobs.
+                                {{
+                                    $t(
+                                        'Join KariGor as a verified provider. Select your trades and Dhaka service zones—our admin team verifies every application before assigning jobs.',
+                                    )
+                                }}
                             </p>
                         </div>
                     </div>
@@ -700,7 +734,7 @@ const statItems = computed(() => [
                         href="/become-a-provider"
                         class="hs-btn hs-btn-primary shrink-0"
                     >
-                        Apply as a provider
+                        {{ $t('Apply as a provider') }}
                         <ArrowRight class="h-4 w-4" aria-hidden="true" />
                     </Link>
                 </MotionReveal>

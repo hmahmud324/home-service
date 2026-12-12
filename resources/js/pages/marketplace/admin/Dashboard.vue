@@ -20,8 +20,8 @@ defineProps<{
 </script>
 
 <template>
-    <MarketplaceLayout title="Admin dashboard">
-        <h1 class="hs-h1">Overview</h1>
+    <MarketplaceLayout :title="$t('Admin dashboard')">
+        <h1 class="hs-h1">{{ $t('Overview') }}</h1>
 
         <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <MotionReveal :index="0">
@@ -29,7 +29,9 @@ defineProps<{
                     href="/admin/orders?status=pending"
                     class="hs-card hs-card-interactive block h-full p-4 no-underline"
                 >
-                    <p class="hs-muted text-sm">Waiting for a provider</p>
+                    <p class="hs-muted text-sm">
+                        {{ $t('Waiting for a provider') }}
+                    </p>
                     <p class="text-3xl font-bold">
                         {{ metrics.awaiting_provider }}
                     </p>
@@ -40,18 +42,22 @@ defineProps<{
                     href="/admin/providers?status=pending"
                     class="hs-card hs-card-interactive block h-full p-4 no-underline"
                 >
-                    <p class="hs-muted text-sm">Providers to verify</p>
+                    <p class="hs-muted text-sm">
+                        {{ $t('Providers to verify') }}
+                    </p>
                     <p class="text-3xl font-bold">
                         {{ metrics.pending_providers }}
                     </p>
                 </Link>
             </MotionReveal>
             <MotionReveal :index="2" class="hs-card p-4">
-                <p class="hs-muted text-sm">Jobs scheduled today</p>
+                <p class="hs-muted text-sm">{{ $t('Jobs scheduled today') }}</p>
                 <p class="text-3xl font-bold">{{ metrics.orders_today }}</p>
             </MotionReveal>
             <MotionReveal :index="3" class="hs-card p-4">
-                <p class="hs-muted text-sm">Customers · active providers</p>
+                <p class="hs-muted text-sm">
+                    {{ $t('Customers · active providers') }}
+                </p>
                 <p class="text-3xl font-bold">
                     {{ metrics.customers }} · {{ metrics.providers }}
                 </p>
@@ -60,7 +66,7 @@ defineProps<{
 
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
             <section class="hs-card p-5">
-                <h2 class="hs-h2">Orders by status</h2>
+                <h2 class="hs-h2">{{ $t('Orders by status') }}</h2>
                 <ul class="mt-3 grid gap-2">
                     <li
                         v-for="s in ordersByStatus"
@@ -76,20 +82,23 @@ defineProps<{
             </section>
 
             <section class="hs-card p-5">
-                <h2 class="hs-h2">Completed orders</h2>
+                <h2 class="hs-h2">{{ $t('Completed orders') }}</h2>
                 <dl class="mt-3 grid grid-cols-2 gap-y-2">
-                    <dt class="hs-muted">Order value</dt>
+                    <dt class="hs-muted">{{ $t('Order value') }}</dt>
                     <dd class="text-right font-semibold">
                         {{ formatMoney(metrics.completed_revenue) }}
                     </dd>
-                    <dt class="hs-muted">Platform commission</dt>
+                    <dt class="hs-muted">{{ $t('Platform commission') }}</dt>
                     <dd class="text-right font-semibold">
                         {{ formatMoney(metrics.completed_commission) }}
                     </dd>
                 </dl>
                 <p class="hs-muted mt-3 text-sm">
-                    Payments and payouts are not tracked yet, so these are
-                    booking totals, not cash received.
+                    {{
+                        $t(
+                            'Payments and payouts are not tracked yet, so these are booking totals, not cash received.',
+                        )
+                    }}
                 </p>
             </section>
         </div>

@@ -21,7 +21,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification — KariGor" />
+    <Head :title="$t('Email verification — KariGor')" />
 
     <div class="space-y-5">
         <div
@@ -31,8 +31,11 @@ defineProps<{
                 <MailCheck class="h-4 w-4" aria-hidden="true" />
             </span>
             <p class="hs-muted leading-snug">
-                Check your spam or promotions folder if you do not see the
-                verification message within a minute.
+                {{
+                    $t(
+                        'Check your spam or promotions folder if you do not see the verification message within a minute.',
+                    )
+                }}
             </p>
         </div>
 
@@ -47,8 +50,11 @@ defineProps<{
                 aria-hidden="true"
             />
             <span>
-                A new verification link has been sent to the email address you
-                provided during registration.
+                {{
+                    $t(
+                        'A new verification link has been sent to the email address you provided during registration.',
+                    )
+                }}
             </span>
         </div>
 
@@ -62,7 +68,7 @@ defineProps<{
                 class="h-10 w-full bg-[var(--hs-green)] font-semibold text-[var(--hs-green-ink)] hover:bg-[var(--hs-green)]/90"
             >
                 <Spinner v-if="processing" />
-                Resend verification email
+                {{ $t('Resend verification email') }}
             </Button>
 
             <div class="border-t border-[var(--hs-line)] pt-4">
@@ -71,7 +77,7 @@ defineProps<{
                     as="button"
                     class="mx-auto block text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
-                    Log out
+                    {{ $t('Log out') }}
                 </TextLink>
             </div>
         </Form>

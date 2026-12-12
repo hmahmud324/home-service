@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\NotificationEvent;
 use App\Models\Order;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -43,17 +44,17 @@ class ProviderJobUpdate extends Notification implements ShouldQueue
     {
         $mail = (new MailMessage)
             ->subject($this->title())
-            ->greeting('Hello,')
+            ->greeting(__('Hello,'))
             ->line($this->message())
-            ->line('When: '.$this->when())
-            ->line('Area: '.$this->order->serviceArea->name)
-            ->line('Order: '.$this->order->order_number);
+            ->line(__('When:').' '.$this->when())
+            ->line(__('Area:').' '.$this->order->serviceArea->name)
+            ->line(__('Order:').' '.$this->order->order_number);
 
         if ($this->reason !== null) {
-            $mail->line('Note: '.$this->reason);
+            $mail->line(__('Note:').' '.$this->reason);
         }
 
-        return $mail->action('Open the job', url('/provider/jobs/'.$this->order->order_number));
+        return $mail->action(__('Open the job'), url('/provider/jobs/'.$this->order->order_number));
     }
 
     private function title(): string
@@ -61,10 +62,10 @@ class ProviderJobUpdate extends Notification implements ShouldQueue
         $number = $this->order->order_number;
 
         return match ($this->event) {
-            NotificationEvent::ProviderAssigned => "New job: {$number}",
-            NotificationEvent::OrderReassigned => "Job reassigned: {$number}",
-            NotificationEvent::OrderCancelled => "Job cancelled: {$number}",
-            default => "Job update: {$number}",
+            NotificationEvent::ProviderAssigned => __('New job: :number', ['number' => $number]),
+            NotificationEvent::OrderReassigned => __('Job reassigned: :number', ['number' => $number]),
+            NotificationEvent::OrderCancelled => __('Job cancelled: :number', ['number' => $number]),
+            default => __('Job update: :number', ['number' => $number]),
         };
     }
 
@@ -73,17 +74,21 @@ class ProviderJobUpdate extends Notification implements ShouldQueue
         $number = $this->order->order_number;
 
         return match ($this->event) {
-            NotificationEvent::ProviderAssigned => "You have been assigned order {$number} in ".$this->order->serviceArea->name.'. Please accept or decline it from your dashboard.',
-            NotificationEvent::OrderReassigned => "Order {$number} is no longer assigned to you; an admin assigned it to another provider.",
-            NotificationEvent::OrderCancelled => "Order {$number} was cancelled and is no longer in your schedule.",
-            default => "Order {$number} was updated.",
+            NotificationEvent::ProviderAssigned => __('You have been assigned order :number in :area. Please accept or decline it from your dashboard.', [
+                'number' => $number,
+                'area' => $this->order->serviceArea->name,
+            ]),
+            NotificationEvent::OrderReassigned => __('Order :number is no longer assigned to you; an admin assigned it to another provider.', ['number' => $number]),
+            NotificationEvent::OrderCancelled => __('Order :number was cancelled and is no longer in your schedule.', ['number' => $number]),
+            default => __('Order :number was updated.', ['number' => $number]),
         };
     }
 
     private function when(): string
     {
-        $slot = $this->order->timeSlot?->displayLabel() ?? 'the scheduled time';
+        $slot = $this->order->timeSlot?->displayLabel() ?? __('the scheduled time');
 
-        return $this->order->scheduled_date->format('D, j M Y').' ('.$slot.')';
+        return CarbonImmutable::parse($this->order->scheduled_date)
+            ->translatedFormat('D, j M Y').' ('.$slot.')';
     }
 }

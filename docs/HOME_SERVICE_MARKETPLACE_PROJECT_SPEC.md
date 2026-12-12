@@ -728,39 +728,30 @@ Important payment rules:
 
 If multiple payment attempts are needed, keep `payments` as one final payment per order and add a separate `payment_attempts` table. Do not weaken the 1:1 rule just to store retry attempts.
 
-## 4.11 Provider wallet and platform commission
+## 4.11 Provider wallet, payouts and platform commission
 
-The `wallet_balance` on `service_providers` is a cached/read-optimized value. It must not be the only financial record.
+These are separate balances and workflows. `service_providers.wallet_balance` is the commission balance the provider owes the platform (a refund reversal can make it a credit); it is not the provider's payout balance. Do not use that column to calculate provider earnings or payout eligibility.
 
-### Strongly recommended addition: `provider_wallet_transactions`
+### Commission ledger
 
-Use an append-only ledger with fields such as:
+`provider_wallet_transactions` is an append-only ledger for commission due, settlement and refund-reversal entries. Its database trigger maintains the cached `wallet_balance`. Each entry has a unique reference; PHP does not directly recalculate or write the cached balance.
 
-- `id`
-- `provider_id`
-- `order_id` nullable
-- `type` (earning, commission, payout, refund, adjustment, penalty)
-- signed `amount` NUMERIC
-- `currency`
-- unique idempotency/reference key
-- description/reference metadata
-- created_at
+### Provider payouts
 
-Rules:
+The MVP payout workflow is manual: an administrator sends a bank transfer or mobile-money payment outside the app, then records its external receipt/reference. The app does not initiate transfers and does not store a provider's bank or mobile-money destination details.
 
-- Each wallet movement must have a ledger row.
-- Do not directly edit a provider's wallet balance from Vue or a generic profile update.
-- The cached `wallet_balance` must be derived from ledger entries or updated atomically from those entries.
-- A trigger must not create duplicate wallet transactions when an order is re-saved or a webhook is retried.
-- Payouts/withdrawals require their own controlled workflow and authorization if included.
+- Only completed SSLCOMMERZ/online orders can contribute earnings; cash orders are excluded because the provider collects cash directly.
+- Earnings become eligible 7 days after completion. Open or under-review disputes and pending gateway refunds make an order's earnings ineligible until cleared.
+- Available earnings are calculated in integer minor units from confirmed online captures, less order commission and recorded refunds, plus commission reversals recorded for those refunds.
+- Partial payouts are allowed, but active and paid payouts reserve the relevant available balance. A failed payout releases its reservation.
+- A return is recorded only after it is confirmed, with a unique external reference and reason. Only the returned amount is restored to the available balance; return history is append-only.
+- Payout initiation, paid/failed transitions and returns require an administrator and are recorded in an append-only audit-event table. A payout may be marked paid only while the provider remains active/approved and the earnings are still eligible.
+
+The payout tables and audit triggers own payout history. Do not fold payout amounts into the commission wallet or allow generic model updates to rewrite financial history.
 
 ### Platform commission
 
-`platform_commission` is an order-level cached/snapshot value. The commission rate and its calculation basis must be defined.
-
-**DECISION REQUIRED:** Is commission based on (a) service line amount, (b) amount after customer coupon discount, (c) amount including/excluding visiting fee, or (d) a provider-specific rate?
-
-Recommended baseline for discussion: store the commission rate snapshot on the order; calculate commission against the defined provider-eligible service revenue after discount; explicitly decide whether visiting fees are excluded. Do not hard-code a rate in Vue or scatter it through controllers.
+`platform_commission` is an order-level database-maintained snapshot. The decided commission is 15.00% of service line prices after coupon discount, excluding visiting fees. Store the rate snapshot on each order; do not calculate it from a mutable current rate or in Vue.
 
 ## 4.12 Reviews and ratings
 
@@ -788,7 +779,7 @@ Rules:
 
 ## 4.13 Disputes
 
-Admins can open disputes against any order for escalation.
+Admins can open disputes against any order for escalation. A customer can submit a dispute for their own completed order within 7 days after completion.
 
 ### `disputes`
 
@@ -796,7 +787,7 @@ Recommended fields:
 
 - `id`
 - `order_id`
-- `opened_by_admin_id` FK to users
+- nullable `opened_by_admin_id` or `opened_by_customer_id` FK to users (exactly one opener)
 - optional assigned admin
 - category/reason
 - description
@@ -806,10 +797,13 @@ Recommended fields:
 
 Rules:
 
-- Only authorized admins can open/manage disputes in the stated initial scope.
+- Only authorized admins can manage cases; admins may still open cases against any order.
+- Customers may submit cases only for their own completed orders and only within 7 days after completion.
+- Require a category and description. Accept up to 5 optional JPEG/PNG/WebP images, up to 5 MB each, and store them on a private disk.
+- Only admins can view cases, evidence and event history; keep internal notes private.
 - Record who opened, assigned, and resolved the dispute.
 - Keep a history of important status changes.
-- Protect internal notes from customers/providers unless deliberately exposed.
+- Disputes do not automatically change order or payment state.
 
 ## 4.14 Notifications and communications
 
@@ -1118,7 +1112,7 @@ Use the existing Vue starter kit layout conventions. The exact URL paths can be 
 - Payment details/receipt
 - Leave review for eligible completed order
 - Notifications
-- Support/dispute visibility if customer-facing dispute initiation is added later
+- Submit a dispute for an owned completed order within the 7-day window
 
 ## 9.3 Provider dashboard
 
@@ -1512,26 +1506,26 @@ Build incrementally. Do not generate the entire system in one giant change.
 
 These are not implementation details to guess. They affect pricing, data model, payments, or customer/provider expectations.
 
-| Decision                      | Proposed starting point                                                                             | Why it matters                                           |
-| ----------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Country/currency              | Bangladesh / BDT (assumption)                                                                       | Formatting, payment, tax, legal and rounding rules       |
-| Language                      | English MVP; Bengali later                                                                          | UI, emails, validation and content                       |
-| Visiting fee                  | Snapshot per service line; charged once per line                                                    | Changes subtotal and discount base                       |
-| Coupon eligibility            | Apply to service subtotal; decide visiting fee inclusion                                            | Affects checkout and accounting                          |
-| Commission basis              | Configurable rate snapshot on eligible post-discount service revenue; decide visiting fee exclusion | Determines provider earnings and platform revenue        |
-| Payment timing                | Decide before service vs after completion vs method-dependent                                       | Order/payment state transitions                          |
-| Provider assignment           | Admin-driven MVP or automatic matching                                                              | Admin pages, availability algorithm, response timeout    |
-| Provider acceptance           | Required or not                                                                                     | Additional statuses and provider UX                      |
-| Multi-service booking         | One provider must provide all services (current model)                                              | If not, order must support multiple providers/sub-orders |
-| Provider capacity             | One job per provider per slot initially (proposal)                                                  | Scheduling constraints                                   |
-| Cancellation policy           | Define allowed time window, fee, refund and provider compensation                                   | Financial correctness                                    |
-| Coupon use after cancellation | Restore only under explicit qualifying policy                                                       | Abuse prevention and customer fairness                   |
-| Taxes/extra charges           | Excluded from MVP until defined                                                                     | Total calculation and receipts                           |
-| NID verification              | Define required fields/documents, authorized viewers, retention                                     | Privacy and local compliance                             |
-| Review eligibility            | Completed order only; one review/order                                                              | Trust and rating integrity                               |
-| Admin dispute scope           | Admin opens and manages disputes initially                                                          | Whether customers/providers can initiate cases           |
-| Notifications                 | Email + in-app recommended MVP                                                                      | Requires mail provider/queue configuration               |
-| Payments                      | Sandbox first; production merchant accounts later                                                   | Gateway credentials, webhooks, settlement/refunds        |
+| Decision                      | Proposed starting point                                                                               | Why it matters                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Country/currency              | Bangladesh / BDT (assumption)                                                                         | Formatting, payment, tax, legal and rounding rules       |
+| Language                      | English is the default; Bengali is available, and the choice is remembered in the browser and account | UI, emails and validation are localized consistently     |
+| Visiting fee                  | Snapshot per service line; charged once per line                                                      | Changes subtotal and discount base                       |
+| Coupon eligibility            | Apply to service subtotal; decide visiting fee inclusion                                              | Affects checkout and accounting                          |
+| Commission basis              | Configurable rate snapshot on eligible post-discount service revenue; decide visiting fee exclusion   | Determines provider earnings and platform revenue        |
+| Payment timing                | Decide before service vs after completion vs method-dependent                                         | Order/payment state transitions                          |
+| Provider assignment           | Admin-driven MVP or automatic matching                                                                | Admin pages, availability algorithm, response timeout    |
+| Provider acceptance           | Required or not                                                                                       | Additional statuses and provider UX                      |
+| Multi-service booking         | One provider must provide all services (current model)                                                | If not, order must support multiple providers/sub-orders |
+| Provider capacity             | One job per provider per slot initially (proposal)                                                    | Scheduling constraints                                   |
+| Cancellation policy           | Define allowed time window, fee, refund and provider compensation                                     | Financial correctness                                    |
+| Coupon use after cancellation | Restore only under explicit qualifying policy                                                         | Abuse prevention and customer fairness                   |
+| Taxes/extra charges           | Excluded from MVP until defined                                                                       | Total calculation and receipts                           |
+| NID verification              | Define required fields/documents, authorized viewers, retention                                       | Privacy and local compliance                             |
+| Review eligibility            | Completed order only; one review/order                                                                | Trust and rating integrity                               |
+| Admin dispute scope           | Admin opens and manages disputes initially                                                            | Whether customers/providers can initiate cases           |
+| Notifications                 | Email + in-app recommended MVP                                                                        | Requires mail provider/queue configuration               |
+| Payments                      | Sandbox first; production merchant accounts later                                                     | Gateway credentials, webhooks, settlement/refunds        |
 
 Record approved decisions in a `DECISIONS.md` file with date, owner, and reasoning. Update this specification when a decision changes.
 

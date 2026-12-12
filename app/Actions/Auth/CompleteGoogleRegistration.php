@@ -21,6 +21,7 @@ class CompleteGoogleRegistration
                 'password' => Str::random(64),
                 'role' => UserRole::Customer->value,
                 'email_verified_at' => now(),
+                'preferred_locale' => app()->getLocale(),
             ])->save();
 
             return $user;

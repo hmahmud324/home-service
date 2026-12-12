@@ -46,21 +46,25 @@ function submit(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="My profile">
+    <MarketplaceLayout :title="$t('My profile')">
         <div class="flex flex-wrap items-center gap-3">
-            <h1 class="hs-h1">My profile</h1>
+            <h1 class="hs-h1">{{ $t('My profile') }}</h1>
             <StatusBadge :status="profile.status" />
         </div>
         <p v-if="profile.notes" class="hs-alert mt-3" data-tone="warn">
-            Admin note: {{ profile.notes }}
+            {{ $t('Admin note:') }} {{ profile.notes }}
         </p>
 
         <form class="mt-4 grid gap-6 lg:grid-cols-2" @submit.prevent="submit">
             <ErrorSummary class="lg:col-span-2" />
 
             <section class="hs-card grid h-fit gap-3 p-5">
-                <h2 class="hs-h2">About you</h2>
-                <Field label="Short bio" for-id="bio" :error="form.errors.bio">
+                <h2 class="hs-h2">{{ $t('About you') }}</h2>
+                <Field
+                    :label="$t('Short bio')"
+                    for-id="bio"
+                    :error="form.errors.bio"
+                >
                     <textarea
                         id="bio"
                         v-model="form.bio"
@@ -70,7 +74,7 @@ function submit(): void {
                     />
                 </Field>
                 <Field
-                    label="Years of experience"
+                    :label="$t('Years of experience')"
                     for-id="exp"
                     :error="form.errors.experience_years"
                 >
@@ -84,7 +88,7 @@ function submit(): void {
                     />
                 </Field>
                 <Field
-                    label="National ID (NID) number"
+                    :label="$t('National ID (NID) number')"
                     for-id="nid"
                     :error="form.errors.nid"
                     :hint="
@@ -106,7 +110,9 @@ function submit(): void {
 
             <section class="hs-card grid h-fit gap-4 p-5">
                 <fieldset>
-                    <legend class="hs-h2">Services you offer</legend>
+                    <legend class="hs-h2">
+                        {{ $t('Services you offer') }}
+                    </legend>
                     <p v-if="fieldErrors['service_ids']" class="hs-error">
                         {{ fieldErrors['service_ids'] }}
                     </p>
@@ -130,7 +136,7 @@ function submit(): void {
                 </fieldset>
 
                 <fieldset>
-                    <legend class="hs-h2">Areas you cover</legend>
+                    <legend class="hs-h2">{{ $t('Areas you cover') }}</legend>
                     <p v-if="fieldErrors['area_ids']" class="hs-error">
                         {{ fieldErrors['area_ids'] }}
                     </p>
@@ -155,11 +161,14 @@ function submit(): void {
                     class="hs-btn hs-btn-primary"
                     :disabled="form.processing"
                 >
-                    Save profile
+                    {{ $t('Save profile') }}
                 </button>
                 <p class="hs-muted mt-2 text-sm">
-                    A provider is only offered jobs that match every service in
-                    the order, in an area they cover.
+                    {{
+                        $t(
+                            'A provider is only offered jobs that match every service in the order, in an area they cover.',
+                        )
+                    }}
                 </p>
             </div>
         </form>

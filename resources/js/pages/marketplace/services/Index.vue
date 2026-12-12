@@ -58,17 +58,21 @@ function clear(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="All Services">
+    <MarketplaceLayout :title="$t('All Services')">
         <div
             class="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--hs-line)] pb-4"
         >
             <div>
-                <span class="hs-eyebrow">Service Directory</span>
+                <span class="hs-eyebrow">{{ $t('Service Directory') }}</span>
                 <h1 class="hs-h1 mt-1">
                     {{ activeCategoryName ?? 'All Services' }}
                 </h1>
                 <p class="hs-muted mt-1 text-sm">
-                    Browse fixed-price home services available across Dhaka.
+                    {{
+                        $t(
+                            'Browse fixed-price home services available across Dhaka.',
+                        )
+                    }}
                 </p>
             </div>
 
@@ -80,7 +84,9 @@ function clear(): void {
                     />
                     {{ currentArea.name }}
                 </span>
-                <span class="hs-pill">{{ services.total }} available</span>
+                <span class="hs-pill"
+                    >{{ services.total }} {{ $t('available') }}</span
+                >
             </div>
         </div>
 
@@ -88,12 +94,12 @@ function clear(): void {
             <!-- Sticky Category Sidebar (Sheba /all-services pattern) -->
             <aside
                 class="hs-card p-3 lg:sticky lg:top-20"
-                aria-label="Service categories"
+                :aria-label="$t('Service categories')"
             >
                 <p
                     class="hs-muted px-3 pt-1 pb-2 text-xs font-bold tracking-wider uppercase"
                 >
-                    Categories
+                    {{ $t('Categories') }}
                 </p>
                 <nav class="grid gap-1">
                     <Link
@@ -102,7 +108,7 @@ function clear(): void {
                         :aria-current="!filters.category ? 'page' : undefined"
                         @click.prevent="selectCategory('')"
                     >
-                        <span>All services</span>
+                        <span>{{ $t('All services') }}</span>
                     </Link>
                     <Link
                         v-for="c in categories"
@@ -132,7 +138,9 @@ function clear(): void {
                     @submit.prevent="apply"
                 >
                     <div class="relative flex-1">
-                        <label class="sr-only" for="q">Search services</label>
+                        <label class="sr-only" for="q">{{
+                            $t('Search services')
+                        }}</label>
                         <Search
                             class="hs-muted pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
                             aria-hidden="true"
@@ -142,12 +150,16 @@ function clear(): void {
                             v-model="form.q"
                             class="hs-input pl-9"
                             type="search"
-                            placeholder="Search by service name or issue (e.g. AC, leak, cleaning)"
+                            :placeholder="
+                                $t(
+                                    'Search by service name or issue (e.g. AC, leak, cleaning)',
+                                )
+                            "
                         />
                     </div>
                     <div class="flex gap-2">
                         <button type="submit" class="hs-btn hs-btn-primary">
-                            Search
+                            {{ $t('Search') }}
                         </button>
                         <button
                             v-if="filters.q || filters.category"
@@ -156,7 +168,7 @@ function clear(): void {
                             @click="clear"
                         >
                             <X class="h-4 w-4" aria-hidden="true" />
-                            <span>Reset</span>
+                            <span>{{ $t('Reset') }}</span>
                         </button>
                     </div>
                 </form>
@@ -176,7 +188,7 @@ function clear(): void {
                 <EmptyState
                     v-else
                     class="mt-5"
-                    title="No services match your search"
+                    :title="$t('No services match your search')"
                     hint="Try another keyword or switch categories in the left menu."
                 >
                     <button
@@ -184,7 +196,7 @@ function clear(): void {
                         class="hs-btn hs-btn-primary"
                         @click="clear"
                     >
-                        Show all services
+                        {{ $t('Show all services') }}
                     </button>
                 </EmptyState>
 

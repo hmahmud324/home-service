@@ -25,13 +25,16 @@ function markAllRead(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Notifications">
+    <MarketplaceLayout :title="$t('Notifications')">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h1 class="hs-h1">Notifications</h1>
+                <h1 class="hs-h1">{{ $t('Notifications') }}</h1>
                 <p class="hs-muted mt-1 text-sm">
-                    Booking updates and account messages. The same events are
-                    also emailed to you.
+                    {{
+                        $t(
+                            'Booking updates and account messages. The same events are also emailed to you.',
+                        )
+                    }}
                 </p>
             </div>
             <button
@@ -40,7 +43,7 @@ function markAllRead(): void {
                 class="hs-btn"
                 @click="markAllRead"
             >
-                Mark all as read ({{ unread }})
+                {{ $t('Mark all as read (') }}{{ unread }})
             </button>
         </div>
 
@@ -62,7 +65,7 @@ function markAllRead(): void {
                                 v-if="!row.read"
                                 class="hs-badge"
                                 data-tone="info"
-                                >New</span
+                                >{{ $t('New') }}</span
                             >
                         </p>
                         <p class="hs-muted mt-1 text-sm">{{ row.message }}</p>
@@ -74,9 +77,9 @@ function markAllRead(): void {
                         >
                     </div>
                     <div class="flex shrink-0 items-center gap-2">
-                        <Link v-if="row.url" :href="row.url" class="hs-btn"
-                            >Open</Link
-                        >
+                        <Link v-if="row.url" :href="row.url" class="hs-btn">{{
+                            $t('Open')
+                        }}</Link>
                         <button
                             v-if="!row.read"
                             type="button"
@@ -84,7 +87,7 @@ function markAllRead(): void {
                             :aria-label="`Mark '${row.title}' as read`"
                             @click="markAsRead(row)"
                         >
-                            Mark read
+                            {{ $t('Mark read') }}
                         </button>
                     </div>
                 </div>
@@ -93,7 +96,7 @@ function markAllRead(): void {
         <EmptyState
             v-else
             class="mt-4"
-            title="No notifications yet"
+            :title="$t('No notifications yet')"
             hint="Booking updates will appear here and in your email."
         />
 

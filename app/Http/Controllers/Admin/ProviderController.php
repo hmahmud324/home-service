@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ProviderPayoutStatus;
 use App\Enums\VerificationStatus;
 use App\Models\Provider;
+use App\Models\ProviderPayout;
+use App\Models\ProviderPayoutReturn;
 use App\Models\ProviderWalletTransaction;
 use App\Services\MarketplaceNotifier;
 use App\Services\ProviderCommissionSettlementService;
+use App\Services\ProviderPayoutService;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -46,6 +51,7 @@ class ProviderController
 
     public function show(Request $request, Provider $provider): Response
     {
+        Gate::authorize('viewPayouts', $provider);
         $provider->refresh();
         $provider->load(['user:id,name,email,phone', 'services:id,name', 'areas:id,name', 'reviewer:id,name']);
 
@@ -68,6 +74,36 @@ class ProviderController
                 'created_by' => $transaction->createdBy?->name,
                 'created_at' => $transaction->created_at->toIso8601String(),
             ]);
+
+        $payoutRecords = ProviderPayout::query()
+            ->where('provider_id', $provider->id)
+            ->with(['createdByAdmin:id,name', 'returns', 'events.actor:id,name'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->through(fn (ProviderPayout $payout) => [
+                'id' => $payout->id,
+                'amount' => $payout->amount,
+                'currency' => $payout->currency,
+                'method' => $payout->method,
+                'status' => $payout->status->value,
+                'external_reference' => $payout->external_reference,
+                'created_by' => $payout->createdByAdmin?->name,
+                'created_at' => $payout->created_at->toIso8601String(),
+                'paid_at' => $payout->paid_at?->toIso8601String(),
+                'returned_amount' => Money::fromMinor($payout->returns
+                    ->sum(fn (ProviderPayoutReturn $return) => Money::toMinor((string) $return->amount))),
+                'events' => $payout->events->map(fn ($event) => [
+                    'type' => $event->event_type,
+                    'reference' => $event->reference,
+                    'amount' => $event->amount,
+                    'note' => $event->note,
+                    'actor' => $event->actor?->name,
+                    'created_at' => $event->created_at->toIso8601String(),
+                ])->values(),
+            ]);
+
+        $payoutSummary = app(ProviderPayoutService::class)->summary($provider);
 
         return Inertia::render('marketplace/admin/ProviderShow', [
             'provider' => [
@@ -97,7 +133,98 @@ class ProviderController
                 'settlement_key' => (string) Str::uuid(),
                 'transactions' => $transactions,
             ],
+            'payouts' => [
+                ...$payoutSummary,
+                'initiation_key' => (string) Str::uuid(),
+                'return_key' => (string) Str::uuid(),
+                'records' => $payoutRecords,
+            ],
         ]);
+    }
+
+    public function initiatePayout(
+        Request $request,
+        Provider $provider,
+        ProviderPayoutService $payouts,
+    ): RedirectResponse {
+        Gate::authorize('managePayouts', $provider);
+        $data = $request->validate([
+            'amount' => ['required', 'decimal:0,2', 'gt:0', 'max:9999999999.99'],
+            'method' => ['required', Rule::in(['bank_transfer', 'mobile_money'])],
+            'idempotency_key' => ['required', 'uuid'],
+        ]);
+
+        $payouts->initiate(
+            $provider,
+            $request->user(),
+            Money::toMinor($data['amount']),
+            $data['method'],
+            $data['idempotency_key'],
+        );
+
+        return back()->with('success', __('Provider payout queued for manual transfer.'));
+    }
+
+    public function updatePayout(
+        Request $request,
+        Provider $provider,
+        ProviderPayout $payout,
+        ProviderPayoutService $payouts,
+    ): RedirectResponse {
+        Gate::authorize('managePayouts', $provider);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['paid', 'failed'])],
+            'external_reference' => [
+                'nullable',
+                'string',
+                'max:120',
+                Rule::requiredIf(fn () => $request->input('status') === 'paid'),
+            ],
+            'reason' => [
+                'nullable',
+                'string',
+                'max:1000',
+                Rule::requiredIf(fn () => $request->input('status') === 'failed'),
+            ],
+        ]);
+
+        $payouts->transition(
+            $provider,
+            $payout,
+            $request->user(),
+            ProviderPayoutStatus::from($data['status']),
+            $data['external_reference'] ?? null,
+            $data['reason'] ?? null,
+        );
+
+        return back()->with('success', __('Provider payout status updated.'));
+    }
+
+    public function recordPayoutReturn(
+        Request $request,
+        Provider $provider,
+        ProviderPayout $payout,
+        ProviderPayoutService $payouts,
+    ): RedirectResponse {
+        Gate::authorize('managePayouts', $provider);
+        $data = $request->validate([
+            'amount' => ['required', 'decimal:0,2', 'gt:0', 'max:9999999999.99'],
+            'external_reference' => ['required', 'string', 'max:120'],
+            'reason' => ['required', 'string', 'max:1000'],
+            'idempotency_key' => ['required', 'uuid'],
+        ]);
+
+        $payouts->recordReturn(
+            $provider,
+            $payout,
+            $request->user(),
+            Money::toMinor($data['amount']),
+            $data['external_reference'],
+            $data['reason'],
+            $data['idempotency_key'],
+        );
+
+        return back()->with('success', __('Returned payout recorded.'));
     }
 
     public function settleCommission(
@@ -106,7 +233,7 @@ class ProviderController
         ProviderCommissionSettlementService $settlements,
     ): RedirectResponse {
         $data = $request->validate([
-            'amount' => ['required', 'decimal:0,2', 'gt:0'],
+            'amount' => ['required', 'decimal:0,2', 'gt:0', 'max:9999999999.99'],
             'method' => ['required', Rule::in(['cash', 'bank_transfer', 'mobile_money'])],
             'external_reference' => [
                 'nullable',

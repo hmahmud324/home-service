@@ -5,15 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DisputeStatus;
 use App\Enums\UserRole;
 use App\Models\Dispute;
+use App\Models\DisputeEvidence;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\DisputeWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DisputeController
 {
@@ -69,11 +72,13 @@ class DisputeController
             'order.customer:id,name',
             'order.provider.user:id,name',
             'openedBy:id,name',
+            'openedByCustomer:id,name',
             'assignedAdmin:id,name',
             'closedBy:id,name',
             'events.actor:id,name',
             'events.previousAssignee:id,name',
             'events.newAssignee:id,name',
+            'evidence.uploadedBy:id,name',
         ]);
 
         return Inertia::render('marketplace/admin/DisputeShow', [
@@ -85,7 +90,9 @@ class DisputeController
                     'customer_name' => $dispute->order?->customer?->name,
                     'provider_name' => $dispute->order?->provider?->user?->name,
                 ],
-                'opened_by' => $dispute->openedBy?->name,
+                'opened_by' => $dispute->opened_by_customer_id !== null
+                    ? $dispute->openedByCustomer->name
+                    : $dispute->openedBy->name,
                 'assigned_admin_id' => $dispute->assigned_admin_id,
                 'assigned_admin' => $dispute->assignedAdmin?->name,
                 'closed_by' => $dispute->closedBy?->name,
@@ -95,6 +102,14 @@ class DisputeController
                 'resolution_notes' => $dispute->resolution_notes,
                 'closed_at' => $dispute->closed_at?->toIso8601String(),
                 'created_at' => $dispute->created_at->toIso8601String(),
+                'evidence' => $dispute->evidence->map(fn (DisputeEvidence $evidence) => [
+                    'id' => $evidence->id,
+                    'name' => $evidence->original_name,
+                    'mime_type' => $evidence->mime_type,
+                    'size_bytes' => $evidence->file_size_bytes,
+                    'uploaded_by' => $evidence->uploadedBy?->name,
+                    'url' => route('admin.disputes.evidence', [$dispute, $evidence]),
+                ])->values(),
                 'events' => $dispute->events->map(fn ($event) => [
                     'id' => $event->id,
                     'type' => $event->event_type,
@@ -118,6 +133,22 @@ class DisputeController
             'admins' => User::query()->where('role', UserRole::Admin->value)
                 ->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    public function evidence(Dispute $dispute, DisputeEvidence $evidence): StreamedResponse
+    {
+        Gate::authorize('view', $dispute);
+        abort_unless((int) $evidence->dispute_id === (int) $dispute->id, 404);
+
+        return Storage::disk('local')->response(
+            $evidence->storage_path,
+            $evidence->original_name,
+            [
+                'Content-Type' => $evidence->mime_type,
+                'Content-Disposition' => 'inline',
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+        );
     }
 
     public function store(Request $request, Order $order, DisputeWorkflow $workflow): RedirectResponse

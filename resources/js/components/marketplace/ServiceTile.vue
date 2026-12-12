@@ -56,7 +56,7 @@ defineProps<{ service: ServiceCard }>();
                     <p
                         class="text-[11px] font-medium tracking-wide text-[var(--hs-muted)] uppercase"
                     >
-                        Starts from
+                        {{ $t('Starts from') }}
                     </p>
                     <p
                         class="text-lg leading-tight font-bold text-[var(--hs-green)] tabular-nums"
@@ -64,13 +64,14 @@ defineProps<{ service: ServiceCard }>();
                         {{ formatMoney(service.base_price) }}
                     </p>
                     <p class="hs-muted text-xs tabular-nums">
-                        + {{ formatMoney(service.visiting_fee) }} visiting fee
+                        + {{ formatMoney(service.visiting_fee) }}
+                        {{ $t('visiting fee') }}
                     </p>
                 </div>
                 <span
                     class="inline-flex items-center gap-1 rounded-md bg-[var(--hs-green-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--hs-green)]"
                 >
-                    View
+                    {{ $t('View') }}
                     <ArrowRight
                         class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
                         aria-hidden="true"

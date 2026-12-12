@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Dispute;
+use App\Models\Order;
 use App\Models\User;
 
 class DisputePolicy
@@ -20,6 +21,12 @@ class DisputePolicy
     public function create(User $user): bool
     {
         return $user->isAdmin();
+    }
+
+    public function submit(User $user, Order $order): bool
+    {
+        return $user->isCustomer()
+            && (int) $order->customer_id === (int) $user->id;
     }
 
     public function update(User $user, Dispute $dispute): bool

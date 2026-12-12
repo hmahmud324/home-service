@@ -71,16 +71,18 @@ const faqs = computed(() => [
         <!-- Breadcrumb -->
         <nav
             class="hs-muted flex flex-wrap items-center gap-1.5 text-xs font-medium"
-            aria-label="Breadcrumb"
+            :aria-label="$t('Breadcrumb')"
         >
-            <Link href="/" class="hover:text-[var(--hs-green)] hover:underline"
-                >Home</Link
+            <Link
+                href="/"
+                class="hover:text-[var(--hs-green)] hover:underline"
+                >{{ $t('Home') }}</Link
             >
             <ChevronRight class="h-3.5 w-3.5" aria-hidden="true" />
             <Link
                 href="/services"
                 class="hover:text-[var(--hs-green)] hover:underline"
-                >Services</Link
+                >{{ $t('Services') }}</Link
             >
             <template v-if="service.category">
                 <ChevronRight class="h-3.5 w-3.5" aria-hidden="true" />
@@ -139,7 +141,7 @@ const faqs = computed(() => [
                         <div
                             class="mt-6 flex flex-wrap gap-2 border-t border-[var(--hs-line)] pt-4"
                             role="tablist"
-                            aria-label="Service sections"
+                            :aria-label="$t('Service sections')"
                         >
                             <button
                                 v-for="sec in sections"
@@ -163,7 +165,7 @@ const faqs = computed(() => [
 
                 <!-- Overview & What's Included -->
                 <section id="section-overview" class="hs-card scroll-mt-20 p-6">
-                    <h2 class="hs-h2">Service Overview</h2>
+                    <h2 class="hs-h2">{{ $t('Service Overview') }}</h2>
                     <p class="hs-muted mt-2 text-sm leading-relaxed">
                         {{
                             service.description ||
@@ -176,7 +178,7 @@ const faqs = computed(() => [
                         class="mt-6 scroll-mt-20 border-t border-[var(--hs-line)] pt-5"
                     >
                         <h3 class="text-base font-bold">
-                            What is included in this booking
+                            {{ $t('What is included in this booking') }}
                         </h3>
                         <ul class="mt-3 grid gap-2.5 text-sm sm:grid-cols-2">
                             <li class="flex items-start gap-2">
@@ -184,34 +186,40 @@ const faqs = computed(() => [
                                     class="mt-0.5 h-4 w-4 shrink-0 text-[var(--hs-green)]"
                                     aria-hidden="true"
                                 />
-                                <span
-                                    >NID-verified &amp; admin-approved
-                                    technician</span
-                                >
+                                <span>{{
+                                    $t(
+                                        'NID-verified & admin-approved technician',
+                                    )
+                                }}</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <CheckCircle2
                                     class="mt-0.5 h-4 w-4 shrink-0 text-[var(--hs-green)]"
                                     aria-hidden="true"
                                 />
-                                <span
-                                    >Price &amp; visiting fee locked at
-                                    checkout</span
-                                >
+                                <span>{{
+                                    $t(
+                                        'Price & visiting fee locked at checkout',
+                                    )
+                                }}</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <ShieldCheck
                                     class="mt-0.5 h-4 w-4 shrink-0 text-[var(--hs-green)]"
                                     aria-hidden="true"
                                 />
-                                <span>Zone-matched to your Dhaka address</span>
+                                <span>{{
+                                    $t('Zone-matched to your Dhaka address')
+                                }}</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <CalendarCheck
                                     class="mt-0.5 h-4 w-4 shrink-0 text-[var(--hs-green)]"
                                     aria-hidden="true"
                                 />
-                                <span>2-hour scheduled arrival window</span>
+                                <span>{{
+                                    $t('2-hour scheduled arrival window')
+                                }}</span>
                             </li>
                         </ul>
                     </div>
@@ -219,7 +227,7 @@ const faqs = computed(() => [
 
                 <!-- How to Order -->
                 <section id="section-how" class="hs-card scroll-mt-20 p-6">
-                    <h2 class="hs-h2">How to order</h2>
+                    <h2 class="hs-h2">{{ $t('How to order') }}</h2>
                     <ol class="mt-4 grid gap-3 sm:grid-cols-3">
                         <li
                             class="rounded-lg border border-[var(--hs-line)] bg-[var(--hs-bg-alt)] p-3.5"
@@ -229,11 +237,14 @@ const faqs = computed(() => [
                                 >1</span
                             >
                             <p class="mt-2 text-sm font-semibold">
-                                Pick service &amp; address
+                                {{ $t('Pick service & address') }}
                             </p>
                             <p class="hs-muted mt-1 text-xs">
-                                Select quantity and your serviceable Dhaka
-                                address.
+                                {{
+                                    $t(
+                                        'Select quantity and your serviceable Dhaka address.',
+                                    )
+                                }}
                             </p>
                         </li>
                         <li
@@ -244,11 +255,14 @@ const faqs = computed(() => [
                                 >2</span
                             >
                             <p class="mt-2 text-sm font-semibold">
-                                Choose date &amp; 2-hr slot
+                                {{ $t('Choose date & 2-hr slot') }}
                             </p>
                             <p class="hs-muted mt-1 text-xs">
-                                See instant provider availability before placing
-                                the order.
+                                {{
+                                    $t(
+                                        'See instant provider availability before placing the order.',
+                                    )
+                                }}
                             </p>
                         </li>
                         <li
@@ -259,11 +273,14 @@ const faqs = computed(() => [
                                 >3</span
                             >
                             <p class="mt-2 text-sm font-semibold">
-                                Track live progress
+                                {{ $t('Track live progress') }}
                             </p>
                             <p class="hs-muted mt-1 text-xs">
-                                Follow status logs from assignment through
-                                completion.
+                                {{
+                                    $t(
+                                        'Follow status logs from assignment through completion.',
+                                    )
+                                }}
                             </p>
                         </li>
                     </ol>
@@ -271,7 +288,9 @@ const faqs = computed(() => [
 
                 <!-- FAQ -->
                 <section id="section-faq" class="hs-card scroll-mt-20 p-6">
-                    <h2 class="hs-h2">Frequently asked questions</h2>
+                    <h2 class="hs-h2">
+                        {{ $t('Frequently asked questions') }}
+                    </h2>
                     <div class="mt-3 divide-y divide-[var(--hs-line)]">
                         <details
                             v-for="item in faqs"
@@ -302,27 +321,32 @@ const faqs = computed(() => [
                 :delay="0.06"
                 class="hs-card h-fit p-6 lg:sticky lg:top-20"
             >
-                <span class="hs-eyebrow">Upfront Quote</span>
-                <h2 class="hs-h2 mt-1">Pricing summary</h2>
+                <span class="hs-eyebrow">{{ $t('Upfront Quote') }}</span>
+                <h2 class="hs-h2 mt-1">{{ $t('Pricing summary') }}</h2>
                 <p class="hs-muted mt-1 text-sm">
-                    Final total (including any coupon) is calculated by the
-                    server at checkout.
+                    {{
+                        $t(
+                            'Final total (including any coupon) is calculated by the server at checkout.',
+                        )
+                    }}
                 </p>
 
                 <dl
                     class="mt-4 grid grid-cols-2 gap-y-2.5 border-y border-[var(--hs-line)] py-4 text-sm"
                 >
-                    <dt class="hs-muted">Service price</dt>
+                    <dt class="hs-muted">{{ $t('Service price') }}</dt>
                     <dd
                         class="text-right text-lg font-bold text-[var(--hs-green)] tabular-nums"
                     >
                         {{ formatMoney(service.base_price) }}
                     </dd>
-                    <dt class="hs-muted">Visiting fee (once per line)</dt>
+                    <dt class="hs-muted">
+                        {{ $t('Visiting fee (once per line)') }}
+                    </dt>
                     <dd class="text-right font-medium tabular-nums">
                         {{ formatMoney(service.visiting_fee) }}
                     </dd>
-                    <dt class="hs-muted">Estimated duration</dt>
+                    <dt class="hs-muted">{{ $t('Estimated duration') }}</dt>
                     <dd class="text-right font-medium">
                         {{ formatDuration(service.estimated_duration_minutes) }}
                     </dd>
@@ -334,15 +358,15 @@ const faqs = computed(() => [
                         :href="`/book?service=${service.id}`"
                         class="hs-btn hs-btn-accent w-full"
                     >
-                        <span>Book this service</span>
+                        <span>{{ $t('Book this service') }}</span>
                         <ArrowRight class="h-4 w-4" aria-hidden="true" />
                     </Link>
                     <p v-else class="hs-muted text-sm">
-                        Sign in with a customer account to book.
+                        {{ $t('Sign in with a customer account to book.') }}
                     </p>
                     <Link href="/services" class="hs-btn w-full">
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-                        <span>Browse other services</span>
+                        <span>{{ $t('Browse other services') }}</span>
                     </Link>
                 </div>
             </MotionReveal>
@@ -355,14 +379,15 @@ const faqs = computed(() => [
         >
             <div class="flex items-center justify-between gap-4">
                 <h2 class="hs-h2 text-xl">
-                    More in {{ service.category?.name ?? 'this category' }}
+                    {{ $t('More in') }}
+                    {{ service.category?.name ?? 'this category' }}
                 </h2>
                 <Link
                     v-if="service.category"
                     :href="`/services?category=${service.category.slug}`"
                     class="hs-link text-sm"
                 >
-                    View all
+                    {{ $t('View all') }}
                 </Link>
             </div>
             <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

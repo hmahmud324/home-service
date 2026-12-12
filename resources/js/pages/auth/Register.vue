@@ -25,7 +25,7 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Register — KariGor" />
+    <Head :title="$t('Register — KariGor')" />
 
     <Form
         v-bind="store.form()"
@@ -35,7 +35,7 @@ defineOptions({
     >
         <div class="grid gap-4">
             <div class="grid gap-1.5">
-                <Label for="name">Full name</Label>
+                <Label for="name">{{ $t('Full name') }}</Label>
                 <Input
                     id="name"
                     type="text"
@@ -44,14 +44,14 @@ defineOptions({
                     :tabindex="1"
                     autocomplete="name"
                     name="name"
-                    placeholder="e.g. Ayesha Rahman"
+                    :placeholder="$t('e.g. Ayesha Rahman')"
                     class="h-10"
                 />
                 <InputError :message="errors.name" />
             </div>
 
             <div class="grid gap-1.5">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('Email address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -66,7 +66,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-1.5">
-                <Label for="phone">Phone number</Label>
+                <Label for="phone">{{ $t('Phone number') }}</Label>
                 <Input
                     id="phone"
                     type="tel"
@@ -74,21 +74,21 @@ defineOptions({
                     :tabindex="3"
                     autocomplete="tel"
                     name="phone"
-                    placeholder="e.g. +880 1712345678"
+                    :placeholder="$t('e.g. +880 1712345678')"
                     class="h-10"
                 />
                 <InputError :message="errors.phone" />
             </div>
 
             <div class="grid gap-1.5">
-                <Label for="password">Password</Label>
+                <Label for="password">{{ $t('Password') }}</Label>
                 <PasswordInput
                     id="password"
                     required
                     :tabindex="4"
                     autocomplete="new-password"
                     name="password"
-                    placeholder="Create a strong password"
+                    :placeholder="$t('Create a strong password')"
                     :passwordrules="passwordRules"
                     class="h-10"
                 />
@@ -96,14 +96,16 @@ defineOptions({
             </div>
 
             <div class="grid gap-1.5">
-                <Label for="password_confirmation">Confirm password</Label>
+                <Label for="password_confirmation">{{
+                    $t('Confirm password')
+                }}</Label>
                 <PasswordInput
                     id="password_confirmation"
                     required
                     :tabindex="5"
                     autocomplete="new-password"
                     name="password_confirmation"
-                    placeholder="Re-enter your password"
+                    :placeholder="$t('Re-enter your password')"
                     :passwordrules="passwordRules"
                     class="h-10"
                 />
@@ -118,7 +120,7 @@ defineOptions({
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                Create account
+                {{ $t('Create account') }}
             </Button>
         </div>
 
@@ -128,7 +130,7 @@ defineOptions({
                 aria-hidden="true"
             >
                 <span class="h-px flex-1 bg-[var(--hs-line)]" />
-                or
+                {{ $t('or') }}
                 <span class="h-px flex-1 bg-[var(--hs-line)]" />
             </div>
             <a
@@ -141,7 +143,7 @@ defineOptions({
                     aria-hidden="true"
                     >G</span
                 >
-                Continue with Google
+                {{ $t('Continue with Google') }}
             </a>
         </div>
 
@@ -149,19 +151,19 @@ defineOptions({
             class="border-t border-[var(--hs-line)] pt-4 text-center text-sm text-muted-foreground"
         >
             <p>
-                Already have a KariGor account?
+                {{ $t('Already have a KariGor account?') }}
                 <TextLink
                     :href="login()"
                     :tabindex="8"
                     class="font-semibold text-[var(--hs-green)]"
-                    >Log in</TextLink
+                    >{{ $t('Log in') }}</TextLink
                 >
             </p>
             <p class="mt-1.5 text-xs">
-                Want to offer home services instead?
-                <Link href="/become-a-provider" class="hs-link"
-                    >Apply as a provider</Link
-                >
+                {{ $t('Want to offer home services instead?') }}
+                <Link href="/become-a-provider" class="hs-link">{{
+                    $t('Apply as a provider')
+                }}</Link>
             </p>
         </div>
     </Form>

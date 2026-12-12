@@ -3,6 +3,7 @@ import '../../../css/marketplace.css';
 import { Link } from '@inertiajs/vue3';
 import { CheckCircle2, MapPin, ShieldCheck } from '@lucide/vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -35,18 +36,21 @@ const highlights = [
                         <span
                             class="hs-muted mt-0.5 text-[11px] font-medium tracking-normal"
                         >
-                            Home Services
+                            {{ $t('Home Services') }}
                         </span>
                     </span>
                 </Link>
 
                 <div class="flex items-center gap-2 text-sm">
-                    <Link href="/services" class="hs-btn">Browse services</Link>
+                    <LanguageSwitcher />
+                    <Link href="/services" class="hs-btn">{{
+                        $t('Browse services')
+                    }}</Link>
                     <Link
                         href="/become-a-provider"
                         class="hs-btn hidden sm:inline-flex"
                     >
-                        Become a provider
+                        {{ $t('Become a provider') }}
                     </Link>
                 </div>
             </div>
@@ -67,15 +71,20 @@ const highlights = [
                                 class="h-3.5 w-3.5"
                                 aria-hidden="true"
                             />
-                            Trusted Dhaka Home Services
+                            {{ $t('Trusted Dhaka Home Services') }}
                         </span>
 
                         <h2 class="hs-h1 mt-4 text-2xl leading-snug">
-                            Skilled help at your door, priced upfront.
+                            {{
+                                $t('Skilled help at your door, priced upfront.')
+                            }}
                         </h2>
                         <p class="hs-muted mt-2 text-sm leading-relaxed">
-                            Book AC repair, deep cleaning, plumbing, and
-                            electrical work with vetted local professionals.
+                            {{
+                                $t(
+                                    'Book AC repair, deep cleaning, plumbing, and electrical work with vetted local professionals.',
+                                )
+                            }}
                         </p>
 
                         <div
@@ -83,7 +92,11 @@ const highlights = [
                         >
                             <img
                                 src="/images/marketplace/hero-home-service.jpg"
-                                alt="Verified KariGor technician ready with a tool bag inside a modern apartment"
+                                :alt="
+                                    $t(
+                                        'Verified KariGor technician ready with a tool bag inside a modern apartment',
+                                    )
+                                "
                                 class="h-full w-full object-cover object-top"
                             />
                         </div>
@@ -99,14 +112,17 @@ const highlights = [
                                 class="mt-0.5 h-4 w-4 shrink-0 text-[var(--hs-green)]"
                                 aria-hidden="true"
                             />
-                            <span>{{ item }}</span>
+                            <span>{{ $t(item) }}</span>
                         </div>
                         <p
                             class="hs-muted flex items-center gap-1.5 pt-2 text-xs"
                         >
                             <MapPin class="h-3.5 w-3.5" aria-hidden="true" />
-                            Serving Gulshan, Banani, Dhanmondi, Uttara &amp;
-                            Mirpur
+                            {{
+                                $t(
+                                    'Serving Gulshan, Banani, Dhanmondi, Uttara & Mirpur',
+                                )
+                            }}
                         </p>
                     </div>
                 </aside>
@@ -129,13 +145,13 @@ const highlights = [
                                 v-if="title"
                                 class="hs-h1 text-2xl tracking-tight"
                             >
-                                {{ title }}
+                                {{ $t(title ?? '') }}
                             </h1>
                             <p
                                 v-if="description"
                                 class="hs-muted mt-1.5 text-sm leading-relaxed"
                             >
-                                {{ description }}
+                                {{ $t(description ?? '') }}
                             </p>
                         </div>
 
@@ -151,15 +167,15 @@ const highlights = [
             >
                 <div class="flex items-center gap-2">
                     <AppLogoIcon class="h-5 w-5 shrink-0" />
-                    <span>KariGor Home Services · Dhaka</span>
+                    <span>{{ $t('KariGor Home Services · Dhaka') }}</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-4">
-                    <Link href="/services" class="hover:underline"
-                        >Services</Link
-                    >
-                    <Link href="/become-a-provider" class="hover:underline"
-                        >Become a provider</Link
-                    >
+                    <Link href="/services" class="hover:underline">{{
+                        $t('Services')
+                    }}</Link>
+                    <Link href="/become-a-provider" class="hover:underline">{{
+                        $t('Become a provider')
+                    }}</Link>
                 </div>
             </div>
         </footer>

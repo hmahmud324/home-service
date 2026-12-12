@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Provider;
 use App\Policies\NotificationPolicy;
+use App\Policies\ProviderPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Date;
@@ -52,5 +54,6 @@ class AppServiceProvider extends ServiceProvider
 
         // DatabaseNotification lives in the framework, so its policy is not auto-discovered.
         Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
+        Gate::policy(Provider::class, ProviderPolicy::class);
     }
 }

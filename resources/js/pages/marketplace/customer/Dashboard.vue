@@ -15,22 +15,26 @@ defineProps<{
 </script>
 
 <template>
-    <MarketplaceLayout title="Dashboard">
+    <MarketplaceLayout :title="$t('Dashboard')">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="hs-h1">Your bookings</h1>
-            <Link href="/book" class="hs-btn hs-btn-accent"
-                >Book a service</Link
-            >
+            <h1 class="hs-h1">{{ $t('Your bookings') }}</h1>
+            <Link href="/book" class="hs-btn hs-btn-accent">{{
+                $t('Book a service')
+            }}</Link>
         </div>
 
         <div v-if="addressCount === 0" class="hs-alert mt-4" data-tone="warn">
-            You have no saved address yet.
-            <Link href="/customer/addresses" class="hs-link">Add one</Link>
-            before your first booking.
+            {{ $t('You have no saved address yet.') }}
+            <Link href="/customer/addresses" class="hs-link">{{
+                $t('Add one')
+            }}</Link>
+            {{ $t('before your first booking.') }}
         </div>
 
         <section class="mt-6" aria-labelledby="upcoming">
-            <h2 id="upcoming" class="hs-h2">In progress and upcoming</h2>
+            <h2 id="upcoming" class="hs-h2">
+                {{ $t('In progress and upcoming') }}
+            </h2>
 
             <div v-if="upcoming.length" class="mt-3 grid gap-3">
                 <MotionReveal
@@ -67,18 +71,20 @@ defineProps<{
             <EmptyState
                 v-else
                 class="mt-3"
-                title="Nothing booked right now"
+                :title="$t('Nothing booked right now')"
                 hint="Pick a service and a time that suits you."
             >
-                <Link href="/services" class="hs-btn hs-btn-primary"
-                    >Browse services</Link
-                >
+                <Link href="/services" class="hs-btn hs-btn-primary">{{
+                    $t('Browse services')
+                }}</Link>
             </EmptyState>
         </section>
 
         <p class="hs-muted mt-6 text-sm">
-            {{ orderCount }} bookings in total ·
-            <Link href="/customer/orders" class="hs-link">see all</Link>
+            {{ orderCount }} {{ $t('bookings in total ·') }}
+            <Link href="/customer/orders" class="hs-link">{{
+                $t('see all')
+            }}</Link>
         </p>
     </MarketplaceLayout>
 </template>

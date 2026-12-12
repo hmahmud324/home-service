@@ -32,6 +32,12 @@ class Dispute extends Model
     }
 
     /** @return BelongsTo<User, $this> */
+    public function openedByCustomer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'opened_by_customer_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
     public function assignedAdmin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_admin_id');
@@ -47,5 +53,11 @@ class Dispute extends Model
     public function events(): HasMany
     {
         return $this->hasMany(DisputeEvent::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /** @return HasMany<DisputeEvidence, $this> */
+    public function evidence(): HasMany
+    {
+        return $this->hasMany(DisputeEvidence::class)->orderBy('created_at')->orderBy('id');
     }
 }

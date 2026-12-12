@@ -93,11 +93,14 @@ function save(user: UserRow): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="User management">
-        <h1 class="hs-h1">User management</h1>
+    <MarketplaceLayout :title="$t('User management')">
+        <h1 class="hs-h1">{{ $t('User management') }}</h1>
         <p class="hs-muted mt-1 text-sm">
-            Change roles and deactivate accounts; accounts with history are
-            retained. Provider access requires a provider profile.
+            {{
+                $t(
+                    'Change roles and deactivate accounts; accounts with history are retained. Provider access requires a provider profile.',
+                )
+            }}
         </p>
         <ErrorSummary class="mt-4" />
 
@@ -105,21 +108,21 @@ function save(user: UserRow): void {
             class="hs-card mt-4 grid gap-3 p-4 sm:grid-cols-4"
             @submit.prevent="filter"
         >
-            <Field label="Search" for-id="user-search">
+            <Field :label="$t('Search')" for-id="user-search">
                 <input
                     id="user-search"
                     v-model="filters.q"
                     class="hs-input"
-                    placeholder="Name or email"
+                    :placeholder="$t('Name or email')"
                 />
             </Field>
-            <Field label="Role" for-id="user-role-filter">
+            <Field :label="$t('Role')" for-id="user-role-filter">
                 <select
                     id="user-role-filter"
                     v-model="filters.role"
                     class="hs-input"
                 >
-                    <option value="all">All roles</option>
+                    <option value="all">{{ $t('All roles') }}</option>
                     <option
                         v-for="role in roles"
                         :key="role.value"
@@ -129,19 +132,19 @@ function save(user: UserRow): void {
                     </option>
                 </select>
             </Field>
-            <Field label="Account status" for-id="user-status-filter">
+            <Field :label="$t('Account status')" for-id="user-status-filter">
                 <select
                     id="user-status-filter"
                     v-model="filters.status"
                     class="hs-input"
                 >
-                    <option value="all">All statuses</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="all">{{ $t('All statuses') }}</option>
+                    <option value="active">{{ $t('Active') }}</option>
+                    <option value="inactive">{{ $t('Inactive') }}</option>
                 </select>
             </Field>
             <button type="submit" class="hs-btn hs-btn-primary self-end">
-                Apply filters
+                {{ $t('Apply filters') }}
             </button>
         </form>
 
@@ -150,10 +153,10 @@ function save(user: UserRow): void {
                 <table class="hs-table">
                     <thead>
                         <tr>
-                            <th>User</th>
-                            <th>Role</th>
-                            <th>Account access</th>
-                            <th>Save</th>
+                            <th>{{ $t('User') }}</th>
+                            <th>{{ $t('Role') }}</th>
+                            <th>{{ $t('Account access') }}</th>
+                            <th>{{ $t('Save') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -166,7 +169,7 @@ function save(user: UserRow): void {
                             </td>
                             <td>
                                 <label class="sr-only" :for="`role-${user.id}`"
-                                    >Role for {{ user.name }}</label
+                                    >{{ $t('Role for') }} {{ user.name }}</label
                                 >
                                 <select
                                     :id="`role-${user.id}`"
@@ -191,7 +194,8 @@ function save(user: UserRow): void {
                                 <label
                                     class="sr-only"
                                     :for="`active-${user.id}`"
-                                    >Account access for {{ user.name }}</label
+                                    >{{ $t('Account access for') }}
+                                    {{ user.name }}</label
                                 >
                                 <select
                                     :id="`active-${user.id}`"
@@ -199,8 +203,12 @@ function save(user: UserRow): void {
                                     class="hs-input min-w-32"
                                     :disabled="user.is_current_admin"
                                 >
-                                    <option :value="true">Active</option>
-                                    <option :value="false">Inactive</option>
+                                    <option :value="true">
+                                        {{ $t('Active') }}
+                                    </option>
+                                    <option :value="false">
+                                        {{ $t('Inactive') }}
+                                    </option>
                                 </select>
                             </td>
                             <td>
@@ -216,12 +224,12 @@ function save(user: UserRow): void {
                                     "
                                     @click="save(user)"
                                 >
-                                    Save
+                                    {{ $t('Save') }}
                                 </button>
                                 <span
                                     v-if="user.is_current_admin"
                                     class="hs-muted ml-2 text-xs"
-                                    >Current admin</span
+                                    >{{ $t('Current admin') }}</span
                                 >
                             </td>
                         </tr>
@@ -229,10 +237,10 @@ function save(user: UserRow): void {
                 </table>
             </div>
         </div>
-        <EmptyState v-else class="mt-4" title="No users found" />
+        <EmptyState v-else class="mt-4" :title="$t('No users found')" />
         <Pagination :links="users.links" />
         <Link href="/admin/activity-log" class="hs-link mt-5 inline-block">
-            View admin activity log
+            {{ $t('View admin activity log') }}
         </Link>
     </MarketplaceLayout>
 </template>

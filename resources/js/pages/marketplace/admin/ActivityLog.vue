@@ -44,15 +44,18 @@ function filter(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Admin activity log">
-        <h1 class="hs-h1">Admin activity log</h1>
+    <MarketplaceLayout :title="$t('Admin activity log')">
+        <h1 class="hs-h1">{{ $t('Admin activity log') }}</h1>
         <p class="hs-muted mt-1 text-sm">
-            Records admin state-change requests and their HTTP response status.
-            Request bodies and sensitive values are not stored.
+            {{
+                $t(
+                    'Records admin state-change requests and their HTTP response status. Request bodies and sensitive values are not stored.',
+                )
+            }}
         </p>
 
         <form class="mt-4 max-w-xl" @submit.prevent="filter">
-            <Field label="Action route" for-id="activity-action">
+            <Field :label="$t('Action route')" for-id="activity-action">
                 <div class="flex gap-2">
                     <input
                         id="activity-action"
@@ -62,7 +65,7 @@ function filter(): void {
                         placeholder="admin.users.update"
                     />
                     <button type="submit" class="hs-btn hs-btn-primary">
-                        Filter
+                        {{ $t('Filter') }}
                     </button>
                 </div>
             </Field>
@@ -73,13 +76,13 @@ function filter(): void {
                 <table class="hs-table">
                     <thead>
                         <tr>
-                            <th>When</th>
-                            <th>Admin</th>
-                            <th>Action</th>
-                            <th>Subject</th>
-                            <th>Request</th>
-                            <th>Safe details</th>
-                            <th>HTTP status</th>
+                            <th>{{ $t('When') }}</th>
+                            <th>{{ $t('Admin') }}</th>
+                            <th>{{ $t('Action') }}</th>
+                            <th>{{ $t('Subject') }}</th>
+                            <th>{{ $t('Request') }}</th>
+                            <th>{{ $t('Safe details') }}</th>
+                            <th>{{ $t('HTTP status') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -107,7 +110,11 @@ function filter(): void {
                 </table>
             </div>
         </div>
-        <EmptyState v-else class="mt-4" title="No admin activity recorded" />
+        <EmptyState
+            v-else
+            class="mt-4"
+            :title="$t('No admin activity recorded')"
+        />
         <Pagination :links="logs.links" />
     </MarketplaceLayout>
 </template>

@@ -60,12 +60,14 @@ function save(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Time slots">
-        <h1 class="hs-h1">Time slots</h1>
+    <MarketplaceLayout :title="$t('Time slots')">
+        <h1 class="hs-h1">{{ $t('Time slots') }}</h1>
         <p class="hs-muted mt-1 text-sm">
-            Bookable time windows. A slot is deactivated, never deleted, because
-            past and current orders keep pointing at it. Deactivating hides it
-            from new bookings only.
+            {{
+                $t(
+                    'Bookable time windows. A slot is deactivated, never deleted, because past and current orders keep pointing at it. Deactivating hides it from new bookings only.',
+                )
+            }}
         </p>
 
         <div class="mt-4 grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -74,11 +76,15 @@ function save(): void {
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Slot</th>
-                                <th>Order</th>
-                                <th>Bookings</th>
-                                <th>Status</th>
-                                <th><span class="sr-only">Actions</span></th>
+                                <th>{{ $t('Slot') }}</th>
+                                <th>{{ $t('Order') }}</th>
+                                <th>{{ $t('Bookings') }}</th>
+                                <th>{{ $t('Status') }}</th>
+                                <th>
+                                    <span class="sr-only">{{
+                                        $t('Actions')
+                                    }}</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -112,13 +118,17 @@ function save(): void {
                                         class="hs-btn"
                                         @click="edit(slot)"
                                     >
-                                        Edit
+                                        {{ $t('Edit') }}
                                     </button>
                                 </td>
                             </tr>
                             <tr v-if="timeSlots.length === 0">
                                 <td colspan="5" class="hs-muted">
-                                    No time slots yet. Create the first one.
+                                    {{
+                                        $t(
+                                            'No time slots yet. Create the first one.',
+                                        )
+                                    }}
                                 </td>
                             </tr>
                         </tbody>
@@ -132,7 +142,7 @@ function save(): void {
                 </h2>
 
                 <Field
-                    label="Label"
+                    :label="$t('Label')"
                     for-id="t-label"
                     :error="form.errors.label"
                     hint="Shown to customers, e.g. Morning."
@@ -147,7 +157,7 @@ function save(): void {
 
                 <div class="grid grid-cols-2 gap-3">
                     <Field
-                        label="Starts"
+                        :label="$t('Starts')"
                         for-id="t-start"
                         :error="form.errors.starts_at"
                     >
@@ -159,7 +169,7 @@ function save(): void {
                         />
                     </Field>
                     <Field
-                        label="Ends"
+                        :label="$t('Ends')"
                         for-id="t-end"
                         :error="form.errors.ends_at"
                         hint="Must be after the start."
@@ -174,7 +184,7 @@ function save(): void {
                 </div>
 
                 <Field
-                    label="Sort order"
+                    :label="$t('Sort order')"
                     for-id="t-sort"
                     :error="form.errors.sort_order"
                     hint="Lower numbers appear first."
@@ -189,7 +199,7 @@ function save(): void {
 
                 <label class="flex items-center gap-2 text-sm">
                     <input v-model="form.is_active" type="checkbox" />
-                    Active (customers can book it)
+                    {{ $t('Active (customers can book it)') }}
                 </label>
 
                 <div class="flex gap-2">
@@ -210,7 +220,7 @@ function save(): void {
                         class="hs-btn"
                         @click="reset"
                     >
-                        Cancel
+                        {{ $t('Cancel') }}
                     </button>
                 </div>
             </form>

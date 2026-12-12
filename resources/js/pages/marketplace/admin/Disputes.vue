@@ -42,21 +42,21 @@ function filter(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Disputes">
-        <h1 class="hs-h1">Disputes</h1>
+    <MarketplaceLayout :title="$t('Disputes')">
+        <h1 class="hs-h1">{{ $t('Disputes') }}</h1>
         <ErrorSummary class="mt-4" />
 
         <form
             class="hs-card mt-5 grid gap-3 p-5 sm:grid-cols-3"
             @submit.prevent="filter"
         >
-            <Field label="Status" for-id="dispute-status">
+            <Field :label="$t('Status')" for-id="dispute-status">
                 <select
                     id="dispute-status"
                     v-model="form.status"
                     class="hs-input"
                 >
-                    <option value="">All statuses</option>
+                    <option value="">{{ $t('All statuses') }}</option>
                     <option
                         v-for="status in statuses"
                         :key="status.value"
@@ -66,17 +66,17 @@ function filter(): void {
                     </option>
                 </select>
             </Field>
-            <Field label="Search" for-id="dispute-search">
+            <Field :label="$t('Search')" for-id="dispute-search">
                 <input
                     id="dispute-search"
                     v-model="form.q"
                     class="hs-input"
-                    placeholder="Order number or category"
+                    :placeholder="$t('Order number or category')"
                 />
             </Field>
             <div class="flex items-end">
                 <button type="submit" class="hs-btn hs-btn-primary">
-                    Apply filters
+                    {{ $t('Apply filters') }}
                 </button>
             </div>
         </form>
@@ -86,12 +86,12 @@ function filter(): void {
                 <table class="hs-table">
                     <thead>
                         <tr>
-                            <th>Order</th>
-                            <th>Category</th>
-                            <th>Status</th>
-                            <th>Customer</th>
-                            <th>Assigned admin</th>
-                            <th>Opened</th>
+                            <th>{{ $t('Order') }}</th>
+                            <th>{{ $t('Category') }}</th>
+                            <th>{{ $t('Status') }}</th>
+                            <th>{{ $t('Customer') }}</th>
+                            <th>{{ $t('Assigned admin') }}</th>
+                            <th>{{ $t('Opened') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -119,6 +119,8 @@ function filter(): void {
             </div>
             <Pagination :links="disputes.links" />
         </div>
-        <p v-else class="hs-muted mt-5">No disputes match these filters.</p>
+        <p v-else class="hs-muted mt-5">
+            {{ $t('No disputes match these filters.') }}
+        </p>
     </MarketplaceLayout>
 </template>

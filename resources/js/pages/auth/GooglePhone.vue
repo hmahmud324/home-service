@@ -19,7 +19,7 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Complete Google sign-up — KariGor" />
+    <Head :title="$t('Complete Google sign-up — KariGor')" />
 
     <Form
         action="/register/google/phone"
@@ -28,11 +28,11 @@ defineOptions({
         class="flex flex-col gap-5"
     >
         <p class="text-sm text-muted-foreground">
-            Google account: <strong>{{ email }}</strong>
+            {{ $t('Google account:') }} <strong>{{ email }}</strong>
         </p>
 
         <div class="grid gap-1.5">
-            <Label for="phone">Phone number</Label>
+            <Label for="phone">{{ $t('Phone number') }}</Label>
             <Input
                 id="phone"
                 type="tel"
@@ -40,7 +40,7 @@ defineOptions({
                 required
                 v-focus
                 autocomplete="tel"
-                placeholder="e.g. +880 1712345678"
+                :placeholder="$t('e.g. +880 1712345678')"
                 class="h-10"
             />
             <InputError :message="errors.phone" />
@@ -52,7 +52,7 @@ defineOptions({
             :disabled="processing"
         >
             <Spinner v-if="processing" />
-            Complete registration
+            {{ $t('Complete registration') }}
         </Button>
     </Form>
 </template>

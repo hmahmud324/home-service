@@ -87,11 +87,11 @@ function makeDefault(a: AddressRow): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Addresses">
-        <h1 class="hs-h1">Saved addresses</h1>
+    <MarketplaceLayout :title="$t('Addresses')">
+        <h1 class="hs-h1">{{ $t('Saved addresses') }}</h1>
 
         <div class="mt-4 grid gap-6 lg:grid-cols-2">
-            <section aria-label="Your addresses">
+            <section :aria-label="$t('Your addresses')">
                 <div v-if="addresses.length" class="grid gap-3">
                     <article
                         v-for="a in addresses"
@@ -105,7 +105,7 @@ function makeDefault(a: AddressRow): void {
                                     v-if="a.is_default"
                                     class="hs-badge ml-2"
                                     data-tone="success"
-                                    >✓ Default</span
+                                    >{{ $t('✓ Default') }}</span
                                 >
                             </p>
                             <p class="hs-muted text-sm">{{ a.area }}</p>
@@ -115,10 +115,10 @@ function makeDefault(a: AddressRow): void {
                             }}<span v-if="a.unit">, {{ a.unit }}</span>
                         </p>
                         <p v-if="a.landmark" class="hs-muted text-sm">
-                            Near {{ a.landmark }}
+                            {{ $t('Near') }} {{ a.landmark }}
                         </p>
                         <p v-if="!a.serviceable" class="hs-error">
-                            We do not serve this area right now.
+                            {{ $t('We do not serve this area right now.') }}
                         </p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             <button
@@ -126,7 +126,7 @@ function makeDefault(a: AddressRow): void {
                                 class="hs-btn"
                                 @click="edit(a)"
                             >
-                                Edit
+                                {{ $t('Edit') }}
                             </button>
                             <button
                                 v-if="!a.is_default"
@@ -134,21 +134,21 @@ function makeDefault(a: AddressRow): void {
                                 class="hs-btn"
                                 @click="makeDefault(a)"
                             >
-                                Make default
+                                {{ $t('Make default') }}
                             </button>
                             <button
                                 type="button"
                                 class="hs-btn hs-btn-danger"
                                 @click="remove(a)"
                             >
-                                Remove
+                                {{ $t('Remove') }}
                             </button>
                         </div>
                     </article>
                 </div>
                 <EmptyState
                     v-else
-                    title="No addresses yet"
+                    :title="$t('No addresses yet')"
                     hint="Add the place where the work will happen."
                 />
             </section>
@@ -160,7 +160,7 @@ function makeDefault(a: AddressRow): void {
 
                 <form class="mt-4 grid gap-3" @submit.prevent="submit">
                     <Field
-                        label="Label"
+                        :label="$t('Label')"
                         for-id="label"
                         :error="form.errors.label"
                     >
@@ -169,11 +169,11 @@ function makeDefault(a: AddressRow): void {
                             v-model="form.label"
                             class="hs-input"
                             maxlength="30"
-                            placeholder="Home, Office…"
+                            :placeholder="$t('Home, Office…')"
                         />
                     </Field>
                     <Field
-                        label="Service area"
+                        :label="$t('Service area')"
                         for-id="area"
                         :error="form.errors.service_area_id"
                     >
@@ -183,7 +183,7 @@ function makeDefault(a: AddressRow): void {
                             class="hs-input"
                         >
                             <option :value="null" disabled>
-                                Choose an area
+                                {{ $t('Choose an area') }}
                             </option>
                             <option
                                 v-for="area in areas"
@@ -195,7 +195,7 @@ function makeDefault(a: AddressRow): void {
                         </select>
                     </Field>
                     <Field
-                        label="Street address"
+                        :label="$t('Street address')"
                         for-id="line"
                         :error="form.errors.address_line"
                     >
@@ -209,7 +209,7 @@ function makeDefault(a: AddressRow): void {
                     </Field>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <Field
-                            label="Floor or unit"
+                            :label="$t('Floor or unit')"
                             for-id="unit"
                             :error="form.errors.unit"
                         >
@@ -221,7 +221,7 @@ function makeDefault(a: AddressRow): void {
                             />
                         </Field>
                         <Field
-                            label="Landmark"
+                            :label="$t('Landmark')"
                             for-id="landmark"
                             :error="form.errors.landmark"
                         >
@@ -235,7 +235,7 @@ function makeDefault(a: AddressRow): void {
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <Field
-                            label="Contact name"
+                            :label="$t('Contact name')"
                             for-id="cname"
                             :error="form.errors.contact_name"
                         >
@@ -247,7 +247,7 @@ function makeDefault(a: AddressRow): void {
                             />
                         </Field>
                         <Field
-                            label="Contact phone"
+                            :label="$t('Contact phone')"
                             for-id="cphone"
                             :error="form.errors.contact_phone"
                         >
@@ -261,7 +261,7 @@ function makeDefault(a: AddressRow): void {
                         </Field>
                     </div>
                     <Field
-                        label="Instructions for the provider"
+                        :label="$t('Instructions for the provider')"
                         for-id="instr"
                         :error="form.errors.instructions"
                     >
@@ -274,8 +274,8 @@ function makeDefault(a: AddressRow): void {
                         />
                     </Field>
                     <label class="flex items-center gap-2 text-sm">
-                        <input v-model="form.is_default" type="checkbox" /> Use
-                        as my default address
+                        <input v-model="form.is_default" type="checkbox" />
+                        {{ $t('Use as my default address') }}
                     </label>
 
                     <div class="flex gap-2">
@@ -292,7 +292,7 @@ function makeDefault(a: AddressRow): void {
                             class="hs-btn"
                             @click="cancelEdit"
                         >
-                            Cancel
+                            {{ $t('Cancel') }}
                         </button>
                     </div>
                 </form>

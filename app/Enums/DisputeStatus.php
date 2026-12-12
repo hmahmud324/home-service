@@ -17,7 +17,7 @@ enum DisputeStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return __(ucfirst(str_replace('_', ' ', $this->value)));
     }
 
     public function isClosed(): bool

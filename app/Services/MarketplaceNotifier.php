@@ -5,14 +5,18 @@ namespace App\Services;
 use App\Enums\NotificationEvent;
 use App\Enums\UserRole;
 use App\Enums\VerificationStatus;
+use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\Provider;
 use App\Models\User;
+use App\Notifications\AdminDisputeAlert;
 use App\Notifications\AdminOrderAlert;
 use App\Notifications\CustomerOrderUpdate;
 use App\Notifications\CustomerRefundRecorded;
 use App\Notifications\ProviderJobUpdate;
 use App\Notifications\ProviderVerificationResult;
+use App\Support\SupportedLocale;
+use Illuminate\Notifications\Notification;
 
 /**
  * Maps marketplace events to notifications. Callers must invoke this AFTER their DB transaction
@@ -28,12 +32,12 @@ class MarketplaceNotifier
 
     public function providerAssigned(Order $order): void
     {
-        $order->provider?->user?->notify(new ProviderJobUpdate($order, NotificationEvent::ProviderAssigned));
+        $this->notify($order->provider?->user, new ProviderJobUpdate($order, NotificationEvent::ProviderAssigned));
     }
 
     public function providerReassigned(?Provider $previousProvider, Order $order, string $reason): void
     {
-        $previousProvider?->user?->notify(new ProviderJobUpdate($order, NotificationEvent::OrderReassigned, $reason));
+        $this->notify($previousProvider?->user, new ProviderJobUpdate($order, NotificationEvent::OrderReassigned, $reason));
     }
 
     public function assignmentAccepted(Order $order): void
@@ -47,7 +51,7 @@ class MarketplaceNotifier
 
         // The order is back in the queue; every admin can pick it up, so tell all of them.
         User::query()->where('role', UserRole::Admin->value)->get()
-            ->each(fn (User $admin) => $admin->notify(new AdminOrderAlert($order, NotificationEvent::OrderNeedsReassignment)));
+            ->each(fn (User $admin) => $this->notify($admin, new AdminOrderAlert($order, NotificationEvent::OrderNeedsReassignment)));
     }
 
     public function workStarted(Order $order): void
@@ -62,14 +66,22 @@ class MarketplaceNotifier
 
     public function refundRecorded(Order $order, string $amount): void
     {
-        $order->customer?->notify(new CustomerRefundRecorded($order, $amount));
+        $this->notify($order->customer, new CustomerRefundRecorded($order, $amount));
+    }
+
+    public function disputeOpened(Dispute $dispute): void
+    {
+        $dispute->loadMissing('order');
+
+        User::query()->where('role', UserRole::Admin->value)->get()
+            ->each(fn (User $admin) => $this->notify($admin, new AdminDisputeAlert($dispute)));
     }
 
     /** Tell the party that did not cancel. An admin cancellation also frees the provider's slot. */
     public function orderCancelled(Order $order, User $actor, string $reason): void
     {
         if ($actor->role === UserRole::Customer) {
-            $order->provider?->user?->notify(new ProviderJobUpdate($order, NotificationEvent::OrderCancelled, $reason));
+            $this->notify($order->provider?->user, new ProviderJobUpdate($order, NotificationEvent::OrderCancelled, $reason));
 
             return;
         }
@@ -77,7 +89,7 @@ class MarketplaceNotifier
         $this->notifyCustomer($order, NotificationEvent::OrderCancelled, $reason);
 
         if ($actor->role === UserRole::Admin) {
-            $order->provider?->user?->notify(new ProviderJobUpdate($order, NotificationEvent::OrderCancelled, $reason));
+            $this->notify($order->provider?->user, new ProviderJobUpdate($order, NotificationEvent::OrderCancelled, $reason));
         }
     }
 
@@ -88,11 +100,18 @@ class MarketplaceNotifier
 
     public function verificationDecided(Provider $provider, VerificationStatus $status, ?string $notes): void
     {
-        $provider->user?->notify(new ProviderVerificationResult($status, $notes));
+        $this->notify($provider->user, new ProviderVerificationResult($status, $notes));
     }
 
     private function notifyCustomer(Order $order, NotificationEvent $event, ?string $reason = null): void
     {
-        $order->customer?->notify(new CustomerOrderUpdate($order, $event, $reason));
+        $this->notify($order->customer, new CustomerOrderUpdate($order, $event, $reason));
+    }
+
+    private function notify(?User $recipient, Notification $notification): void
+    {
+        if ($recipient !== null) {
+            $recipient->notify($notification->locale(SupportedLocale::resolve($recipient->preferred_locale)));
+        }
     }
 }

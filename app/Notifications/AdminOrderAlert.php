@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\NotificationEvent;
 use App\Models\Order;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -42,31 +43,33 @@ class AdminOrderAlert extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject($this->title())
-            ->greeting('Hello,')
+            ->greeting(__('Hello,'))
             ->line($this->message())
-            ->line('Area: '.$this->order->serviceArea->name)
-            ->line('Order: '.$this->order->order_number)
-            ->action('Find a provider', url('/admin/orders/'.$this->order->order_number));
+            ->line(__('Area:').' '.$this->order->serviceArea->name)
+            ->line(__('Order:').' '.$this->order->order_number)
+            ->action(__('Find a provider'), url('/admin/orders/'.$this->order->order_number));
     }
 
     private function title(): string
     {
         return match ($this->event) {
-            NotificationEvent::OrderNeedsReassignment => "Order needs a provider: {$this->order->order_number}",
-            default => "Order alert: {$this->order->order_number}",
+            NotificationEvent::OrderNeedsReassignment => __('Order needs a provider: :number', ['number' => $this->order->order_number]),
+            default => __('Order alert: :number', ['number' => $this->order->order_number]),
         };
     }
 
     private function message(): string
     {
-        $slot = $this->order->timeSlot?->displayLabel() ?? 'the scheduled time';
+        $slot = $this->order->timeSlot?->displayLabel() ?? __('the scheduled time');
 
         return match ($this->event) {
-            NotificationEvent::OrderNeedsReassignment => "Order {$this->order->order_number} for "
-                .$this->order->scheduled_date->format('D, j M Y')." ({$slot}) in "
-                .$this->order->serviceArea->name
-                .' has no provider. Assign a new one from the order page.',
-            default => "Order {$this->order->order_number} needs attention.",
+            NotificationEvent::OrderNeedsReassignment => __('Order :number for :when in :area has no provider. Assign a new one from the order page.', [
+                'number' => $this->order->order_number,
+                'when' => CarbonImmutable::parse($this->order->scheduled_date)
+                    ->translatedFormat('D, j M Y').' ('.$slot.')',
+                'area' => $this->order->serviceArea->name,
+            ]),
+            default => __('Order :number needs attention.', ['number' => $this->order->order_number]),
         };
     }
 }

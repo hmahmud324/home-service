@@ -9,8 +9,9 @@ import AppLogoIcon from '@/components/AppLogoIcon.vue';
             <span class="truncate text-sm font-bold tracking-tight"
                 >KariGor</span
             >
-            <span class="truncate text-[11px] font-medium text-muted-foreground"
-                >Home Services</span
+            <span
+                class="truncate text-[11px] font-medium text-muted-foreground"
+                >{{ $t('Home Services') }}</span
             >
         </div>
     </div>

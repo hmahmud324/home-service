@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Customer;
 use App\Actions\Orders\OrderWorkflow;
 use App\Enums\OrderStatus;
 use App\Exceptions\BookingException;
+use App\Models\Dispute;
 use App\Models\Order;
+use App\Services\DisputeWorkflow;
 use App\Services\OrderReviewService;
 use App\Services\SslCommerzPaymentService;
 use App\Support\OrderPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use LogicException;
 
 class OrderController
 {
@@ -34,7 +38,7 @@ class OrderController
         return Inertia::render('marketplace/customer/orders/Index', ['orders' => $orders, 'tab' => $tab]);
     }
 
-    public function show(Request $request, Order $order): Response
+    public function show(Request $request, Order $order, DisputeWorkflow $disputes): Response
     {
         Gate::authorize('view', $order);
         $order->loadMissing('review');
@@ -47,7 +51,38 @@ class OrderController
 
         return Inertia::render('marketplace/customer/orders/Show', [
             'order' => $details,
+            'can_submit_dispute' => $disputes->canCustomerOpen($order, $request->user()),
         ]);
+    }
+
+    public function submitDispute(Request $request, Order $order, DisputeWorkflow $workflow): RedirectResponse
+    {
+        Gate::authorize('submit', [Dispute::class, $order]);
+
+        $data = $request->validate([
+            'category' => ['required', 'string', 'max:80'],
+            'description' => ['required', 'string', 'max:5000'],
+            'evidence' => ['sometimes', 'array', 'max:5'],
+            'evidence.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $files = $request->file('evidence', []);
+        if (! is_array($files)) {
+            throw new LogicException('Validated dispute evidence must be an array.');
+        }
+
+        /** @var list<UploadedFile> $evidence */
+        $evidence = array_values($files);
+
+        $workflow->openByCustomer(
+            $order,
+            $request->user(),
+            $data['category'],
+            $data['description'],
+            $evidence,
+        );
+
+        return back()->with('success', __('Dispute submitted. An administrator will review it.'));
     }
 
     public function review(Request $request, Order $order, OrderReviewService $reviews): RedirectResponse

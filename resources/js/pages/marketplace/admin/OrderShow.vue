@@ -141,7 +141,9 @@ function recordRefund(): void {
 
 <template>
     <MarketplaceLayout :title="`Order ${order.order_number}`">
-        <Link href="/admin/orders" class="hs-link text-sm">All orders</Link>
+        <Link href="/admin/orders" class="hs-link text-sm">{{
+            $t('All orders')
+        }}</Link>
 
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <h1 class="hs-h1">{{ order.order_number }}</h1>
@@ -161,10 +163,10 @@ function recordRefund(): void {
                 <OrderSummary :order="order" />
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Disputes</h2>
+                    <h2 class="hs-h2">{{ $t('Disputes') }}</h2>
                     <form class="mt-3 grid gap-3" @submit.prevent="openDispute">
                         <Field
-                            label="Category"
+                            :label="$t('Category')"
                             for-id="dispute-category"
                             :error="disputeForm.errors.category"
                         >
@@ -177,7 +179,7 @@ function recordRefund(): void {
                             />
                         </Field>
                         <Field
-                            label="Description"
+                            :label="$t('Description')"
                             for-id="dispute-description"
                             :error="disputeForm.errors.description"
                         >
@@ -195,7 +197,7 @@ function recordRefund(): void {
                             class="hs-btn hs-btn-primary"
                             :disabled="disputeForm.processing"
                         >
-                            Open dispute
+                            {{ $t('Open dispute') }}
                         </button>
                     </form>
 
@@ -213,7 +215,7 @@ function recordRefund(): void {
                                     {{ dispute.category }}
                                 </Link>
                                 <p class="hs-muted text-xs">
-                                    Opened by
+                                    {{ $t('Opened by') }}
                                     {{ dispute.opened_by ?? 'unknown' }} ·
                                     {{ dispute.assigned_admin ?? 'Unassigned' }}
                                 </p>
@@ -222,7 +224,7 @@ function recordRefund(): void {
                         </li>
                     </ul>
                     <p v-else class="hs-muted mt-3 text-sm">
-                        No disputes have been opened for this order.
+                        {{ $t('No disputes have been opened for this order.') }}
                     </p>
                 </section>
 
@@ -235,7 +237,7 @@ function recordRefund(): void {
                         }}
                     </h2>
                     <p class="hs-muted mt-2 text-sm">
-                        Remaining refundable amount:
+                        {{ $t('Remaining refundable amount:') }}
                         {{
                             formatMoney(
                                 refunds.remaining_amount,
@@ -243,12 +245,18 @@ function recordRefund(): void {
                             )
                         }}.
                         <template v-if="refunds.method === 'sslcommerz'">
-                            Gateway refunds are recorded only after SSLCOMMERZ
-                            confirms completion.
+                            {{
+                                $t(
+                                    'Gateway refunds are recorded only after SSLCOMMERZ confirms completion.',
+                                )
+                            }}
                         </template>
                         <template v-else>
-                            The provider returns cash outside the app; record it
-                            here only after confirming the customer received it.
+                            {{
+                                $t(
+                                    'The provider returns cash outside the app; record it here only after confirming the customer received it.',
+                                )
+                            }}
                         </template>
                     </p>
                     <form
@@ -258,7 +266,7 @@ function recordRefund(): void {
                     >
                         <Field
                             v-if="refunds.method === 'sslcommerz'"
-                            label="Gateway transaction"
+                            :label="$t('Gateway transaction')"
                             for-id="refund-payment-attempt"
                             :error="refundForm.errors.payment_attempt_id"
                         >
@@ -269,7 +277,7 @@ function recordRefund(): void {
                                 required
                             >
                                 <option :value="null" disabled>
-                                    Select a captured transaction
+                                    {{ $t('Select a captured transaction') }}
                                 </option>
                                 <option
                                     v-for="attempt in refunds.gateway_attempts.filter(
@@ -279,8 +287,8 @@ function recordRefund(): void {
                                     :key="attempt.id"
                                     :value="attempt.id"
                                 >
-                                    {{ attempt.bank_transaction_id }} ·
-                                    remaining
+                                    {{ attempt.bank_transaction_id }}
+                                    {{ $t('· remaining') }}
                                     {{
                                         formatMoney(
                                             attempt.remaining_amount,
@@ -310,7 +318,7 @@ function recordRefund(): void {
                             />
                         </Field>
                         <Field
-                            label="Refunded service amount"
+                            :label="$t('Refunded service amount')"
                             for-id="refund-commissionable-amount"
                             :error="refundForm.errors.commissionable_amount"
                             :hint="`Service portion after discounts, excluding visiting fees. Remaining: ${formatMoney(refunds.remaining_commissionable_amount, order.currency)}. Commission is reversed proportionally to this amount.`"
@@ -325,7 +333,7 @@ function recordRefund(): void {
                             />
                         </Field>
                         <Field
-                            label="Reason"
+                            :label="$t('Reason')"
                             for-id="refund-reason"
                             :error="refundForm.errors.reason"
                         >
@@ -351,9 +359,11 @@ function recordRefund(): void {
                         </button>
                     </form>
                     <p v-else class="hs-muted mt-3 text-sm">
-                        A refund is available only for a confirmed payment with
-                        remaining refundable value and either a cancellation or
-                        resolved dispute.
+                        {{
+                            $t(
+                                'A refund is available only for a confirmed payment with remaining refundable value and either a cancellation or resolved dispute.',
+                            )
+                        }}
                     </p>
 
                     <div
@@ -366,7 +376,7 @@ function recordRefund(): void {
                             class="border-t pt-3"
                         >
                             <p class="text-sm font-medium">
-                                Gateway transaction
+                                {{ $t('Gateway transaction') }}
                                 {{
                                     transaction.bank_transaction_id ??
                                     'unavailable'
@@ -394,7 +404,7 @@ function recordRefund(): void {
                                             order.currency,
                                         )
                                     }}
-                                    refund · {{ attempt.status }}
+                                    {{ $t('refund ·') }} {{ attempt.status }}
                                     <button
                                         v-if="
                                             attempt.status === 'pending' &&
@@ -410,7 +420,7 @@ function recordRefund(): void {
                                             )
                                         "
                                     >
-                                        Check gateway status
+                                        {{ $t('Check gateway status') }}
                                     </button>
                                 </li>
                             </ul>
@@ -425,7 +435,7 @@ function recordRefund(): void {
                         >
                             <p class="font-medium">
                                 {{ formatMoney(refund.amount, order.currency) }}
-                                refunded · commission reversed
+                                {{ $t('refunded · commission reversed') }}
                                 {{
                                     formatMoney(
                                         refund.commission_reversed_amount,
@@ -437,7 +447,7 @@ function recordRefund(): void {
                                 v-if="refund.gateway_refund_reference"
                                 class="hs-muted text-xs"
                             >
-                                SSLCOMMERZ reference:
+                                {{ $t('SSLCOMMERZ reference:') }}
                                 {{ refund.gateway_refund_reference }}
                             </p>
                             <p class="hs-muted text-xs">
@@ -450,12 +460,12 @@ function recordRefund(): void {
                         </li>
                     </ul>
                     <p v-else class="hs-muted mt-3 text-sm">
-                        No refunds recorded.
+                        {{ $t('No refunds recorded.') }}
                     </p>
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Service address</h2>
+                    <h2 class="hs-h2">{{ $t('Service address') }}</h2>
                     <p class="mt-2">
                         {{ order.address.address_line
                         }}<span v-if="order.address.unit"
@@ -465,7 +475,8 @@ function recordRefund(): void {
                     <p class="hs-muted text-sm">
                         {{ order.address.area
                         }}<span v-if="order.address.landmark">
-                            · near {{ order.address.landmark }}</span
+                            {{ $t('· near') }}
+                            {{ order.address.landmark }}</span
                         >
                     </p>
                     <p v-if="order.address.contact_phone" class="mt-1 text-sm">
@@ -473,22 +484,23 @@ function recordRefund(): void {
                         {{ order.address.contact_phone }}
                     </p>
                     <p v-if="order.customer_notes" class="mt-2 text-sm">
-                        Customer notes: {{ order.customer_notes }}
+                        {{ $t('Customer notes:') }} {{ order.customer_notes }}
                     </p>
                 </section>
             </div>
 
             <div class="grid h-fit gap-6">
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Provider</h2>
+                    <h2 class="hs-h2">{{ $t('Provider') }}</h2>
                     <p v-if="order.provider" class="mt-2">
                         {{ order.provider.name }}
                         <span class="hs-muted text-sm"
-                            >· rating {{ order.provider.avg_rating }}</span
+                            >{{ $t('· rating') }}
+                            {{ order.provider.avg_rating }}</span
                         >
                     </p>
                     <p v-else class="hs-muted mt-2 text-sm">
-                        No provider assigned.
+                        {{ $t('No provider assigned.') }}
                     </p>
 
                     <div
@@ -519,19 +531,22 @@ function recordRefund(): void {
                                 :key="c.id"
                                 :value="c.id"
                             >
-                                {{ c.name }} · rating {{ c.avg_rating }}
+                                {{ c.name }} {{ $t('· rating') }}
+                                {{ c.avg_rating }}
                             </option>
                         </select>
                         <p class="hs-hint">
-                            Only approved providers who offer every service,
-                            cover this area and are free in this slot are
-                            listed.
+                            {{
+                                $t(
+                                    'Only approved providers who offer every service, cover this area and are free in this slot are listed.',
+                                )
+                            }}
                         </p>
 
                         <template v-if="order.abilities.reassign">
-                            <label class="hs-label" for="reassign-reason"
-                                >Reason for reassigning</label
-                            >
+                            <label class="hs-label" for="reassign-reason">{{
+                                $t('Reason for reassigning')
+                            }}</label>
                             <input
                                 id="reassign-reason"
                                 v-model="reassignReason"
@@ -555,7 +570,7 @@ function recordRefund(): void {
                                     )
                                 "
                             >
-                                Reassign provider
+                                {{ $t('Reassign provider') }}
                             </button>
                         </template>
                         <button
@@ -565,28 +580,29 @@ function recordRefund(): void {
                             :disabled="busy || !providerId"
                             @click="post('assign', { provider_id: providerId })"
                         >
-                            Assign provider
+                            {{ $t('Assign provider') }}
                         </button>
                     </div>
                 </section>
 
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Status history</h2>
+                    <h2 class="hs-h2">{{ $t('Status history') }}</h2>
                     <OrderTimeline
                         class="mt-3"
                         :entries="order.timeline"
                         :timezone="timezone"
                     />
                     <p v-if="order.cancellation_reason" class="mt-2 text-sm">
-                        Cancellation reason: {{ order.cancellation_reason }}
+                        {{ $t('Cancellation reason:') }}
+                        {{ order.cancellation_reason }}
                     </p>
                 </section>
 
                 <section v-if="order.abilities.cancel" class="hs-card p-5">
-                    <h2 class="hs-h2">Cancel order</h2>
-                    <label class="hs-label mt-3" for="cancel-reason"
-                        >Reason (required)</label
-                    >
+                    <h2 class="hs-h2">{{ $t('Cancel order') }}</h2>
+                    <label class="hs-label mt-3" for="cancel-reason">{{
+                        $t('Reason (required)')
+                    }}</label>
                     <input
                         id="cancel-reason"
                         v-model="cancelReason"
@@ -605,7 +621,7 @@ function recordRefund(): void {
                             )
                         "
                     >
-                        Cancel order
+                        {{ $t('Cancel order') }}
                     </button>
                 </section>
             </div>

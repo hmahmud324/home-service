@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/vue3';
 import ErrorSummary from '@/components/marketplace/ErrorSummary.vue';
 import Field from '@/components/marketplace/Field.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
+import { getActiveLocale } from '@/lib/i18n';
 
 interface BlockRow {
     id: number;
@@ -30,7 +31,7 @@ function formatDate(value: string): string {
 
     // Parse as UTC so the displayed day never shifts with the visitor's timezone.
     return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
-        undefined,
+        getActiveLocale() === 'bn' ? 'bn-BD' : 'en-GB',
         {
             weekday: 'short',
             year: 'numeric',
@@ -68,12 +69,20 @@ function remove(block: BlockRow): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Availability">
-        <h1 class="hs-h1">Availability</h1>
+    <MarketplaceLayout :title="$t('Availability')">
+        <h1 class="hs-h1">{{ $t('Availability') }}</h1>
         <p class="hs-muted mt-1 text-sm">
-            Block dates or single time slots when you cannot take work. Blocks
-            only affect <strong>new</strong> jobs: orders already assigned to
-            you stay yours and can still be completed.
+            {{
+                $t(
+                    'Block dates or single time slots when you cannot take work. Blocks only affect',
+                )
+            }}
+            <strong>{{ $t('new') }}</strong>
+            {{
+                $t(
+                    'jobs: orders already assigned to you stay yours and can still be completed.',
+                )
+            }}
         </p>
 
         <div class="mt-4 grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -82,11 +91,13 @@ function remove(block: BlockRow): void {
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Date</th>
-                                <th>Period</th>
-                                <th>Reason</th>
+                                <th>{{ $t('Date') }}</th>
+                                <th>{{ $t('Period') }}</th>
+                                <th>{{ $t('Reason') }}</th>
                                 <th>
-                                    <span class="sr-only">Actions</span>
+                                    <span class="sr-only">{{
+                                        $t('Actions')
+                                    }}</span>
                                 </th>
                             </tr>
                         </thead>
@@ -108,14 +119,17 @@ function remove(block: BlockRow): void {
                                         :aria-label="`Remove block for ${formatDate(block.date)}`"
                                         @click="remove(block)"
                                     >
-                                        Remove
+                                        {{ $t('Remove') }}
                                     </button>
                                 </td>
                             </tr>
                             <tr v-if="blocks.length === 0">
                                 <td colspan="4" class="hs-muted">
-                                    No blocks. You are available for every
-                                    bookable date and slot.
+                                    {{
+                                        $t(
+                                            'No blocks. You are available for every bookable date and slot.',
+                                        )
+                                    }}
                                 </td>
                             </tr>
                         </tbody>
@@ -124,12 +138,12 @@ function remove(block: BlockRow): void {
             </section>
 
             <form class="hs-card grid h-fit gap-3 p-5" @submit.prevent="submit">
-                <h2 class="hs-h2">Block a period</h2>
+                <h2 class="hs-h2">{{ $t('Block a period') }}</h2>
 
                 <ErrorSummary />
 
                 <Field
-                    label="Date"
+                    :label="$t('Date')"
                     for-id="av-date"
                     :error="form.errors.unavailable_on"
                     :hint="`Between ${minDate} and ${maxDate} (the booking window).`"
@@ -146,7 +160,7 @@ function remove(block: BlockRow): void {
                 </Field>
 
                 <Field
-                    label="Time slot"
+                    :label="$t('Time slot')"
                     for-id="av-slot"
                     :error="form.errors.time_slot_id"
                     hint="Leave empty to block the whole day."
@@ -156,7 +170,7 @@ function remove(block: BlockRow): void {
                         v-model="form.time_slot_id"
                         class="hs-input"
                     >
-                        <option value="">Whole day</option>
+                        <option value="">{{ $t('Whole day') }}</option>
                         <option
                             v-for="slot in timeSlots"
                             :key="slot.id"
@@ -168,7 +182,7 @@ function remove(block: BlockRow): void {
                 </Field>
 
                 <Field
-                    label="Reason (optional)"
+                    :label="$t('Reason (optional)')"
                     for-id="av-reason"
                     :error="form.errors.reason"
                     hint="A note for yourself. Customers never see it."
@@ -178,7 +192,7 @@ function remove(block: BlockRow): void {
                         v-model="form.reason"
                         class="hs-input"
                         maxlength="120"
-                        placeholder="e.g. Family event"
+                        :placeholder="$t('e.g. Family event')"
                     />
                 </Field>
 
@@ -187,7 +201,7 @@ function remove(block: BlockRow): void {
                     class="hs-btn hs-btn-primary"
                     :disabled="form.processing"
                 >
-                    Block period
+                    {{ $t('Block period') }}
                 </button>
             </form>
         </div>

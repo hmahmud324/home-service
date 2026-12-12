@@ -38,6 +38,14 @@ const props = defineProps<{
         resolution_notes: string | null;
         closed_at: string | null;
         created_at: string;
+        evidence: {
+            id: number;
+            name: string;
+            mime_type: string;
+            size_bytes: number;
+            uploaded_by: string | null;
+            url: string;
+        }[];
         events: DisputeEvent[];
     };
     statuses: { value: string; label: string }[];
@@ -75,10 +83,14 @@ function update(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Dispute details">
-        <Link href="/admin/disputes" class="hs-link text-sm">All disputes</Link>
+    <MarketplaceLayout :title="$t('Dispute details')">
+        <Link href="/admin/disputes" class="hs-link text-sm">{{
+            $t('All disputes')
+        }}</Link>
         <div class="mt-3 flex flex-wrap items-center gap-3">
-            <h1 class="hs-h1">Dispute for {{ dispute.order.order_number }}</h1>
+            <h1 class="hs-h1">
+                {{ $t('Dispute for') }} {{ dispute.order.order_number }}
+            </h1>
             <StatusBadge :status="dispute.status" />
         </div>
         <ErrorSummary class="mt-4" />
@@ -86,11 +98,11 @@ function update(): void {
         <div class="mt-5 grid gap-6 lg:grid-cols-[1fr_22rem]">
             <div class="grid gap-6">
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Case details</h2>
+                    <h2 class="hs-h2">{{ $t('Case details') }}</h2>
                     <dl class="mt-3 grid grid-cols-[9rem_1fr] gap-y-2 text-sm">
-                        <dt class="hs-muted">Category</dt>
+                        <dt class="hs-muted">{{ $t('Category') }}</dt>
                         <dd>{{ dispute.category }}</dd>
-                        <dt class="hs-muted">Order status</dt>
+                        <dt class="hs-muted">{{ $t('Order status') }}</dt>
                         <dd>
                             {{
                                 dispute.order.status
@@ -98,18 +110,18 @@ function update(): void {
                                     : '—'
                             }}
                         </dd>
-                        <dt class="hs-muted">Customer</dt>
+                        <dt class="hs-muted">{{ $t('Customer') }}</dt>
                         <dd>{{ dispute.order.customer_name ?? '—' }}</dd>
-                        <dt class="hs-muted">Provider</dt>
+                        <dt class="hs-muted">{{ $t('Provider') }}</dt>
                         <dd>{{ dispute.order.provider_name ?? '—' }}</dd>
-                        <dt class="hs-muted">Opened by</dt>
+                        <dt class="hs-muted">{{ $t('Opened by') }}</dt>
                         <dd>{{ dispute.opened_by ?? '—' }}</dd>
-                        <dt class="hs-muted">Opened</dt>
+                        <dt class="hs-muted">{{ $t('Opened') }}</dt>
                         <dd>{{ formatDateTime(dispute.created_at) }}</dd>
-                        <dt class="hs-muted">Assigned to</dt>
+                        <dt class="hs-muted">{{ $t('Assigned to') }}</dt>
                         <dd>{{ dispute.assigned_admin ?? 'Unassigned' }}</dd>
                         <dt v-if="dispute.closed_at" class="hs-muted">
-                            Closed by
+                            {{ $t('Closed by') }}
                         </dt>
                         <dd v-if="dispute.closed_at">
                             {{ dispute.closed_by ?? '—' }} ·
@@ -121,8 +133,38 @@ function update(): void {
                     </p>
                 </section>
 
+                <section v-if="dispute.evidence.length" class="hs-card p-5">
+                    <h2 class="hs-h2">{{ $t('Customer evidence') }}</h2>
+                    <ul class="mt-3 grid gap-4 sm:grid-cols-2">
+                        <li
+                            v-for="evidence in dispute.evidence"
+                            :key="evidence.id"
+                            class="grid gap-2"
+                        >
+                            <a
+                                :href="evidence.url"
+                                target="_blank"
+                                rel="noreferrer"
+                                class="hs-link"
+                            >
+                                <img
+                                    :src="evidence.url"
+                                    :alt="evidence.name"
+                                    class="max-h-72 w-full rounded-md object-contain"
+                                />
+                                {{ evidence.name }}
+                            </a>
+                            <p class="hs-muted text-xs">
+                                {{ evidence.uploaded_by ?? $t('Customer') }}
+                                · {{ (evidence.size_bytes / 1024).toFixed(0) }}
+                                KB
+                            </p>
+                        </li>
+                    </ul>
+                </section>
+
                 <section class="hs-card p-5">
-                    <h2 class="hs-h2">Internal event history</h2>
+                    <h2 class="hs-h2">{{ $t('Internal event history') }}</h2>
                     <ol v-if="dispute.events.length" class="mt-3 grid gap-4">
                         <li
                             v-for="event in dispute.events"
@@ -132,14 +174,14 @@ function update(): void {
                             <p class="font-medium">
                                 {{ event.type.replaceAll('_', ' ') }}
                                 <span class="hs-muted font-normal">
-                                    · {{ event.actor ?? 'Unknown admin' }}
+                                    · {{ event.actor ?? 'Unknown user' }}
                                 </span>
                             </p>
                             <p class="hs-muted text-xs">
                                 {{ formatDateTime(event.created_at) }}
                             </p>
                             <p class="mt-1 text-sm">
-                                Status:
+                                {{ $t('Status:') }}
                                 {{
                                     event.from_status
                                         ? `${event.from_status} → ${event.to_status}`
@@ -153,7 +195,7 @@ function update(): void {
                                 "
                                 class="mt-1 text-sm"
                             >
-                                Assignment:
+                                {{ $t('Assignment:') }}
                                 {{ event.from_assigned_admin ?? 'Unassigned' }}
                                 →
                                 {{ event.to_assigned_admin ?? 'Unassigned' }}
@@ -165,21 +207,22 @@ function update(): void {
                                 v-if="event.resolution_notes"
                                 class="mt-1 text-sm whitespace-pre-wrap"
                             >
-                                Resolution notes: {{ event.resolution_notes }}
+                                {{ $t('Resolution notes:') }}
+                                {{ event.resolution_notes }}
                             </p>
                         </li>
                     </ol>
                     <p v-else class="hs-muted mt-2 text-sm">
-                        No history has been recorded.
+                        {{ $t('No history has been recorded.') }}
                     </p>
                 </section>
             </div>
 
             <section class="hs-card h-fit p-5">
-                <h2 class="hs-h2">Manage dispute</h2>
+                <h2 class="hs-h2">{{ $t('Manage dispute') }}</h2>
                 <form class="mt-3 grid gap-3" @submit.prevent="update">
                     <Field
-                        label="Status"
+                        :label="$t('Status')"
                         for-id="dispute-status"
                         :error="form.errors.status"
                     >
@@ -198,7 +241,7 @@ function update(): void {
                         </select>
                     </Field>
                     <Field
-                        label="Assigned admin"
+                        :label="$t('Assigned admin')"
                         for-id="dispute-assignee"
                         :error="form.errors.assigned_admin_id"
                     >
@@ -207,7 +250,9 @@ function update(): void {
                             v-model="form.assigned_admin_id"
                             class="hs-input"
                         >
-                            <option :value="null">Unassigned</option>
+                            <option :value="null">
+                                {{ $t('Unassigned') }}
+                            </option>
                             <option
                                 v-for="admin in admins"
                                 :key="admin.id"
@@ -218,7 +263,7 @@ function update(): void {
                         </select>
                     </Field>
                     <Field
-                        label="Internal resolution notes"
+                        :label="$t('Internal resolution notes')"
                         for-id="resolution-notes"
                         :error="form.errors.resolution_notes"
                         hint="Visible only to admins."
@@ -236,7 +281,7 @@ function update(): void {
                         class="hs-btn hs-btn-primary"
                         :disabled="form.processing"
                     >
-                        Save dispute
+                        {{ $t('Save dispute') }}
                     </button>
                 </form>
             </section>

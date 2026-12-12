@@ -4,9 +4,9 @@ defineProps<{ label: string; error?: string; hint?: string; forId?: string }>();
 
 <template>
     <div>
-        <label class="hs-label" :for="forId">{{ label }}</label>
+        <label class="hs-label" :for="forId">{{ $t(label) }}</label>
         <slot />
-        <p v-if="hint && !error" class="hs-hint">{{ hint }}</p>
-        <p v-if="error" class="hs-error" role="alert">{{ error }}</p>
+        <p v-if="hint && !error" class="hs-hint">{{ $t(hint) }}</p>
+        <p v-if="error" class="hs-error" role="alert">{{ $t(error) }}</p>
     </div>
 </template>

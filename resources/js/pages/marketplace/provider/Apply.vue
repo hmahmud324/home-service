@@ -26,7 +26,7 @@ function submit(): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Apply as a provider — KariGor">
+    <MarketplaceLayout :title="$t('Apply as a provider — KariGor')">
         <div
             class="hs-card mx-auto grid w-full max-w-4xl overflow-hidden lg:grid-cols-[1fr_1.1fr]"
         >
@@ -39,12 +39,18 @@ function submit(): void {
                         KariGor Partner Network
                     </span>
                     <h2 class="hs-h1 mt-4 text-2xl leading-snug">
-                        Grow your service work with verified local bookings.
+                        {{
+                            $t(
+                                'Grow your service work with verified local bookings.',
+                            )
+                        }}
                     </h2>
                     <p class="hs-muted mt-2 text-sm leading-relaxed">
-                        Join KariGor as an AC technician, cleaner, plumber, or
-                        electrician and receive scheduled jobs in the areas you
-                        cover.
+                        {{
+                            $t(
+                                'Join KariGor as an AC technician, cleaner, plumber, or electrician and receive scheduled jobs in the areas you cover.',
+                            )
+                        }}
                     </p>
 
                     <div
@@ -52,7 +58,11 @@ function submit(): void {
                     >
                         <img
                             src="/images/marketplace/hero-home-service.jpg"
-                            alt="Verified KariGor service provider in a bottle-green uniform holding a tool bag"
+                            :alt="
+                                $t(
+                                    'Verified KariGor service provider in a bottle-green uniform holding a tool bag',
+                                )
+                            "
                             class="h-full w-full object-cover object-top"
                         />
                     </div>
@@ -72,8 +82,11 @@ function submit(): void {
                     </div>
                     <p class="hs-muted flex items-center gap-1.5 pt-2 text-xs">
                         <ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />
-                        Your NID is stored encrypted; only the last 4 digits are
-                        displayed.
+                        {{
+                            $t(
+                                'Your NID is stored encrypted; only the last 4 digits are displayed.',
+                            )
+                        }}
                     </p>
                 </div>
             </aside>
@@ -83,15 +96,20 @@ function submit(): void {
                     <BadgeCheck class="h-3.5 w-3.5" aria-hidden="true" />
                     KariGor Partner Network
                 </span>
-                <h1 class="hs-h1 mt-3 text-2xl lg:mt-0">Apply as a provider</h1>
+                <h1 class="hs-h1 mt-3 text-2xl lg:mt-0">
+                    {{ $t('Apply as a provider') }}
+                </h1>
                 <p class="hs-muted mt-1.5 text-sm">
-                    Create your account, then complete your services, areas, and
-                    NID details for verification.
+                    {{
+                        $t(
+                            'Create your account, then complete your services, areas, and NID details for verification.',
+                        )
+                    }}
                 </p>
 
                 <form class="mt-5 grid gap-3.5" @submit.prevent="submit">
                     <Field
-                        label="Full name"
+                        :label="$t('Full name')"
                         for-id="name"
                         :error="form.errors.name"
                     >
@@ -100,12 +118,12 @@ function submit(): void {
                             v-model="form.name"
                             class="hs-input"
                             autocomplete="name"
-                            placeholder="e.g. Rahim Uddin"
+                            :placeholder="$t('e.g. Rahim Uddin')"
                             required
                         />
                     </Field>
                     <Field
-                        label="Email address"
+                        :label="$t('Email address')"
                         for-id="email"
                         :error="form.errors.email"
                     >
@@ -120,7 +138,7 @@ function submit(): void {
                         />
                     </Field>
                     <Field
-                        label="Mobile number"
+                        :label="$t('Mobile number')"
                         for-id="phone"
                         :error="form.errors.phone"
                     >
@@ -135,7 +153,7 @@ function submit(): void {
                         />
                     </Field>
                     <Field
-                        label="Password"
+                        :label="$t('Password')"
                         for-id="password"
                         :error="form.errors.password"
                     >
@@ -145,12 +163,12 @@ function submit(): void {
                             type="password"
                             class="hs-input"
                             autocomplete="new-password"
-                            placeholder="Create a strong password"
+                            :placeholder="$t('Create a strong password')"
                             required
                         />
                     </Field>
                     <Field
-                        label="Confirm password"
+                        :label="$t('Confirm password')"
                         for-id="password_confirmation"
                     >
                         <input
@@ -159,7 +177,7 @@ function submit(): void {
                             type="password"
                             class="hs-input"
                             autocomplete="new-password"
-                            placeholder="Re-enter your password"
+                            :placeholder="$t('Re-enter your password')"
                             required
                         />
                     </Field>
@@ -168,21 +186,23 @@ function submit(): void {
                         class="hs-btn hs-btn-primary mt-1 w-full"
                         :disabled="form.processing"
                     >
-                        Create provider account
+                        {{ $t('Create provider account') }}
                     </button>
 
                     <div
                         class="hs-muted border-t border-[var(--hs-line)] pt-4 text-center text-sm"
                     >
                         <p>
-                            Already have an account?
-                            <Link href="/login" class="hs-link">Log in</Link>
+                            {{ $t('Already have an account?') }}
+                            <Link href="/login" class="hs-link">{{
+                                $t('Log in')
+                            }}</Link>
                         </p>
                         <p class="mt-1.5 text-xs">
-                            Looking to book a home service instead?
-                            <Link href="/register" class="hs-link"
-                                >Register as a customer</Link
-                            >
+                            {{ $t('Looking to book a home service instead?') }}
+                            <Link href="/register" class="hs-link">{{
+                                $t('Register as a customer')
+                            }}</Link>
                         </p>
                     </div>
                 </form>

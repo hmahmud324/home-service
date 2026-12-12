@@ -26,10 +26,10 @@ defineProps<{
 </script>
 
 <template>
-    <MarketplaceLayout title="Providers">
-        <h1 class="hs-h1">Providers</h1>
+    <MarketplaceLayout :title="$t('Providers')">
+        <h1 class="hs-h1">{{ $t('Providers') }}</h1>
 
-        <nav class="hs-nav mt-4" aria-label="Provider filters">
+        <nav class="hs-nav mt-4" :aria-label="$t('Provider filters')">
             <Link
                 v-for="s in statuses"
                 :key="s.value"
@@ -40,7 +40,7 @@ defineProps<{
             <Link
                 href="/admin/providers?status=all"
                 :aria-current="status === 'all' ? 'page' : undefined"
-                >All</Link
+                >{{ $t('All') }}</Link
             >
         </nav>
 
@@ -49,12 +49,12 @@ defineProps<{
                 <table class="hs-table">
                     <thead>
                         <tr>
-                            <th>Provider</th>
-                            <th>Status</th>
-                            <th>NID</th>
-                            <th>Services</th>
-                            <th>Areas</th>
-                            <th>Submitted</th>
+                            <th>{{ $t('Provider') }}</th>
+                            <th>{{ $t('Status') }}</th>
+                            <th>{{ $t('NID') }}</th>
+                            <th>{{ $t('Services') }}</th>
+                            <th>{{ $t('Areas') }}</th>
+                            <th>{{ $t('Submitted') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -85,7 +85,11 @@ defineProps<{
                 </table>
             </div>
         </div>
-        <EmptyState v-else class="mt-4" title="No providers in this list" />
+        <EmptyState
+            v-else
+            class="mt-4"
+            :title="$t('No providers in this list')"
+        />
 
         <Pagination :links="providers.links" />
     </MarketplaceLayout>

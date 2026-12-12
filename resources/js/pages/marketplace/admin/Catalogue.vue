@@ -267,14 +267,17 @@ function switchTab(next: Tab): void {
 </script>
 
 <template>
-    <MarketplaceLayout title="Catalogue">
-        <h1 class="hs-h1">Catalogue</h1>
+    <MarketplaceLayout :title="$t('Catalogue')">
+        <h1 class="hs-h1">{{ $t('Catalogue') }}</h1>
         <p class="hs-muted mt-1 text-sm">
-            Items are deactivated, not deleted, so past orders stay intact.
-            Price changes never alter existing orders.
+            {{
+                $t(
+                    'Items are deactivated, not deleted, so past orders stay intact. Price changes never alter existing orders.',
+                )
+            }}
         </p>
 
-        <nav class="hs-nav mt-4" aria-label="Catalogue sections">
+        <nav class="hs-nav mt-4" :aria-label="$t('Catalogue sections')">
             <a
                 v-for="t in tabs"
                 :key="t.key"
@@ -295,11 +298,15 @@ function switchTab(next: Tab): void {
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Service</th>
-                                <th>Price</th>
-                                <th>Visit fee</th>
-                                <th>Status</th>
-                                <th><span class="sr-only">Actions</span></th>
+                                <th>{{ $t('Service') }}</th>
+                                <th>{{ $t('Price') }}</th>
+                                <th>{{ $t('Visit fee') }}</th>
+                                <th>{{ $t('Status') }}</th>
+                                <th>
+                                    <span class="sr-only">{{
+                                        $t('Actions')
+                                    }}</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -322,7 +329,7 @@ function switchTab(next: Tab): void {
                                                 {{
                                                     s.estimated_duration_minutes
                                                 }}
-                                                min</span
+                                                {{ $t('min') }}</span
                                             >
                                         </div>
                                     </div>
@@ -347,7 +354,7 @@ function switchTab(next: Tab): void {
                                         class="hs-btn"
                                         @click="editService(s)"
                                     >
-                                        Edit
+                                        {{ $t('Edit') }}
                                     </button>
                                 </td>
                             </tr>
@@ -364,7 +371,7 @@ function switchTab(next: Tab): void {
                     {{ editing ? 'Edit service' : 'New service' }}
                 </h2>
                 <Field
-                    label="Category"
+                    :label="$t('Category')"
                     for-id="s-cat"
                     :error="serviceForm.errors.category_id"
                 >
@@ -374,7 +381,7 @@ function switchTab(next: Tab): void {
                         class="hs-input"
                     >
                         <option :value="null" disabled>
-                            Choose a category
+                            {{ $t('Choose a category') }}
                         </option>
                         <option
                             v-for="c in categories"
@@ -386,7 +393,7 @@ function switchTab(next: Tab): void {
                     </select>
                 </Field>
                 <Field
-                    label="Name"
+                    :label="$t('Name')"
                     for-id="s-name"
                     :error="serviceForm.errors.name"
                     ><input
@@ -396,7 +403,7 @@ function switchTab(next: Tab): void {
                         maxlength="160"
                 /></Field>
                 <Field
-                    label="Description"
+                    :label="$t('Description')"
                     for-id="s-desc"
                     :error="serviceForm.errors.description"
                 >
@@ -409,7 +416,7 @@ function switchTab(next: Tab): void {
                 </Field>
                 <div class="grid grid-cols-2 gap-3">
                     <Field
-                        label="Price"
+                        :label="$t('Price')"
                         for-id="s-price"
                         :error="serviceForm.errors.base_price"
                         ><input
@@ -419,7 +426,7 @@ function switchTab(next: Tab): void {
                             inputmode="decimal"
                     /></Field>
                     <Field
-                        label="Visiting fee"
+                        :label="$t('Visiting fee')"
                         for-id="s-fee"
                         :error="serviceForm.errors.visiting_fee"
                         ><input
@@ -430,7 +437,7 @@ function switchTab(next: Tab): void {
                     /></Field>
                 </div>
                 <Field
-                    label="Duration (minutes)"
+                    :label="$t('Duration (minutes)')"
                     for-id="s-dur"
                     :error="serviceForm.errors.estimated_duration_minutes"
                     ><input
@@ -441,7 +448,7 @@ function switchTab(next: Tab): void {
                         class="hs-input"
                 /></Field>
                 <Field
-                    label="Service photo (optional)"
+                    :label="$t('Service photo (optional)')"
                     for-id="s-img"
                     :error="serviceForm.errors.image"
                     hint="JPG, PNG, or WebP up to 2 MB."
@@ -452,7 +459,7 @@ function switchTab(next: Tab): void {
                     >
                         <img
                             :src="servicePreview"
-                            alt="Service preview"
+                            :alt="$t('Service preview')"
                             class="aspect-[4/3] w-full object-cover"
                         />
                     </div>
@@ -470,12 +477,12 @@ function switchTab(next: Tab): void {
                         class="hs-link mt-1 text-xs"
                         @click="clearServiceImage"
                     >
-                        Remove photo
+                        {{ $t('Remove photo') }}
                     </button>
                 </Field>
                 <label class="flex items-center gap-2 text-sm"
                     ><input v-model="serviceForm.is_active" type="checkbox" />
-                    Active (customers can book it)</label
+                    {{ $t('Active (customers can book it)') }}</label
                 >
                 <div class="flex gap-2">
                     <button
@@ -491,7 +498,7 @@ function switchTab(next: Tab): void {
                         class="hs-btn"
                         @click="reset"
                     >
-                        Cancel
+                        {{ $t('Cancel') }}
                     </button>
                 </div>
             </form>
@@ -507,10 +514,14 @@ function switchTab(next: Tab): void {
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Category</th>
-                                <th>Order</th>
-                                <th>Status</th>
-                                <th><span class="sr-only">Actions</span></th>
+                                <th>{{ $t('Category') }}</th>
+                                <th>{{ $t('Order') }}</th>
+                                <th>{{ $t('Status') }}</th>
+                                <th>
+                                    <span class="sr-only">{{
+                                        $t('Actions')
+                                    }}</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -555,7 +566,7 @@ function switchTab(next: Tab): void {
                                         class="hs-btn"
                                         @click="editCategory(c)"
                                     >
-                                        Edit
+                                        {{ $t('Edit') }}
                                     </button>
                                 </td>
                             </tr>
@@ -572,7 +583,7 @@ function switchTab(next: Tab): void {
                     {{ editing ? 'Edit category' : 'New category' }}
                 </h2>
                 <Field
-                    label="Name"
+                    :label="$t('Name')"
                     for-id="c-name"
                     :error="categoryForm.errors.name"
                     ><input
@@ -582,7 +593,7 @@ function switchTab(next: Tab): void {
                         maxlength="120"
                 /></Field>
                 <Field
-                    label="Description"
+                    :label="$t('Description')"
                     for-id="c-desc"
                     :error="categoryForm.errors.description"
                 >
@@ -594,7 +605,7 @@ function switchTab(next: Tab): void {
                     />
                 </Field>
                 <Field
-                    label="Sort order"
+                    :label="$t('Sort order')"
                     for-id="c-sort"
                     :error="categoryForm.errors.sort_order"
                     ><input
@@ -604,7 +615,7 @@ function switchTab(next: Tab): void {
                         class="hs-input"
                 /></Field>
                 <Field
-                    label="Category photo (optional)"
+                    :label="$t('Category photo (optional)')"
                     for-id="c-img"
                     :error="categoryForm.errors.image"
                     hint="JPG, PNG, or WebP up to 2 MB."
@@ -615,7 +626,7 @@ function switchTab(next: Tab): void {
                     >
                         <img
                             :src="categoryPreview"
-                            alt="Category preview"
+                            :alt="$t('Category preview')"
                             class="aspect-[4/3] w-full object-cover"
                         />
                     </div>
@@ -633,12 +644,12 @@ function switchTab(next: Tab): void {
                         class="hs-link mt-1 text-xs"
                         @click="clearCategoryImage"
                     >
-                        Remove photo
+                        {{ $t('Remove photo') }}
                     </button>
                 </Field>
                 <label class="flex items-center gap-2 text-sm"
                     ><input v-model="categoryForm.is_active" type="checkbox" />
-                    Active (shown to customers)</label
+                    {{ $t('Active (shown to customers)') }}</label
                 >
                 <div class="flex gap-2">
                     <button
@@ -654,7 +665,7 @@ function switchTab(next: Tab): void {
                         class="hs-btn"
                         @click="reset"
                     >
-                        Cancel
+                        {{ $t('Cancel') }}
                     </button>
                 </div>
             </form>
@@ -667,10 +678,14 @@ function switchTab(next: Tab): void {
                     <table class="hs-table">
                         <thead>
                             <tr>
-                                <th>Area</th>
-                                <th>Code</th>
-                                <th>Status</th>
-                                <th><span class="sr-only">Actions</span></th>
+                                <th>{{ $t('Area') }}</th>
+                                <th>{{ $t('Code') }}</th>
+                                <th>{{ $t('Status') }}</th>
+                                <th>
+                                    <span class="sr-only">{{
+                                        $t('Actions')
+                                    }}</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -700,7 +715,7 @@ function switchTab(next: Tab): void {
                                         class="hs-btn"
                                         @click="editArea(a)"
                                     >
-                                        Edit
+                                        {{ $t('Edit') }}
                                     </button>
                                 </td>
                             </tr>
@@ -717,7 +732,7 @@ function switchTab(next: Tab): void {
                     {{ editing ? 'Edit service area' : 'New service area' }}
                 </h2>
                 <Field
-                    label="Name"
+                    :label="$t('Name')"
                     for-id="a-name"
                     :error="areaForm.errors.name"
                     ><input
@@ -727,7 +742,7 @@ function switchTab(next: Tab): void {
                         maxlength="120"
                 /></Field>
                 <Field
-                    label="Code"
+                    :label="$t('Code')"
                     for-id="a-code"
                     :error="areaForm.errors.code"
                     hint="Short unique code, e.g. GUL"
@@ -738,7 +753,7 @@ function switchTab(next: Tab): void {
                         maxlength="30"
                 /></Field>
                 <Field
-                    label="City"
+                    :label="$t('City')"
                     for-id="a-city"
                     :error="areaForm.errors.city"
                     ><input
@@ -749,7 +764,7 @@ function switchTab(next: Tab): void {
                 /></Field>
                 <label class="flex items-center gap-2 text-sm"
                     ><input v-model="areaForm.is_active" type="checkbox" />
-                    Active (customers can book here)</label
+                    {{ $t('Active (customers can book here)') }}</label
                 >
                 <div class="flex gap-2">
                     <button
@@ -765,7 +780,7 @@ function switchTab(next: Tab): void {
                         class="hs-btn"
                         @click="reset"
                     >
-                        Cancel
+                        {{ $t('Cancel') }}
                     </button>
                 </div>
             </form>

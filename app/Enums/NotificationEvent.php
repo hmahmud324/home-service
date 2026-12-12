@@ -19,4 +19,5 @@ enum NotificationEvent: string
     case OrderCancelled = 'order_cancelled';
     case RefundRecorded = 'refund_recorded';
     case VerificationDecided = 'verification_decided';
+    case DisputeOpened = 'dispute_opened';
 }

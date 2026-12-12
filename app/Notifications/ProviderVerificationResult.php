@@ -41,33 +41,33 @@ class ProviderVerificationResult extends Notification implements ShouldQueue
     {
         $mail = (new MailMessage)
             ->subject($this->title())
-            ->greeting('Hello,')
+            ->greeting(__('Hello,'))
             ->line($this->message());
 
         if ($this->notes !== null && $this->notes !== '') {
-            $mail->line('Admin note: '.$this->notes);
+            $mail->line(__('Admin note:').' '.$this->notes);
         }
 
-        return $mail->action('Open your profile', url('/provider/profile'));
+        return $mail->action(__('Open your profile'), url('/provider/profile'));
     }
 
     private function title(): string
     {
         return match ($this->status) {
-            VerificationStatus::Approved => 'Your provider application is approved',
-            VerificationStatus::Rejected => 'Your provider application was not approved',
-            VerificationStatus::Suspended => 'Your provider account is suspended',
-            VerificationStatus::Pending => 'Your provider application is under review',
+            VerificationStatus::Approved => __('Your provider application is approved'),
+            VerificationStatus::Rejected => __('Your provider application was not approved'),
+            VerificationStatus::Suspended => __('Your provider account is suspended'),
+            VerificationStatus::Pending => __('Your provider application is under review'),
         };
     }
 
     private function message(): string
     {
         return match ($this->status) {
-            VerificationStatus::Approved => 'Your provider account is approved. You can now be assigned jobs.',
-            VerificationStatus::Rejected => 'Your provider application was not approved. You can update your profile and submit it again.',
-            VerificationStatus::Suspended => 'Your provider account has been suspended. Contact support for details.',
-            VerificationStatus::Pending => 'Your provider application is waiting for review.',
+            VerificationStatus::Approved => __('Your provider account is approved. You can now be assigned jobs.'),
+            VerificationStatus::Rejected => __('Your provider application was not approved. You can update your profile and submit it again.'),
+            VerificationStatus::Suspended => __('Your provider account has been suspended. Contact support for details.'),
+            VerificationStatus::Pending => __('Your provider application is waiting for review.'),
         };
     }
 }

@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, MotionConfig, motion } from 'motion-v';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import { useSelectedArea } from '@/composables/useSelectedArea';
 import {
     alertAnimate,
@@ -194,7 +195,7 @@ function logout(): void {
                 <div
                     class="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-[var(--hs-green-soft)]"
                     role="progressbar"
-                    aria-label="Page reading progress"
+                    :aria-label="$t('Page reading progress')"
                     aria-valuemin="0"
                     aria-valuemax="100"
                     :aria-valuenow="Math.round(readingProgress)"
@@ -224,7 +225,7 @@ function logout(): void {
                             <span
                                 class="hs-muted mt-0.5 text-[11px] font-medium tracking-normal"
                             >
-                                Home Services
+                                {{ $t('Home Services') }}
                             </span>
                         </span>
                     </Link>
@@ -261,20 +262,22 @@ function logout(): void {
                                 role="search"
                                 @submit.prevent="submitHeaderSearch"
                             >
-                                <label for="header-search" class="sr-only"
-                                    >Search services</label
-                                >
+                                <label for="header-search" class="sr-only">{{
+                                    $t('Search services')
+                                }}</label>
                                 <input
                                     id="header-search"
                                     v-model="headerSearch"
                                     type="search"
-                                    placeholder="Find service (e.g. AC, plumbing)"
+                                    :placeholder="
+                                        $t('Find service (e.g. AC, plumbing)')
+                                    "
                                     class="hs-input min-h-8 py-1 pr-9 pl-3 text-xs"
                                 />
                                 <button
                                     type="submit"
                                     class="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-md bg-[var(--hs-green)] text-[var(--hs-green-ink)]"
-                                    aria-label="Search services"
+                                    :aria-label="$t('Search services')"
                                 >
                                     <Search
                                         class="h-3.5 w-3.5"
@@ -287,7 +290,7 @@ function logout(): void {
 
                     <nav
                         class="hs-nav order-last w-full sm:order-none sm:w-auto sm:flex-1"
-                        aria-label="Main"
+                        :aria-label="$t('Main')"
                     >
                         <Link
                             v-for="item in nav"
@@ -295,20 +298,21 @@ function logout(): void {
                             :href="item.href"
                             :aria-current="isActive(item) ? 'page' : undefined"
                         >
-                            {{ item.label }}
+                            {{ $t(item.label) }}
                             <span
                                 v-if="item.badge"
                                 class="ml-1 inline-flex items-center rounded-full bg-[var(--hs-green)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--hs-green-ink)]"
                             >
                                 <span aria-hidden="true">{{ item.badge }}</span>
-                                <span class="sr-only"
-                                    >unread notifications</span
-                                >
+                                <span class="sr-only">{{
+                                    $t('unread notifications')
+                                }}</span>
                             </span>
                         </Link>
                     </nav>
 
                     <div class="ml-auto flex items-center gap-2 text-sm">
+                        <LanguageSwitcher />
                         <button
                             v-if="
                                 currentArea &&
@@ -335,7 +339,9 @@ function logout(): void {
                                 class="hs-btn inline-flex items-center gap-1.5"
                             >
                                 <Settings class="h-4 w-4" aria-hidden="true" />
-                                <span class="hidden sm:inline">Settings</span>
+                                <span class="hidden sm:inline">{{
+                                    $t('Settings')
+                                }}</span>
                             </Link>
                             <button
                                 type="button"
@@ -343,13 +349,17 @@ function logout(): void {
                                 @click="logout"
                             >
                                 <LogOut class="h-4 w-4" aria-hidden="true" />
-                                <span>Log out</span>
+                                <span>{{ $t('Log out') }}</span>
                             </button>
                         </template>
                         <template v-else>
-                            <Link href="/login" class="hs-btn">Log in</Link>
-                            <Link href="/register" class="hs-btn hs-btn-primary"
-                                >Register</Link
+                            <Link href="/login" class="hs-btn">{{
+                                $t('Log in')
+                            }}</Link>
+                            <Link
+                                href="/register"
+                                class="hs-btn hs-btn-primary"
+                                >{{ $t('Register') }}</Link
                             >
                         </template>
                     </div>
@@ -383,7 +393,7 @@ function logout(): void {
                             :exit="alertExit"
                             :transition="subtleTransition(0, 0.18)"
                         >
-                            {{ shared.flash.success }}
+                            {{ $t(shared.flash.success) }}
                         </motion.div>
                         <motion.div
                             v-if="shared.flash?.error"
@@ -396,7 +406,7 @@ function logout(): void {
                             :exit="alertExit"
                             :transition="subtleTransition(0, 0.18)"
                         >
-                            {{ shared.flash.error }}
+                            {{ $t(shared.flash.error) }}
                         </motion.div>
                         <motion.div
                             v-if="user && !user.role"
@@ -409,9 +419,13 @@ function logout(): void {
                             :exit="alertExit"
                             :transition="subtleTransition(0, 0.18)"
                         >
-                            This account has no role yet. Run
-                            <code>php artisan migrate</code> and make sure the
-                            User model uses the HasMarketplaceRole trait.
+                            {{ $t('This account has no role yet. Run') }}
+                            <code>php artisan migrate</code>
+                            {{
+                                $t(
+                                    'and make sure the User model uses the HasMarketplaceRole trait.',
+                                )
+                            }}
                         </motion.div>
                     </AnimatePresence>
                 </div>
@@ -441,9 +455,11 @@ function logout(): void {
                                 <span>KariGor</span>
                             </Link>
                             <p class="hs-muted mt-3 max-w-xs text-sm">
-                                Trusted home services across Dhaka with fixed
-                                upfront BDT pricing and NID-verified
-                                technicians.
+                                {{
+                                    $t(
+                                        'Trusted home services across Dhaka with fixed upfront BDT pricing and NID-verified technicians.',
+                                    )
+                                }}
                             </p>
                             <p
                                 class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--hs-green)]"
@@ -452,7 +468,11 @@ function logout(): void {
                                     class="h-4 w-4"
                                     aria-hidden="true"
                                 />
-                                Every provider verified before receiving jobs
+                                {{
+                                    $t(
+                                        'Every provider verified before receiving jobs',
+                                    )
+                                }}
                             </p>
                         </div>
 
@@ -460,35 +480,35 @@ function logout(): void {
                             <p
                                 class="text-xs font-bold tracking-wider uppercase"
                             >
-                                Service Categories
+                                {{ $t('Service Categories') }}
                             </p>
                             <ul class="hs-muted mt-3 grid gap-2 text-sm">
                                 <li>
                                     <Link
                                         href="/services?category=ac-repair"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >AC Repair</Link
+                                        >{{ $t('AC Repair') }}</Link
                                     >
                                 </li>
                                 <li>
                                     <Link
                                         href="/services?category=home-cleaning"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >Home Cleaning</Link
+                                        >{{ $t('Home Cleaning') }}</Link
                                     >
                                 </li>
                                 <li>
                                     <Link
                                         href="/services?category=plumbing"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >Plumbing</Link
+                                        >{{ $t('Plumbing') }}</Link
                                     >
                                 </li>
                                 <li>
                                     <Link
                                         href="/services?category=electrical"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >Electrical</Link
+                                        >{{ $t('Electrical') }}</Link
                                     >
                                 </li>
                             </ul>
@@ -498,42 +518,42 @@ function logout(): void {
                             <p
                                 class="text-xs font-bold tracking-wider uppercase"
                             >
-                                Marketplace
+                                {{ $t('Marketplace') }}
                             </p>
                             <ul class="hs-muted mt-3 grid gap-2 text-sm">
                                 <li>
                                     <Link
                                         href="/services"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >All Services</Link
+                                        >{{ $t('All Services') }}</Link
                                     >
                                 </li>
                                 <li>
                                     <Link
                                         href="/become-a-provider"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >Become a Provider</Link
+                                        >{{ $t('Become a Provider') }}</Link
                                     >
                                 </li>
                                 <li v-if="!user">
                                     <Link
                                         href="/login"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >Log in</Link
+                                        >{{ $t('Log in') }}</Link
                                     >
                                 </li>
                                 <li v-if="!user">
                                     <Link
                                         href="/register"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >Create an account</Link
+                                        >{{ $t('Create an account') }}</Link
                                     >
                                 </li>
                                 <li v-if="role === 'customer'">
                                     <Link
                                         href="/customer/orders"
                                         class="hover:text-[var(--hs-green)] hover:underline"
-                                        >My Orders</Link
+                                        >{{ $t('My Orders') }}</Link
                                     >
                                 </li>
                             </ul>
@@ -543,24 +563,32 @@ function logout(): void {
                             <p
                                 class="text-xs font-bold tracking-wider uppercase"
                             >
-                                Dhaka Coverage &amp; Support
+                                {{ $t('Dhaka Coverage & Support') }}
                             </p>
                             <p
                                 v-if="areas.length"
                                 class="hs-muted mt-3 text-sm"
                             >
-                                Active in
+                                {{ $t('Active in') }}
                                 {{ areas.map((a) => a.name).join(', ') }}
                             </p>
                             <p
                                 class="hs-muted mt-2 flex items-center gap-1.5 text-sm"
                             >
                                 <Phone class="h-3.5 w-3.5" aria-hidden="true" />
-                                Support hours: 9:00 AM – 8:00 PM (Asia/Dhaka)
+                                {{
+                                    $t(
+                                        'Support hours: 9:00 AM – 8:00 PM (Asia/Dhaka)',
+                                    )
+                                }}
                             </p>
                             <div class="mt-3 flex flex-wrap gap-1.5">
-                                <span class="hs-badge">Cash on completion</span>
-                                <span class="hs-badge">BDT Upfront Quote</span>
+                                <span class="hs-badge">{{
+                                    $t('Cash on completion')
+                                }}</span>
+                                <span class="hs-badge">{{
+                                    $t('BDT Upfront Quote')
+                                }}</span>
                             </div>
                         </div>
                     </div>
@@ -569,10 +597,11 @@ function logout(): void {
                         class="hs-muted mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hs-line)] pt-5 text-xs"
                     >
                         <span>KariGor Home Services · Dhaka, Bangladesh</span>
-                        <span
-                            >Prices locked at checkout · Live status
-                            tracking</span
-                        >
+                        <span>{{
+                            $t(
+                                'Prices locked at checkout · Live status tracking',
+                            )
+                        }}</span>
                     </div>
                 </div>
             </footer>
@@ -602,17 +631,20 @@ function logout(): void {
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h2 id="area-modal-title" class="hs-h2">
-                                Select your Dhaka area
+                                {{ $t('Select your Dhaka area') }}
                             </h2>
                             <p class="hs-muted mt-1 text-sm">
-                                Choose a serviceable neighborhood to see local
-                                availability.
+                                {{
+                                    $t(
+                                        'Choose a serviceable neighborhood to see local availability.',
+                                    )
+                                }}
                             </p>
                         </div>
                         <button
                             type="button"
                             class="rounded-lg p-1.5 hover:bg-[var(--hs-green-soft)]"
-                            aria-label="Close area selector"
+                            :aria-label="$t('Close area selector')"
                             @click="areaModalOpen = false"
                         >
                             <X class="h-4 w-4" aria-hidden="true" />
@@ -637,8 +669,11 @@ function logout(): void {
                     </div>
 
                     <p class="hs-muted mt-4 text-xs">
-                        Booking uses your saved customer address in checkout to
-                        match verified technicians in your zone.
+                        {{
+                            $t(
+                                'Booking uses your saved customer address in checkout to match verified technicians in your zone.',
+                            )
+                        }}
                     </p>
                 </motion.div>
             </motion.div>

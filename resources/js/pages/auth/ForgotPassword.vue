@@ -24,7 +24,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password — KariGor" />
+    <Head :title="$t('Forgot password — KariGor')" />
 
     <div
         v-if="status"
@@ -46,7 +46,7 @@ defineProps<{
             class="grid gap-4"
         >
             <div class="grid gap-1.5">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('Email address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -65,7 +65,7 @@ defineProps<{
                 data-test="email-password-reset-link-button"
             >
                 <Spinner v-if="processing" />
-                Email password reset link
+                {{ $t('Email password reset link') }}
             </Button>
         </Form>
 
@@ -77,7 +77,7 @@ defineProps<{
                 class="inline-flex items-center gap-1.5 font-semibold text-[var(--hs-green)]"
             >
                 <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Return to log in</span>
+                <span>{{ $t('Return to log in') }}</span>
             </TextLink>
         </div>
     </div>
