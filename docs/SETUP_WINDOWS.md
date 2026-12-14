@@ -165,6 +165,10 @@ Create a real administrator (never via public registration):
 php artisan marketplace:create-admin you@yourdomain.com --name="Your Name"
 ```
 
+Add `--password="..."` (12+ characters) to run without prompts, and `--promote` to grant admin to
+an account that already exists. Deploying? See `docs/DEPLOY_RENDER.md` — the demo logins above do
+not exist in production, so an admin must be created there explicitly.
+
 ## 8. Run the checks
 
 ```powershell
