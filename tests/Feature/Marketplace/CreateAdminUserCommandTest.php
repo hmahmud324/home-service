@@ -29,9 +29,7 @@ class CreateAdminUserCommandTest extends MarketplaceTestCase
         $this->artisan('marketplace:create-admin', [
             'email' => 'noname@example.test',
             '--password' => 'correct-horse-battery',
-        ])
-            ->expectsQuestion('Name', '')
-            ->assertSuccessful();
+        ])->assertSuccessful();
 
         $this->assertSame(
             'Administrator',

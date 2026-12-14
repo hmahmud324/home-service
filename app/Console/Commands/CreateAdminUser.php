@@ -40,14 +40,18 @@ class CreateAdminUser extends Command
             return self::FAILURE;
         }
 
+        $password = (string) ($this->option('password') ?? '');
+        // An explicit password means automation: never prompt, even if stdin looks interactive.
+        $passwordSupplied = $password !== '';
+
         $name = (string) ($this->option('name') ?? '');
 
-        // Keep an existing display name; non-interactive runs get a safe default.
+        // Keep an existing display name; automated runs get a safe default.
         if ($name === '' && $existing !== null) {
             $name = $existing->name;
         }
 
-        if ($name === '' && $this->input->isInteractive()) {
+        if ($name === '' && ! $passwordSupplied && $this->input->isInteractive()) {
             $name = (string) $this->ask('Name');
         }
 
@@ -55,7 +59,6 @@ class CreateAdminUser extends Command
             $name = 'Administrator';
         }
 
-        $password = (string) ($this->option('password') ?? '');
         $confirm = $password;
 
         // Only prompt when a human is actually there. Deployment shells and

@@ -22,7 +22,8 @@ if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
         --name="${ADMIN_NAME:-}" \
         --password="${ADMIN_PASSWORD}" \
         --promote \
-        || echo "WARNING: ADMIN_EMAIL/ADMIN_PASSWORD bootstrap failed (password must be 12+ characters)." >&2
+        --no-interaction \
+        || echo "WARNING: admin bootstrap failed; see the error above (check ADMIN_EMAIL and that ADMIN_PASSWORD is 12+ characters)." >&2
 fi
 
 php-fpm -D
