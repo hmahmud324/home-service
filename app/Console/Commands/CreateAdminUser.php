@@ -40,7 +40,21 @@ class CreateAdminUser extends Command
             return self::FAILURE;
         }
 
-        $name = (string) ($this->option('name') ?: $existing?->name ?: $this->ask('Name'));
+        $name = (string) ($this->option('name') ?? '');
+
+        // Keep an existing display name; non-interactive runs get a safe default.
+        if ($name === '' && $existing !== null) {
+            $name = $existing->name;
+        }
+
+        if ($name === '' && $this->input->isInteractive()) {
+            $name = (string) $this->ask('Name');
+        }
+
+        if ($name === '') {
+            $name = 'Administrator';
+        }
+
         $password = (string) ($this->option('password') ?? '');
         $confirm = $password;
 

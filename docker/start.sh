@@ -13,5 +13,17 @@ if [ "${RUN_SEEDER}" = "true" ]; then
     php artisan db:seed --class=MarketplaceSeeder --force
 fi
 
+# Optional demo/hobby bootstrap (see docs/DEPLOY_RENDER.md). Creates the first admin
+# or re-applies ADMIN_PASSWORD to it on every boot. Unset ADMIN_PASSWORD once the
+# account exists if you do not want deploys to reset it.
+if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+    echo "Bootstrapping administrator ${ADMIN_EMAIL}..."
+    php artisan marketplace:create-admin "${ADMIN_EMAIL}" \
+        --name="${ADMIN_NAME:-}" \
+        --password="${ADMIN_PASSWORD}" \
+        --promote \
+        || echo "WARNING: ADMIN_EMAIL/ADMIN_PASSWORD bootstrap failed (password must be 12+ characters)." >&2
+fi
+
 php-fpm -D
 nginx -g "daemon off;"

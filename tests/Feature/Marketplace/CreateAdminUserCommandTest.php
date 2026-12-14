@@ -24,6 +24,21 @@ class CreateAdminUserCommandTest extends MarketplaceTestCase
         $this->assertTrue(Hash::check('correct-horse-battery', $admin->password));
     }
 
+    public function test_non_interactive_creation_defaults_the_display_name(): void
+    {
+        $this->artisan('marketplace:create-admin', [
+            'email' => 'noname@example.test',
+            '--password' => 'correct-horse-battery',
+        ])
+            ->expectsQuestion('Name', '')
+            ->assertSuccessful();
+
+        $this->assertSame(
+            'Administrator',
+            User::query()->where('email', 'noname@example.test')->firstOrFail()->name
+        );
+    }
+
     public function test_it_refuses_to_overwrite_an_existing_email_without_promote(): void
     {
         $customer = $this->makeUser('customer');
@@ -51,6 +66,7 @@ class CreateAdminUserCommandTest extends MarketplaceTestCase
 
         $this->assertSame(UserRole::Admin, $promoted->role);
         $this->assertTrue($promoted->is_active);
+        $this->assertSame($customer->name, $promoted->name);
         $this->assertTrue(Hash::check('password', $promoted->password));
     }
 

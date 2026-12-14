@@ -54,6 +54,12 @@ QUEUE_CONNECTION=database
 # It does NOT create an admin or any user in production.
 RUN_SEEDER=true
 
+# Optional demo bootstrap (free Render plans have no Shell). Unset ADMIN_PASSWORD once
+# the account exists; every boot that sees it re-applies this password.
+# ADMIN_EMAIL=you@yourdomain.com
+# ADMIN_PASSWORD=at-least-12-characters
+# ADMIN_NAME=Your Name
+
 # Real mail for notifications (Log mailer loses them on Render).
 MAIL_MAILER=smtp
 MAIL_HOST=...
@@ -77,8 +83,12 @@ Notes:
 ## 3. Create the administrator (this is the step that is usually missing)
 
 Public registration only ever creates **customers** (`users.role` defaults to `customer`), and
-the seeder does not create demo users in production. Create the first admin from the Render
-**Shell** tab:
+the seeder does not create demo users in production.
+
+### Option A — one-off command (paid plans / from your PC)
+
+Render **Shell** (paid instances), or your local machine pointed at Render's **External Database
+URL**:
 
 ```bash
 php artisan marketplace:create-admin you@yourdomain.com \
@@ -98,7 +108,21 @@ php artisan marketplace:create-admin you@yourdomain.com --promote
 `--promote` sets `role=admin`, re-activates the account, marks the email verified and keeps the
 current password unless you also pass `--password`.
 
-Then log in at `https://<your-service>.onrender.com/login`; `/dashboard` redirects admins to
+### Option B — environment bootstrap (free Render plans, demos)
+
+Free instances have no Shell, so `docker/start.sh` can create the admin on boot when both
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` are set. On every boot it runs
+`marketplace:create-admin <email> --promote --password=...`:
+
+- the first deploy creates the account;
+- later deploys **re-apply `ADMIN_PASSWORD`** (a password changed in the app is reset);
+- remove `ADMIN_PASSWORD` from Render once the account works if you do not want that.
+
+A failed bootstrap only prints a warning; it does not stop the container.
+
+### Then
+
+Log in at `https://<your-service>.onrender.com/login`; `/dashboard` redirects admins to
 `/admin`.
 
 ## 4. Queue worker (notifications and mail)
@@ -125,10 +149,24 @@ delivered.
 
 | Symptom                                                         | Cause / fix                                                                                                                  |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| "These credentials do not match our records."                   | No admin exists in the production DB. Run `marketplace:create-admin` (section 3).                                            |
+| "These credentials do not match our records."                   | No admin exists in the production DB. Use `marketplace:create-admin` (section 3) or set `ADMIN_EMAIL`/`ADMIN_PASSWORD`.        |
 | Login works, then `403 You do not have access to this area.`     | The account's role is not `admin`. Use `marketplace:create-admin ... --promote`.                                             |
 | `419 Page Expired` on login                                     | `APP_KEY` missing/changed after sessions were issued, or `APP_URL`/domain changed. Set a stable `APP_KEY`, then log in again. |
 | Redirect loop / login never sticks                              | `SESSION_SECURE_COOKIE=true` with an `http://` URL, or a wrong `SESSION_DOMAIN`. Use `https://` and `SESSION_DOMAIN=null`.    |
 | 500 on every request, `MissingAppKeyException`                  | `APP_KEY` is empty. Generate it with `php artisan key:generate --show` and set it.                                            |
 | Container restarts while booting                                 | Check logs: usually the DB URL is wrong (`DB_CONNECTION` not `pgsql`, or `DATABASE_URL` pasted without renaming to `DB_URL`).  |
 | Schema errors after deploy                                      | `docker/start.sh` runs migrations; check Render logs for the failing migration.                                              |
+
+## 7. For a real production project (beyond the demo)
+
+The `ADMIN_EMAIL`/`ADMIN_PASSWORD` bootstrap is a convenience for demos and free plans, not the
+usual production practice:
+
+- Provision the first admin deliberately and once (one-off job, CI step, or the command above),
+  not from the boot script. Boot scripts run on every restart, including rollbacks.
+- Do not keep `ADMIN_PASSWORD` in long-lived environment variables: it is re-applied on every
+  boot and visible to anyone who can open the Render dashboard. Remove it after the account works.
+- Prefer the built-in password-reset flow, 2FA and the admin activity log for day-to-day account
+  management; keep secrets out of the image and the repository.
+- Render's free PostgreSQL is fine to try the app, but a real deployment needs a paid instance
+  with backups, a queue worker, and object storage (S3) for uploads.
